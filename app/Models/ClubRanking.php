@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
+
+/**
+ * Ligne du ranking du club (import extraNat « Ranking d'un club »).
+ * Page réservée aux comptes connectés ; import par les administrateurs.
+ */
+class ClubRanking extends Model
+{
+    public const SEXES = ['F' => 'Dames', 'M' => 'Messieurs'];
+
+    public const POOLS = [25 => '25 m', 50 => '50 m'];
+
+    protected $fillable = [
+        'season', 'sex', 'pool', 'event', 'rank', 'last_name', 'first_name', 'birth_year',
+        'time_cs', 'location', 'swum_on', 'planning_swimmer_id', 'is_hidden',
+    ];
+
+    protected $casts = [
+        'season' => 'integer', 'pool' => 'integer', 'rank' => 'integer', 'birth_year' => 'integer',
+        'time_cs' => 'integer', 'swum_on' => 'date', 'is_hidden' => 'boolean',
+    ];
+
+    public function swimmer(): BelongsTo
+    {
+        return $this->belongsTo(PlanningSwimmer::class, 'planning_swimmer_id');
+    }
+
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('is_hidden', false);
+    }
+
+    /** Même nageur : nom, prénom et année de naissance. */
+    public function scopeOfSwimmer(Builder $query, string $last, string $first, ?int $year): Builder
+    {
+        return $query->where('last_name', $last)->where('first_name', $first)
+            ->when($year, fn ($q) => $q->where('birth_year', $year), fn ($q) => $q->whereNull('birth_year'));
+    }
+
+    /** 2013 → « 2012-2013 » */
+    public static function seasonLabel(int $season): string
+    {
+        return ($season - 1) . '-' . $season;
+    }
+
+    /** Position de l'épreuve dans l'ordre FFN. */
+    public static function eventOrder(string $event): int
+    {
+        return SwimRecord::eventOrder($event);
+    }
+
+    public static function formatTime(?int $cs): string
+    {
+        return SwimRecord::formatTime($cs);
+    }
+
+    /** Clé de comparaison d'un nom (sans accents ni casse). */
+    public static function normalize(?string $value): string
+    {
+        return Str::of((string) $value)->ascii()->lower()->replaceMatches('/[^a-z]+/', '')->toString();
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return mb_strtoupper($this->last_name) . ' ' . $this->first_name;
+    }
+
+    public function getTimeLabelAttribute(): string
+    {
+        return self::formatTime($this->time_cs);
+    }
+
+    /** Paramètres d'URL de la fiche du nageur. */
+    public function getSwimmerParamsAttribute(): array
+    {
+        return ['nom' => $this->last_name, 'prenom' => $this->first_name, 'annee' => $this->birth_year];
+    }
+}

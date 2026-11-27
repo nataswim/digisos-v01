@@ -282,6 +282,15 @@ Route::middleware(['auth', 'verified'])->prefix('stats')->name('stats.')->group(
 });
 
 // =============================================================================
+// RANKING DU CLUB (tous les comptes connectés, y compris les visiteurs)
+// =============================================================================
+
+Route::middleware(['auth', 'verified'])->prefix('ranking-club')->name('club-rankings.')->controller(\App\Http\Controllers\ClubRankingController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/nageur', 'swimmer')->name('swimmer');
+});
+
+// =============================================================================
 // ESPACE ADMIN
 // =============================================================================
 
@@ -473,6 +482,15 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
 
     // ========== LICENCES FFN — import extraNat (admin uniquement, routes admin.ffn-licenses.*) ==========
     require __DIR__.'/ffn-licenses.php';
+
+    // Ranking du club : import extraNat, saisons, nageurs masqués (administrateurs uniquement)
+    Route::prefix('ranking-club')->name('club-rankings.')->controller(\App\Http\Controllers\Admin\ClubRankingController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('importer', 'create')->name('create');
+        Route::post('importer', 'store')->middleware('throttle:30,1')->name('store');
+        Route::delete('saison', 'destroy')->name('destroy');
+        Route::patch('nageur', 'visibility')->name('visibility');
+    });
 });
 
 // =============================================================================

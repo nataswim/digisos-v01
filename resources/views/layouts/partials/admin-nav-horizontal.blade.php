@@ -91,6 +91,7 @@
                     ['Épreuves', 'fa-swimmer', 'admin.competitions.events.index', ['admin.competitions.events.*'], fn () => \App\Models\SwimEvent::where('is_active', true)->count()],
                     ['Records', 'fa-medal', 'coach.records.index', [], fn () => \App\Models\SwimRecord::count()],
                     ['Performances des nageurs', 'fa-stopwatch', 'coach.performances.index', [], fn () => \App\Models\SwimPerformance::count()],
+                    ['Ranking du club', 'fa-ranking-star', 'admin.club-rankings.index', ['admin.club-rankings.*'], fn () => \App\Models\ClubRanking::distinct()->count('season')],
                 ]],
                 ['label' => 'Planning des entraînements', 'icon' => 'fa-calendar-week', 'links' => [
                     ['Créneaux', 'fa-calendar-alt', 'admin.planning.slots.index', ['admin.planning.slots.*'], fn () => \App\Models\PlanningSlot::count()],

@@ -40,6 +40,7 @@
                 ['label' => 'Calendrier des compétitions', 'icon' => 'fa-trophy',      'route' => 'competitions.index',   'active' => ['competitions.*']],
                 ['label' => 'Grilles de qualification',    'icon' => 'fa-stopwatch',   'route' => 'qualifications.index', 'active' => ['qualifications.*']],
                 ['label' => 'Records',                     'icon' => 'fa-medal',       'route' => 'records.index',        'active' => ['records.*']],
+                ['label' => 'Ranking du club (membres)',   'icon' => 'fa-ranking-star', 'route' => 'club-rankings.index', 'active' => ['club-rankings.*']],
                 ['label' => 'Liens utiles',                'icon' => 'fa-link',        'route' => 'links.index',          'active' => ['links.*']],
                 ['divider' => true],
                 ['label' => 'Outils & calculateurs',       'icon' => 'fa-calculator',  'route' => 'tools.index',          'active' => ['tools.*']],
