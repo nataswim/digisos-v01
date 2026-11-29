@@ -282,6 +282,19 @@ Route::middleware(['auth', 'verified'])->prefix('stats')->name('stats.')->group(
 });
 
 // =============================================================================
+// ESPACE COMITÉ DIRECTEUR (administrateurs et comptes autorisés par l'admin)
+// =============================================================================
+
+Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-directeur')->name('committee.')
+    ->controller(\App\Http\Controllers\Committee\CommitteeController::class)->group(function () {
+        Route::get('/', 'dashboard')->name('dashboard');
+        Route::get('/adherents', 'members')->name('members');
+        Route::get('/sportif', 'sport')->name('sport');
+        Route::get('/assiduite', 'attendance')->name('attendance');
+        Route::get('/vie-du-club', 'club')->name('club');
+    });
+
+// =============================================================================
 // RANKING DU CLUB (tous les comptes connectés, y compris les visiteurs)
 // =============================================================================
 
@@ -482,6 +495,14 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
 
     // ========== LICENCES FFN — import extraNat (admin uniquement, routes admin.ffn-licenses.*) ==========
     require __DIR__.'/ffn-licenses.php';
+
+    // Comité directeur : accès aux bilans (administrateurs uniquement)
+    Route::prefix('comite-directeur')->name('committee.')->controller(\App\Http\Controllers\Admin\CommitteeMemberController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::patch('{member}', 'update')->name('update');
+        Route::delete('{member}', 'destroy')->name('destroy');
+    });
 
     // Ranking du club : import extraNat, saisons, nageurs masqués (administrateurs uniquement)
     Route::prefix('ranking-club')->name('club-rankings.')->controller(\App\Http\Controllers\Admin\ClubRankingController::class)->group(function () {

@@ -44,6 +44,22 @@ class User extends Authenticatable
     // Relations existantes — inchangées
     // -------------------------------------------------------------------------
 
+    /** Accès à l'espace comité directeur (donné par un administrateur). */
+    public function committeeMembership(): HasOne
+    {
+        return $this->hasOne(CommitteeMember::class);
+    }
+
+    /** Administrateur ou membre du comité directeur, compte actif. */
+    public function canViewCommittee(): bool
+    {
+        if ($this->status !== 'active') {
+            return false;
+        }
+
+        return $this->hasRole('admin') || $this->committeeMembership()->exists();
+    }
+
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

@@ -16,7 +16,8 @@
     $displayName = $me?->first_name ? trim($me->first_name . ' ' . $me->last_name) : $me?->name;
     $initials = collect(preg_split('/\s+/', (string) $displayName))->filter()->take(2)->map(fn ($m) => mb_strtoupper(mb_substr($m, 0, 1)))->implode('') ?: '?';
     $unread = rescue(fn () => \App\Models\Conversation::unreadCountFor($me), 0, false);
-    $messagesRoute = match ($espaceArea) { 'admin' => 'admin.messages.index', 'editor' => 'editor.messages.index', 'coach' => 'coach.messages.index', default => 'user.messages.index' };
+    $messagesArea = $espaceArea === 'committee' ? match ($me?->role?->slug) { 'admin' => 'admin', 'editor' => 'editor', 'coach' => 'coach', default => 'member' } : $espaceArea;
+    $messagesRoute = match ($messagesArea) { 'admin' => 'admin.messages.index', 'editor' => 'editor.messages.index', 'coach' => 'coach.messages.index', default => 'user.messages.index' };
     $profileRoute = in_array($espaceArea, ['member']) && Route::has('user.profile.edit') ? 'user.profile.edit' : 'profile.edit';
 
     // Autres espaces accessibles avec ce compte
@@ -26,6 +27,8 @@
         'editor' => in_array($slug, ['admin', 'editor'], true),
         'coach' => in_array($slug, ['admin', 'coach'], true),
         'member' => $slug !== 'visitor',
+        'visitor' => $slug === 'visitor',
+        'committee' => (bool) $me?->canViewCommittee(),
     ])->filter()->keys()->reject(fn ($a) => $a === $espaceArea)
       ->filter(fn ($a) => Route::has(EspaceMenu::AREAS[$a]['home']));
 @endphp

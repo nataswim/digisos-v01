@@ -23,6 +23,7 @@ class EspaceMenu
         'coach' => ['label' => 'Espace coachs', 'icon' => 'fa-chalkboard-teacher', 'home' => 'coach.dashboard'],
         'member' => ['label' => 'Espace adhérent', 'icon' => 'fa-swimmer', 'home' => 'user.dashboard'],
         'visitor' => ['label' => 'Espace visiteur', 'icon' => 'fa-user', 'home' => 'visitor.dashboard'],
+        'committee' => ['label' => 'Comité directeur', 'icon' => 'fa-landmark', 'home' => 'committee.dashboard'],
     ];
 
     /** Routes de la messagerie (compteur de non-lus) */
@@ -35,6 +36,7 @@ class EspaceMenu
             'editor' => self::editor(),
             'coach' => self::coach(),
             'visitor' => self::visitor(),
+            'committee' => self::committee(),
             default => self::member(),
         };
     }
@@ -74,6 +76,11 @@ class EspaceMenu
             if ($items) {
                 $groups[] = ['heading' => $group['heading'] ?? null, 'items' => $items];
             }
+        }
+
+        // Accès à l'espace comité directeur, dans les autres espaces, pour les comptes autorisés
+        if ($area !== 'committee' && auth()->user()?->canViewCommittee() && ($link = self::link(['Bilans du comité', 'fa-landmark', 'committee.dashboard', []]))) {
+            $groups[] = ['heading' => 'Comité directeur', 'items' => [$link]];
         }
 
         return $groups;
@@ -207,6 +214,7 @@ class EspaceMenu
                     ['Fiches utilisateurs', 'fa-id-card', 'admin.user-profiles.index', ['admin.user-profiles.*']],
                     ['Rôles', 'fa-user-tag', 'admin.roles.index', ['admin.roles.*']],
                     ['Permissions', 'fa-key', 'admin.permissions.index', ['admin.permissions.*']],
+                    ['Comité directeur (accès)', 'fa-landmark', 'admin.committee.index', ['admin.committee.*']],
                 ]],
                 ['Plan du site', 'fa-sitemap', 'admin.sitemap.index', ['admin.sitemap.*']],
                 ['Aperçu des espaces', 'fa-eye', 'admin.area-preview', ['admin.area-preview']],
@@ -386,6 +394,33 @@ class EspaceMenu
                 ['Ranking du club', 'fa-ranking-star', 'club-rankings.index', []],
                 ['Actualités', 'fa-newspaper', 'posts.public.index', []],
                 ['Boutique du club', 'fa-shopping-bag', 'shop.index', []],
+            ]],
+        ];
+    }
+
+    private static function committee(): array
+    {
+        return [
+            ['items' => [
+                ['Tableau de bord', 'fa-gauge-high', 'committee.dashboard', ['committee.dashboard']],
+            ]],
+            ['heading' => 'Bilans', 'items' => [
+                ['Adhérents et licences', 'fa-address-book', 'committee.members', ['committee.members']],
+                ['Sportif', 'fa-trophy', 'committee.sport', ['committee.sport']],
+                ['Assiduité', 'fa-clipboard-check', 'committee.attendance', ['committee.attendance']],
+                ['Vie du club et site', 'fa-globe', 'committee.club', ['committee.club']],
+            ]],
+            ['heading' => 'Site public', 'items' => [
+                ['label' => 'Modules du site', 'icon' => 'fa-arrow-up-right-from-square', 'external' => true, 'links' => [
+                    ['Accueil du site', 'fa-house', 'home'],
+                    ['Actualités', 'fa-newspaper', 'posts.public.index'],
+                    ['Calendrier des compétitions', 'fa-trophy', 'competitions.index'],
+                    ['Groupes et horaires', 'fa-calendar-week', 'schedule'],
+                    ['Records', 'fa-medal', 'records.index'],
+                    ['Nous rejoindre', 'fa-user-plus', 'pricing'],
+                    ['Partenaires', 'fa-handshake', 'partners.index'],
+                    ['Boutique', 'fa-shopping-bag', 'shop.index'],
+                ]],
             ]],
         ];
     }

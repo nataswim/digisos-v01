@@ -35,6 +35,9 @@ Gate::define('access-admin', fn (User $user) =>
     );
 
     // Espace coachs : coachs et administrateurs
+    // Espace comité directeur : administrateurs et comptes autorisés par l'admin, quel que soit leur rôle
+    Gate::define('access-committee', fn (User $user) => $user->canViewCommittee());
+
     Gate::define('access-coach', fn (User $user) =>
         $user->status === 'active' && in_array($user->role?->slug, ['admin', 'coach'], true)
     );
