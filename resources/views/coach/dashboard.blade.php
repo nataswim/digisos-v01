@@ -33,6 +33,17 @@
         ['icon' => 'fa-folder-open', 'titre' => 'Documents', 'texte' => 'Documents réservés aux coachs.', 'route' => 'coach.documents.index', 'badge' => $pluriel($counts['documents'], 'document', 'documents')],
     ]])
 
+    {{-- Mes heures et frais (module RH) --}}
+    @if ($weekMinutes !== null)
+        <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-heures">
+            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h2 id="titre-heures" class="h6 fw-bold mb-0"><i class="fas fa-user-clock text-primary me-2" aria-hidden="true"></i>Mes heures et frais
+                    <span class="fw-normal text-muted">— cette semaine : {{ \App\Support\CoachHr::duration((int) $weekMinutes) }} saisie(s)</span></h2>
+                <a href="{{ route('coach.hours.index') }}" class="btn btn-sm btn-primary">Saisir mes heures</a>
+            </div>
+        </section>
+    @endif
+
     {{-- Absences annoncées par les familles (7 prochains jours) --}}
     <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-absences">
         <div class="card-header bg-white d-flex align-items-center justify-content-between">

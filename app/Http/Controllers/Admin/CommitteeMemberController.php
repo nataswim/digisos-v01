@@ -35,6 +35,7 @@ class CommitteeMemberController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email'],
             'function' => ['required', Rule::in(array_keys(CommitteeMember::FUNCTIONS))],
+            'hr_access' => ['nullable', 'boolean'],
         ], ['email.required' => "Indiquez l'adresse e-mail du compte."]);
 
         $user = User::where('email', mb_strtolower(trim($data['email'])))->first()
@@ -43,7 +44,7 @@ class CommitteeMemberController extends Controller
             return back()->withInput()->with('error', "Aucun compte du site n'utilise cette adresse. La personne doit d'abord créer son compte.");
         }
 
-        $member = CommitteeMember::updateOrCreate(['user_id' => $user->id], ['function' => $data['function'], 'granted_by' => $request->user()->id]);
+        $member = CommitteeMember::updateOrCreate(['user_id' => $user->id], ['function' => $data['function'], 'hr_access' => (bool) ($data['hr_access'] ?? false), 'granted_by' => $request->user()->id]);
         $nom = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: $user->name;
 
         return back()->with('success', "{$nom} a accès à l'espace comité directeur ({$member->function_label}).");
@@ -51,10 +52,15 @@ class CommitteeMemberController extends Controller
 
     public function update(Request $request, CommitteeMember $member): RedirectResponse
     {
-        $data = $request->validate(['function' => ['required', Rule::in(array_keys(CommitteeMember::FUNCTIONS))]]);
+        $data = $request->validate([
+            'function' => ['sometimes', 'required', Rule::in(array_keys(CommitteeMember::FUNCTIONS))],
+            'hr_access' => ['sometimes', 'boolean'],
+        ]);
         $member->update($data);
 
-        return back()->with('success', 'Fonction mise à jour.');
+        return back()->with('success', array_key_exists('hr_access', $data)
+            ? ($data['hr_access'] ? 'Accès aux heures des coachs donné.' : 'Accès aux heures des coachs retiré.')
+            : 'Fonction mise à jour.');
     }
 
     public function destroy(CommitteeMember $member): RedirectResponse

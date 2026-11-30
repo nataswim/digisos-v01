@@ -33,6 +33,7 @@
                                     <tr>
                                         <th scope="col">Compte</th>
                                         <th scope="col">Fonction</th>
+                                        <th scope="col">Heures des coachs</th>
                                         <th scope="col">Accès donné</th>
                                         <th scope="col"><span class="visually-hidden">Actions</span></th>
                                     </tr>
@@ -55,6 +56,15 @@
                                                         @endforeach
                                                     </select>
                                                     <noscript><button class="btn btn-sm btn-outline-primary">OK</button></noscript>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <form method="POST" action="{{ route('admin.committee.update', $m) }}">
+                                                    @csrf @method('PATCH')
+                                                    <input type="hidden" name="hr_access" value="{{ $m->hr_access ? 0 : 1 }}">
+                                                    <button type="submit" class="btn btn-sm {{ $m->hr_access ? 'btn-success' : 'btn-outline-secondary' }}" aria-pressed="{{ $m->hr_access ? 'true' : 'false' }}">
+                                                        <i class="fas {{ $m->hr_access ? 'fa-check' : 'fa-lock' }} me-1" aria-hidden="true"></i>{{ $m->hr_access ? 'Accès RH' : 'Pas d\'accès' }}
+                                                    </button>
                                                 </form>
                                             </td>
                                             <td class="small text-muted">{{ $m->created_at?->format('d/m/Y') }}@if ($m->grantor)<br>par {{ $m->grantor->name }}@endif</td>
@@ -119,6 +129,10 @@
                                     <option value="{{ $k }}" @selected(old('function', 'membre') === $k)>{{ $label }}</option>
                                 @endforeach
                             </select>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="hr_access" value="1" id="hr_access" @checked(old('hr_access'))>
+                            <label class="form-check-label" for="hr_access">Voir aussi les <strong>heures des coachs</strong> (RH)</label>
                         </div>
                         <button type="submit" class="btn btn-primary w-100"><i class="fas fa-user-plus me-1" aria-hidden="true"></i>Donner l'accès</button>
                     </form>

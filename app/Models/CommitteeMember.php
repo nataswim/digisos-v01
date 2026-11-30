@@ -18,7 +18,9 @@ class CommitteeMember extends Model
         'membre' => 'Membre du comité directeur',
     ];
 
-    protected $fillable = ['user_id', 'function', 'granted_by'];
+    protected $fillable = ['user_id', 'function', 'hr_access', 'granted_by'];
+
+    protected $casts = ['hr_access' => 'boolean'];
 
     public function user(): BelongsTo
     {

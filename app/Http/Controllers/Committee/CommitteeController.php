@@ -37,6 +37,7 @@ class CommitteeController extends Controller
         'committee.deadlines.index' => ['Échéancier', 'fa-calendar-day'],
         'committee.ag.index' => ['Assemblée générale', 'fa-users-rectangle'],
         'committee.discussion.index' => ['Discussion', 'fa-comments'],
+        'committee.hr.index' => ['Heures des coachs', 'fa-user-clock'],
     ];
 
     public const PAGES = [

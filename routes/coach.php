@@ -23,6 +23,22 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->name('coach.')->group(function () {
     Route::get('/', fn () => redirect()->route('coach.dashboard'));
+
+    // Mes heures et frais (coachs suivis par le module RH, liste choisie par l'admin)
+    Route::controller(\App\Http\Controllers\Coach\CoachHoursController::class)->prefix('mes-heures')->name('hours.')->group(function () {
+        Route::get('/', 'week')->name('index');
+        Route::post('/heures', 'storeEntry')->name('entries.store');
+        Route::put('/heures/{entry}', 'updateEntry')->name('entries.update');
+        Route::delete('/heures/{entry}', 'destroyEntry')->name('entries.destroy');
+        Route::post('/frais', 'storeExpense')->name('expenses.store');
+        Route::put('/frais/{expense}', 'updateExpense')->name('expenses.update');
+        Route::delete('/frais/{expense}', 'destroyExpense')->name('expenses.destroy');
+        Route::get('/semaine-type', 'template')->name('template');
+        Route::post('/semaine-type', 'storeTemplate')->name('template.store');
+        Route::delete('/semaine-type/{line}', 'destroyTemplate')->name('template.destroy');
+        Route::post('/remplir', 'fillWeek')->name('fill');
+        Route::get('/pdf', 'pdf')->name('pdf');
+    });
     Route::get('/dashboard', CoachDashboardController::class)->name('dashboard');
 
     // Médiathèque (sélecteur d'images des formulaires)

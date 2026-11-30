@@ -78,6 +78,11 @@ class EspaceMenu
             }
         }
 
+        // Espace coach : « Mes heures et frais » pour les coachs suivis par le module RH
+        if ($area === 'coach' && \App\Support\CoachHr::isTracked(auth()->user()) && ($link = self::link(['Mes heures et frais', 'fa-user-clock', 'coach.hours.index', ['coach.hours.*']]))) {
+            array_splice($groups, 1, 0, [['heading' => 'Mes heures', 'items' => [$link]]]);
+        }
+
         // Accès à l'espace comité directeur, dans les autres espaces, pour les comptes autorisés
         if ($area !== 'committee' && auth()->user()?->canViewCommittee() && ($link = self::link(['Bilans du comité', 'fa-landmark', 'committee.dashboard', []]))) {
             $groups[] = ['heading' => 'Comité directeur', 'items' => [$link]];
@@ -215,6 +220,7 @@ class EspaceMenu
                     ['Rôles', 'fa-user-tag', 'admin.roles.index', ['admin.roles.*']],
                     ['Permissions', 'fa-key', 'admin.permissions.index', ['admin.permissions.*']],
                     ['Comité directeur (accès)', 'fa-landmark', 'admin.committee.index', ['admin.committee.*']],
+                    ['RH coachs', 'fa-user-clock', 'admin.coach-hr.index', ['admin.coach-hr.*']],
                 ]],
                 ['Plan du site', 'fa-sitemap', 'admin.sitemap.index', ['admin.sitemap.*']],
                 ['Aperçu des espaces', 'fa-eye', 'admin.area-preview', ['admin.area-preview']],
@@ -413,6 +419,7 @@ class EspaceMenu
                 ['Vie du club et site', 'fa-globe', 'committee.club', ['committee.club']],
             ]],
             ['heading' => 'Travail du comité', 'items' => collect(\App\Http\Controllers\Committee\CommitteeController::WORK)
+                ->reject(fn ($w, $route) => $route === 'committee.hr.index' && ! \App\Support\CoachHr::canViewAll(auth()->user()))
                 ->map(fn ($w, $route) => [$w[0], $w[1], $route, [\Illuminate\Support\Str::beforeLast($route, '.') . '.*']])->values()->all()],
             ['heading' => 'Liens utiles', 'items' => array_map(
                 fn ($l) => [$l[0], $l[1], $l[2], []],

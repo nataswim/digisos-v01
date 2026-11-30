@@ -28,7 +28,14 @@ class CoachDashboardController extends Controller
             }
         };
 
+        // Mes heures et frais : total de la semaine (coachs suivis par le module RH)
+        $hours = \App\Support\CoachHr::isTracked($request->user())
+            ? \App\Models\CoachTimeEntry::where('user_id', $request->user()->id)
+                ->whereBetween('date', [today()->startOfWeek()->toDateString(), today()->endOfWeek()->toDateString()])->sum('minutes')
+            : null;
+
         return view('coach.dashboard', [
+            'weekMinutes' => $hours,
             'user' => $request->user(),
             'counts' => [
                 'groups' => $safe(fn () => PlanningGroup::active()->count(), 0),

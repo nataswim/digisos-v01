@@ -12,7 +12,7 @@
 
 <nav class="cw-subnav cd-noprint mb-4" aria-label="Travail du comité">
     @foreach (\App\Http\Controllers\Committee\CommitteeController::WORK as $route => [$label, $ic])
-        @if (Route::has($route))
+        @if (Route::has($route) && ($route !== 'committee.hr.index' || \App\Support\CoachHr::canViewAll(auth()->user())))
             @php $actif = request()->routeIs(\Illuminate\Support\Str::beforeLast($route, '.') . '.*'); @endphp
             <a href="{{ route($route) }}" class="cd-tab {{ $actif ? 'is-active' : '' }}" @if ($actif) aria-current="page" @endif>
                 <i class="fas {{ $ic }} me-1" aria-hidden="true"></i>{{ $label }}

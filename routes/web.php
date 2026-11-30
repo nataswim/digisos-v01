@@ -364,6 +364,13 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::delete('/{suggestion}', 'destroy')->name('destroy');
     });
 
+    // Heures des coachs : admin et membres « Accès RH coachs »
+    Route::middleware('can:view-coach-hr')->prefix('heures-coachs')->name('hr.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Committee\CoachHrSummaryController::class, 'index'])->name('index');
+        Route::get('/{coach}', [\App\Http\Controllers\Coach\CoachHoursController::class, 'showCoach'])->name('show');
+        Route::get('/{coach}/pdf', [\App\Http\Controllers\Coach\CoachHoursController::class, 'pdfCoach'])->name('pdf');
+    });
+
     Route::controller(\App\Http\Controllers\Committee\ToolsController::class)->group(function () {
         Route::get('/documents', 'documents')->name('documents.index');
         Route::post('/documents', 'storeDocument')->middleware('throttle:30,1')->name('documents.store');
@@ -596,6 +603,14 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
 
     // ========== LICENCES FFN — import extraNat (admin uniquement, routes admin.ffn-licenses.*) ==========
     require __DIR__.'/ffn-licenses.php';
+
+    // RH coachs : coachs suivis et taux du club (administrateurs uniquement)
+    Route::prefix('rh-coachs')->name('coach-hr.')->controller(\App\Http\Controllers\Admin\CoachHrAdminController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::delete('/{user}', 'destroy')->name('destroy');
+        Route::put('/taux', 'rates')->name('rates');
+    });
 
     // Comité directeur : accès aux bilans (administrateurs uniquement)
     Route::prefix('comite-directeur')->name('committee.')->controller(\App\Http\Controllers\Admin\CommitteeMemberController::class)->group(function () {
