@@ -35,8 +35,9 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Bilans de l'espace comité directeur, par saison (1er septembre → 31 août).
  *
- * Règle : uniquement des nombres, des pourcentages et des listes de compétitions.
- * Aucun nom, adresse, téléphone ni e-mail d'adhérent ; aucune donnée financière (choix du club).
+ * Règle : des nombres, des pourcentages et des listes de compétitions. Seule exception (demande du club, 30/11/2026) :
+ * les nageurs de chaque compétition (présents, absents, sans réponse) sous la forme « Prénom N. ».
+ * Aucune adresse, téléphone ni e-mail d'adhérent ; aucune donnée financière (choix du club).
  */
 class CommitteeReport
 {
@@ -159,6 +160,8 @@ class CommitteeReport
         [$from, $to] = self::range($season);
 
         $competitions = Competition::where('season', $season)->orderBy('starts_on')
+            // Nageurs convoqués, pour la liste « Présents / Absents / Sans réponse » (prénom + initiale du nom)
+            ->with(['attendances' => fn ($q) => $q->with('swimmer:id,first_name,last_name')])
             ->withCount([
                 'attendances as convoques',
                 'attendances as presents' => fn ($q) => $q->where('status', 'confirme'),

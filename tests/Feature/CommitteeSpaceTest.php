@@ -124,7 +124,8 @@ class CommitteeSpaceTest extends TestCase
         $this->get(route('committee.sport', ['saison' => $this->season]))->assertOk()
             ->assertSee('Meeting fictif')->assertSee('Villefictive')
             ->assertSeeInOrder(['Convoqués', 'Présents', 'Absents', 'Sans réponse'])
-            ->assertDontSee('Nageur0')->assertDontSee('Nageur2');
+            ->assertSee('Nageurs par compétition')->assertSeeInOrder(['Présents (1)', 'Nageur0 F.', 'Absents (1)', 'Nageur1 F.', 'Sans réponse (1)', 'Nageur2 F.'])
+            ->assertDontSee('Nageur0 Fictif');
 
         // Vie du club : contenus, comptes, liens vers les modules publics
         $this->get(route('committee.club', ['saison' => $this->season]))->assertOk()
