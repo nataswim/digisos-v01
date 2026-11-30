@@ -5,22 +5,24 @@
 
 @section('content')
 
-<x-public.hero
-    title="L'application du CNBB"
-    eyebrow="Sur votre téléphone"
-    lead="Installez le site du club sur votre téléphone, comme une application, et recevez les notifications : messages, convocations, rappels de séance, séances annulées.">
-    <button type="button" class="btn btn-light btn-lg d-none" id="pwa-install">
-        <i class="fas fa-download me-2" aria-hidden="true"></i>Installer l'application
-    </button>
-    <span class="btn btn-light btn-lg disabled d-none" id="pwa-installed">
-        <i class="fas fa-check me-2" aria-hidden="true"></i>Application installée
-    </span>
-    <a href="#notifications" class="btn btn-outline-light btn-lg">
-        <i class="fas fa-bell me-2" aria-hidden="true"></i>Notifications
-    </a>
-</x-public.hero>
+<section class="pt-5 pb-4 app-head">
+    <div class="container-lg">
+        <h1 class="fw-bold mb-4">L'application du CNBB</h1>
+        <div class="d-flex flex-wrap gap-3">
+            <button type="button" class="btn btn-lg app-btn app-btn--install" id="pwa-install">
+                <i class="fas fa-download me-2" aria-hidden="true"></i>Installer l'application
+            </button>
+            <span class="btn btn-lg app-btn app-btn--install d-none" id="pwa-installed" aria-disabled="true">
+                <i class="fas fa-check me-2" aria-hidden="true"></i>Application installée
+            </span>
+            <a href="#notifications" class="btn btn-lg app-btn app-btn--notif">
+                <i class="fas fa-bell me-2" aria-hidden="true"></i>Notifications
+            </a>
+        </div>
+    </div>
+</section>
 
-<section class="py-5 bg-aqua-light">
+<section class="py-5 bg-aqua-light" id="installer">
     <div class="container-lg">
         <h2 class="title-aqua-secondary mb-2"><i class="fas fa-mobile-screen me-2" aria-hidden="true"></i>Installer en 3 gestes</h2>
         <p class="text-muted mb-4">Rien à télécharger dans un store : l'application, c'est le site du club, avec les mêmes informations et votre compte habituel.</p>
@@ -139,13 +141,18 @@
     // Installation
     var install = document.getElementById('pwa-install');
     var installed = document.getElementById('pwa-installed');
-    if (standalone) { installed.classList.remove('d-none'); }
-    function showInstall() { if (!standalone && window.cnbbInstallPrompt) { install.classList.remove('d-none'); } }
-    document.addEventListener('cnbb:installable', showInstall); showInstall();
+    if (standalone) { installed.classList.remove('d-none'); install.classList.add('d-none'); }
+    // Android : fenêtre d'installation du téléphone ; sinon (iPhone…) : on descend aux étapes
     install.addEventListener('click', function () {
-        if (!window.cnbbInstallPrompt) { return; }
+        if (!window.cnbbInstallPrompt) {
+            document.getElementById('installer').scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
         window.cnbbInstallPrompt.prompt();
-        window.cnbbInstallPrompt.userChoice.finally(function () { window.cnbbInstallPrompt = null; install.classList.add('d-none'); });
+        window.cnbbInstallPrompt.userChoice.then(function (r) {
+            window.cnbbInstallPrompt = null;
+            if (r.outcome === 'accepted') { install.classList.add('d-none'); installed.classList.remove('d-none'); }
+        });
     });
     // Mettre en avant les étapes du téléphone utilisé
     var mine = document.getElementById(isIos ? 'pwa-ios' : (/Android/.test(navigator.userAgent) ? 'pwa-android' : ''));
@@ -234,6 +241,12 @@
 @push('styles')
 <style>
     .pwa-os--mine { outline: 3px solid #000; outline-offset: -3px; }
+    .app-btn { min-height: 56px; padding: 0 28px; border: 0; border-radius: 14px; color: #fff !important;
+               font-weight: 700; display: inline-flex; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+    .app-btn--install { background: linear-gradient(135deg, #ff8a00, #ff3d00); }
+    .app-btn--notif { background: linear-gradient(135deg, #00b4ff, #0066ff); }
+    .app-btn:hover, .app-btn:focus-visible { color: #fff; filter: brightness(1.08); transform: translateY(-1px); }
+    @media (max-width: 575.98px) { .app-head .app-btn { width: 100%; justify-content: center; } }
 </style>
 @endpush
 @endsection

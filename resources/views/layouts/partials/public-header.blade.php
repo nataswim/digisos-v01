@@ -29,6 +29,8 @@
                 ['label' => 'L\'équipe du club',          'icon' => 'fa-users',         'route' => 'team.index',                 'active' => ['team.*']],
                 ['label' => 'Installations',              'icon' => 'fa-swimming-pool', 'route' => 'public.installations.index', 'active' => ['public.installations.*']],
                 ['label' => 'Contact',                    'icon' => 'fa-envelope',      'route' => 'contact',                    'active' => ['contact']],
+                ['divider' => true],
+                ['label' => 'Application CNBB',           'icon' => 'fa-mobile-screen', 'route' => 'app.install',                'active' => ['app.install']],
             ],
         ],
 

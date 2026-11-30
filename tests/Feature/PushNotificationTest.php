@@ -117,7 +117,9 @@ class PushNotificationTest extends TestCase
     {
         $this->get(route('app.install'))->assertOk()
             ->assertSee('Installer en 3 gestes')->assertSee('Sur l\'écran d\'accueil', false)->assertSee('Me connecter')
-            ->assertSee('rel="manifest"', false)->assertSee('apple-touch-icon', false);
+            ->assertSee('rel="manifest"', false)->assertSee('apple-touch-icon', false)
+            ->assertSee('app-btn--install', false)->assertSee('app-btn--notif', false)->assertDontSee('hero-video', false);
+        $this->get(route('home'))->assertSee('Application CNBB')->assertSee(route('app.install'), false);
 
         $user = $this->account();
         $this->actingAs($user)->get(route('app.install'))->assertOk()
