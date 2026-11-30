@@ -113,6 +113,8 @@ class CommitteeSpaceTest extends TestCase
             ->assertSee('Ayant un compte sur le site')->assertSee('BRESSUIRE')
             ->assertDontSee('Zoé')->assertDontSee('Marc')->assertDontSee('Exemple')->assertDontSee('€');
         $html = $this->get(route('committee.dashboard', ['saison' => $this->season]))->assertOk()
+            ->assertSeeInOrder(['Bilans', 'Adhérents et licences', 'Travail du comité', 'Réunions', 'Discussion', 'Liens utiles', 'Classement par saison', 'Site public', 'Voir le site', 'Contenus en ligne sur le site'])
+            ->assertDontSee(route('committee.hr.index'), false)
             ->assertSee("Nombre de comptes sur l'application")->assertSee('Sportif / compétition')
             ->assertSee('Bénévoles et encadrement')->assertSee(route('team.index'), false)->assertSee('Partenaires club')
             ->assertSee(route('records.index'), false)->assertSee('Classement par saison')->assertSee(route('club-rankings.index'), false)

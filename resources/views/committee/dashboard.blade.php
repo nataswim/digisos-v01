@@ -81,46 +81,50 @@
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Nageurs actifs (planning)', 'icon' => 'fa-person-swimming', 'value' => $data['swimmers'], 'note' => $data['groups'] . ' groupes actifs', 'color' => '#efa525'])</div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-lg-5">
-        <div class="cd-card">
-            <h2><i class="fas fa-globe text-primary me-2" aria-hidden="true"></i>Contenus en ligne sur le site</h2>
-            @include('committee._bars', ['items' => $data['content'], 'color' => '#24679a'])
-        </div>
-    </div>
-    <div class="col-lg-7">
-        <div class="cd-card">
-            <h2><i class="fas fa-list-check text-primary me-2" aria-hidden="true"></i>Bilans détaillés</h2>
-            <div class="row g-2">
-                @foreach (\App\Http\Controllers\Committee\CommitteeController::PAGES as $key => [$label, $icon])
-                    @continue($key === 'dashboard')
-                    <div class="col-sm-6">
-                        <a href="{{ route('committee.' . $key, ['saison' => $season]) }}" class="cd-module {{ $key === 'swimmers' ? 'cd-module--red' : '' }}">
-                            <i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
-                            <i class="fas fa-chevron-right ms-auto small text-muted" aria-hidden="true"></i>
+{{-- Accès rapides : bilans, travail du comité, liens utiles, site public --}}
+@php
+    $C = \App\Http\Controllers\Committee\CommitteeController::class;
+    $nav = [
+        ['Bilans', 'fa-chart-column', '#e3f0f9', '#2f80b8', collect($C::PAGES)->except('dashboard')
+            ->map(fn ($p, $key) => [$p[0], $p[1], route('committee.' . $key, ['saison' => $season]), $key === 'swimmers' ? 'cd-nav-btn--red' : '', false])->values()],
+        ['Travail du comité', 'fa-people-roof', '#e6f4ec', '#157a5a', collect($C::WORK)
+            ->filter(fn ($w, $route) => Route::has($route) && ($route !== 'committee.hr.index' || \App\Support\CoachHr::canViewAll(auth()->user())))
+            ->map(fn ($w, $route) => [$w[0], $w[1], route($route), '', false])->values()],
+        ['Liens utiles', 'fa-link', '#fff4dc', '#c27a00', collect($C::LINKS)->map(fn ($l) => [$l[0], $l[1], route($l[2]), '', true])],
+        ['Site public', 'fa-globe', '#f1eaf7', '#7d3c98', collect([
+            ['Modules du site', 'fa-table-cells', '#modules-du-site', '', false],
+            ['Voir le site', 'fa-house', route('home'), 'cd-nav-btn--dark', true],
+        ])],
+    ];
+@endphp
+<div class="row g-3 mb-4 cd-noprint">
+    @foreach ($nav as [$titre, $icone, $fond, $accent, $liens])
+        <div class="col-lg-6">
+            <section class="cd-nav-card" style="--nav-bg: {{ $fond }}; --nav-accent: {{ $accent }};" aria-labelledby="nav-{{ $loop->index }}">
+                <h2 id="nav-{{ $loop->index }}"><i class="fas {{ $icone }} me-2" aria-hidden="true"></i>{{ $titre }}</h2>
+                <div class="cd-nav">
+                    @foreach ($liens as [$label, $icon, $url, $classe, $externe])
+                        <a href="{{ $url }}" class="cd-nav-btn {{ $classe }}" @if ($externe) target="_blank" rel="noopener" @endif>
+                            <i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>@if ($externe)<span class="visually-hidden"> (nouvel onglet)</span>@endif
                         </a>
-                    </div>
-                @endforeach
-            </div>
-            <h3 class="h6 fw-bold mt-4 mb-2">Liens utiles</h3>
-            <div class="row g-2">
-                @foreach (\App\Http\Controllers\Committee\CommitteeController::LINKS as [$label, $icon, $route])
-                    <div class="col-sm-6">
-                        <a href="{{ route($route) }}" class="cd-module" target="_blank" rel="noopener">
-                            <i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
-                            <i class="fas fa-arrow-up-right-from-square ms-auto small text-muted" aria-hidden="true"></i><span class="visually-hidden"> (nouvel onglet)</span>
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-            <p class="small text-muted mt-3 mb-0">
-                <i class="fas fa-shield-halved me-1" aria-hidden="true"></i>Ces bilans ne contiennent que des chiffres : aucun nom, aucune coordonnée d'adhérent, aucune donnée financière.
-            </p>
+                    @endforeach
+                </div>
+                @if ($loop->first)
+                    <p class="small text-muted mt-3 mb-0">
+                        <i class="fas fa-shield-halved me-1" aria-hidden="true"></i>Des chiffres seulement (prénoms et initiales sur « Nageurs par compétition ») : aucune coordonnée, aucune donnée financière.
+                    </p>
+                @endif
+            </section>
         </div>
-    </div>
+    @endforeach
 </div>
 
-<div class="cd-card">
+<div class="cd-card mb-4" style="height: auto;">
+    <h2><i class="fas fa-globe text-primary me-2" aria-hidden="true"></i>Contenus en ligne sur le site</h2>
+    @include('committee._bars', ['items' => $data['content'], 'color' => '#24679a'])
+</div>
+
+<div class="cd-card" id="modules-du-site" style="height: auto;">
     <h2><i class="fas fa-arrow-up-right-from-square text-primary me-2" aria-hidden="true"></i>Les modules du site public</h2>
     @include('committee._modules')
 </div>

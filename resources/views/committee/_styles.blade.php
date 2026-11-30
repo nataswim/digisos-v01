@@ -27,6 +27,25 @@
     .cd-module--red, .cd-module--red span { background: #b02a37; border-color: #b02a37; color: #fff !important; font-weight: 600; }
     .cd-module--red i, .cd-module--red .text-muted { color: #fff !important; }
     .cd-module--red:hover, .cd-module--red:focus-visible, .cd-module--red:hover span { background: #8c1c28; color: #fff !important; }
+    .cd-nav-card { background: var(--nav-bg); border-radius: 12px; border-top: 5px solid var(--nav-accent); padding: 1.1rem 1.25rem; height: 100%; box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+    .cd-nav-card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: .85rem; color: #1c2111; }
+    .cd-nav-card h2 i { color: var(--nav-accent); }
+    .cd-nav-card .cd-nav-btn { border-color: transparent; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+    .cd-nav-card .cd-nav-btn i { color: var(--nav-accent); }
+    .cd-nav-card .cd-nav-btn:hover, .cd-nav-card .cd-nav-btn:focus-visible { background: var(--nav-accent); border-color: var(--nav-accent); }
+    .cd-nav-card .cd-nav-btn:hover i, .cd-nav-card .cd-nav-btn:focus-visible i { color: #fff; }
+    .cd-nav-card .cd-nav-btn--red i, .cd-nav-card .cd-nav-btn--dark i { color: #fff; }
+    .cd-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .cd-nav-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .95rem; border-radius: 15px 0 15px 0; border: 1px solid #cfdbe5;
+        background: #fff; color: #1d5f8c !important; text-decoration: none; font-weight: 600; font-size: .92rem; transition: background-color .15s, color .15s; }
+    .cd-nav-btn i { color: #2f80b8; }
+    .cd-nav-btn:hover, .cd-nav-btn:focus-visible { background: #2f80b8; border-color: #2f80b8; color: #fff !important; }
+    .cd-nav-btn:hover i, .cd-nav-btn:focus-visible i { color: #fff; }
+    .cd-nav-btn--red { background: #b02a37; border-color: #b02a37; color: #fff !important; }
+    .cd-nav-btn--red i { color: #fff; }
+    .cd-nav-btn--red:hover, .cd-nav-btn--red:focus-visible { background: #8c1c28; border-color: #8c1c28; }
+    .cd-nav-btn--dark { background: #1c2111; border-color: #1c2111; color: #fff !important; }
+    .cd-nav-btn--dark i { color: #efa525; }
     .cw-subnav { display: flex; flex-wrap: wrap; gap: .4rem; }
     .cw-badge { font-size: .78rem; padding: .3em .6em; border-radius: 999px; font-weight: 600; display: inline-block; }
     .cw-badge--planned, .cw-badge--todo, .cw-badge--new { background: #e3f0f9; color: #1d5f8c; }
