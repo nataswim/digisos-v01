@@ -27,6 +27,7 @@ class CommitteeController extends Controller
 
     /** Pages « Travail du comité » (sous-menu commun). Les routes absentes (lots suivants) sont ignorées. */
     public const WORK = [
+        'committee.projects.index' => ['Projets', 'fa-diagram-project'],
         'committee.meetings.index' => ['Réunions', 'fa-people-roof'],
         'committee.decisions.index' => ['Décisions', 'fa-gavel'],
         'committee.polls.index' => ['Votes en ligne', 'fa-check-to-slot'],
@@ -62,6 +63,7 @@ class CommitteeController extends Controller
             'profile' => \App\Models\VolunteerProfile::where('user_id', $me)->first(),
             'deadlines' => \App\Models\CommitteeDeadline::pending()->orderBy('due_on')->get()->filter(fn ($d) => in_array($d->state(), ['late', 'soon'], true))->values(),
             'critical' => \App\Models\CommitteeSuggestion::where('type', 'critique')->whereIn('status', ['new', 'study', 'action'])->count(),
+            'projects' => \App\Models\CommitteeProject::where('status', '!=', 'termine')->with('tasks:id,committee_project_id,status')->orderBy('event_date')->get(),
             'polls' => \App\Models\CommitteePoll::open()->whereDoesntHave('votes', fn ($q) => $q->where('user_id', $me))->orderBy('closes_at')->get(),
         ]]);
     }

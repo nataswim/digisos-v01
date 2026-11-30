@@ -81,6 +81,26 @@
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Nageurs actifs (planning)', 'icon' => 'fa-person-swimming', 'value' => $data['swimmers'], 'note' => $data['groups'] . ' groupes actifs', 'color' => '#efa525'])</div>
 </div>
 
+{{-- Projets en cours (module Projets) --}}
+@if ($work['projects']->isNotEmpty())
+    @include('committee.projects._styles')
+    <div class="cd-card mb-4" style="height: auto;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="mb-0"><i class="fas fa-diagram-project text-primary me-2" aria-hidden="true"></i>Projets en cours</h2>
+            <a href="{{ route('committee.projects.index') }}" class="small cd-noprint">Tous les projets</a>
+        </div>
+        <div class="row g-3">
+            @foreach ($work['projects'] as $p)
+                <div class="col-md-6 col-xl-4">
+                    <a href="{{ route('committee.projects.show', $p) }}" class="fw-semibold">{{ $p->title }}</a>
+                    <div class="small text-muted mb-1">{{ $p->event_date ? $p->event_date->format('d/m/Y') : 'Date à fixer' }}</div>
+                    @include('committee.projects._progress', ['p' => \App\Models\CommitteeProject::progressOf($p->tasks)])
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endif
+
 {{-- Accès rapides : bilans, travail du comité, liens utiles, site public --}}
 @php
     $C = \App\Http\Controllers\Committee\CommitteeController::class;

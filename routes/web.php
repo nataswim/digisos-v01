@@ -371,6 +371,37 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::get('/{coach}/pdf', [\App\Http\Controllers\Coach\CoachHoursController::class, 'pdfCoach'])->name('pdf');
     });
 
+    // Projets du club (phases, tâches, planning des bénévoles)
+    Route::controller(\App\Http\Controllers\Committee\ProjectController::class)->prefix('projets')->name('projects.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouveau', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/categories', 'categories')->name('categories');
+        Route::post('/categories', 'storeCategory')->name('categories.store');
+        Route::put('/categories/{category}', 'updateCategory')->name('categories.update');
+        Route::delete('/categories/{category}', 'destroyCategory')->name('categories.destroy');
+        Route::get('/{project}', 'show')->name('show');
+        Route::get('/{project}/modifier', 'edit')->name('edit');
+        Route::put('/{project}', 'update')->name('update');
+        Route::delete('/{project}', 'destroy')->name('destroy');
+        Route::post('/{project}/dupliquer', 'duplicate')->name('duplicate');
+        Route::get('/{project}/pdf', 'pdf')->name('pdf');
+        Route::get('/{project}/csv', 'csv')->name('csv');
+        Route::post('/{project}/phases', 'storePhase')->name('phases.store');
+        Route::put('/{project}/phases/{phase}', 'updatePhase')->name('phases.update');
+        Route::patch('/{project}/phases/{phase}/deplacer', 'movePhase')->name('phases.move');
+        Route::delete('/{project}/phases/{phase}', 'destroyPhase')->name('phases.destroy');
+        Route::post('/{project}/taches', 'storeTask')->name('tasks.store');
+        Route::get('/{project}/taches/{task}/modifier', 'editTask')->name('tasks.edit');
+        Route::put('/{project}/taches/{task}', 'updateTask')->name('tasks.update');
+        Route::patch('/{project}/taches/{task}/statut', 'taskStatus')->name('tasks.status');
+        Route::delete('/{project}/taches/{task}', 'destroyTask')->name('tasks.destroy');
+        Route::post('/{project}/benevoles', 'storeSlot')->name('slots.store');
+        Route::get('/{project}/benevoles/{slot}/modifier', 'editSlot')->name('slots.edit');
+        Route::put('/{project}/benevoles/{slot}', 'updateSlot')->name('slots.update');
+        Route::delete('/{project}/benevoles/{slot}', 'destroySlot')->name('slots.destroy');
+    });
+
     Route::controller(\App\Http\Controllers\Committee\ToolsController::class)->group(function () {
         Route::get('/documents', 'documents')->name('documents.index');
         Route::post('/documents', 'storeDocument')->middleware('throttle:30,1')->name('documents.store');

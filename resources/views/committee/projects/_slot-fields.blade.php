@@ -1,0 +1,11 @@
+@php $s ??= null; @endphp
+<div class="row g-2">
+    <div class="col-4 col-md-1"><label for="{{ $p }}-n" class="form-label small fw-semibold mb-1">N°</label><input type="number" id="{{ $p }}-n" name="number" min="0" class="form-control form-control-sm" value="{{ old('number', $s?->number) }}" placeholder="auto"></div>
+    <div class="col-8 col-md-3"><label for="{{ $p }}-d" class="form-label small fw-semibold mb-1">Jour / moment</label><input type="text" id="{{ $p }}-d" name="day" maxlength="60" class="form-control form-control-sm" value="{{ old('day', $s?->day) }}" placeholder="Ex. : Dimanche"></div>
+    <div class="col-md-3"><label for="{{ $p }}-h" class="form-label small fw-semibold mb-1">Horaire</label><input type="text" id="{{ $p }}-h" name="schedule" maxlength="80" class="form-control form-control-sm" value="{{ old('schedule', $s?->schedule) }}" placeholder="Ex. : Matin — 8h à 10h"></div>
+    <div class="col-md-5"><label for="{{ $p }}-t" class="form-label small fw-semibold mb-1">Tâche</label><input type="text" id="{{ $p }}-t" name="task" maxlength="255" required class="form-control form-control-sm" value="{{ old('task', $s?->task) }}"></div>
+    <div class="col-md-4"><label for="{{ $p }}-r" class="form-label small fw-semibold mb-1">Bénévoles requis</label><input type="text" id="{{ $p }}-r" name="required" maxlength="120" class="form-control form-control-sm" value="{{ old('required', $s?->required) }}" placeholder="Ex. : 3, à définir…"></div>
+    <div class="col-md-2"><label for="{{ $p }}-m" class="form-label small fw-semibold mb-1">Nb mini</label><input type="number" id="{{ $p }}-m" name="min_count" min="0" max="999" class="form-control form-control-sm" value="{{ old('min_count', $s?->min_count) }}"></div>
+    <div class="col-md-6"><label for="{{ $p }}-v" class="form-label small fw-semibold mb-1">Bénévole(s) affecté(s) <span class="fw-normal text-muted">(un nom par ligne ou séparés par des virgules)</span></label><textarea id="{{ $p }}-v" name="volunteers" rows="2" class="form-control form-control-sm">{{ old('volunteers', $s?->volunteers) }}</textarea></div>
+    <div class="col-12"><label for="{{ $p }}-rem" class="form-label small fw-semibold mb-1">Remarques</label><textarea id="{{ $p }}-rem" name="remarks" rows="2" class="form-control form-control-sm">{{ old('remarks', $s?->remarks) }}</textarea></div>
+</div>
