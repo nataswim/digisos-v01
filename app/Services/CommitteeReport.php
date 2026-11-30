@@ -160,8 +160,6 @@ class CommitteeReport
         [$from, $to] = self::range($season);
 
         $competitions = Competition::where('season', $season)->orderBy('starts_on')
-            // Nageurs convoqués, pour la liste « Présents / Absents / Sans réponse » (prénom + initiale du nom)
-            ->with(['attendances' => fn ($q) => $q->with('swimmer:id,first_name,last_name')])
             ->withCount([
                 'attendances as convoques',
                 'attendances as presents' => fn ($q) => $q->where('status', 'confirme'),
@@ -192,6 +190,16 @@ class CommitteeReport
             'ranking' => Schema::hasTable('club_rankings')
                 ? ClubRanking::visible()->where('season', $to->year)->select('last_name', 'first_name', 'birth_year')->distinct()->get()->count()
                 : 0,
+        ];
+    }
+
+    /** Nageurs convoqués à chaque compétition de la saison (page « Nageurs par compétition », prénom + initiale du nom). */
+    public function swimmers(string $season): array
+    {
+        return [
+            'competitions' => Competition::where('season', $season)->orderBy('starts_on')
+                ->with(['attendances' => fn ($q) => $q->with('swimmer:id,first_name,last_name')])
+                ->get(),
         ];
     }
 

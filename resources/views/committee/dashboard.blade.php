@@ -28,7 +28,7 @@
                 @foreach (\App\Http\Controllers\Committee\CommitteeController::PAGES as $key => [$label, $icon])
                     @continue($key === 'dashboard')
                     <div class="col-sm-6">
-                        <a href="{{ route('committee.' . $key, ['saison' => $season]) }}" class="cd-module">
+                        <a href="{{ route('committee.' . $key, ['saison' => $season]) }}" class="cd-module {{ $key === 'swimmers' ? 'cd-module--red' : '' }}">
                             <i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
                             <i class="fas fa-chevron-right ms-auto small text-muted" aria-hidden="true"></i>
                         </a>

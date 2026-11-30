@@ -29,6 +29,7 @@ class CommitteeController extends Controller
         'dashboard' => ['Tableau de bord', 'fa-gauge-high'],
         'members' => ['Adhérents et licences', 'fa-address-book'],
         'sport' => ['Sportif / compétition', 'fa-trophy'],
+        'swimmers' => ['Nageurs par compétition', 'fa-person-swimming'],
         'attendance' => ['Assiduité', 'fa-clipboard-check'],
         'club' => ['Vie du club et site', 'fa-globe'],
     ];
@@ -48,6 +49,11 @@ class CommitteeController extends Controller
     public function sport(Request $request): View
     {
         return $this->page($request, 'sport', fn ($s) => ['data' => $this->report->sport($s)]);
+    }
+
+    public function swimmers(Request $request): View
+    {
+        return $this->page($request, 'swimmers', fn ($s) => ['data' => $this->report->swimmers($s)]);
     }
 
     public function attendance(Request $request): View

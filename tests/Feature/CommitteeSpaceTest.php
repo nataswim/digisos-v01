@@ -90,11 +90,11 @@ class CommitteeSpaceTest extends TestCase
         // Le visiteur, sans changer de rôle, voit l'espace et le lien dans son menu
         $this->actingAs($visiteur)->get(route('visitor.dashboard'))->assertSee(route('committee.dashboard'), false);
         $this->get('/comite-directeur')->assertOk()->assertSee('Trésorier·e');
-        foreach (['members', 'sport', 'attendance', 'club'] as $page) {
+        foreach (['members', 'sport', 'swimmers', 'attendance', 'club'] as $page) {
             $this->get(route('committee.' . $page))->assertOk();
         }
         $this->get('/admin/comite-directeur')->assertForbidden();
-        $this->assertSame(5, CommitteeView::where('user_id', $visiteur->id)->count());
+        $this->assertSame(6, CommitteeView::where('user_id', $visiteur->id)->count());
 
         // Retrait de l'accès
         $this->actingAs($admin)->delete(route('admin.committee.destroy', CommitteeMember::first()))->assertSessionHas('success');
@@ -124,7 +124,12 @@ class CommitteeSpaceTest extends TestCase
         $this->get(route('committee.sport', ['saison' => $this->season]))->assertOk()
             ->assertSee('Meeting fictif')->assertSee('Villefictive')
             ->assertSeeInOrder(['Convoqués', 'Présents', 'Absents', 'Sans réponse'])
-            ->assertSee('Nageurs par compétition')->assertSeeInOrder(['Présents (1)', 'Nageur0 F.', 'Absents (1)', 'Nageur1 F.', 'Sans réponse (1)', 'Nageur2 F.'])
+            ->assertSee(route('committee.swimmers', ['saison' => $this->season]), false)->assertDontSee('Nageur0');
+
+        // Page à part : nageurs de chaque compétition, prénom + initiale du nom
+        $this->get(route('committee.swimmers', ['saison' => $this->season]))->assertOk()
+            ->assertSee('Nageurs par compétition')->assertSee('cd-tab--red', false)
+            ->assertSeeInOrder(['Présents (1)', 'Nageur0 F.', 'Absents (1)', 'Nageur1 F.', 'Sans réponse (1)', 'Nageur2 F.'])
             ->assertDontSee('Nageur0 Fictif');
 
         // Vie du club : contenus, comptes, liens vers les modules publics

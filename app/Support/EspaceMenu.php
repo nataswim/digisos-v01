@@ -408,6 +408,7 @@ class EspaceMenu
             ['heading' => 'Bilans', 'items' => [
                 ['Adhérents et licences', 'fa-address-book', 'committee.members', ['committee.members']],
                 ['Sportif / compétition', 'fa-trophy', 'committee.sport', ['committee.sport']],
+                ['Nageurs par compétition', 'fa-person-swimming', 'committee.swimmers', ['committee.swimmers']],
                 ['Assiduité', 'fa-clipboard-check', 'committee.attendance', ['committee.attendance']],
                 ['Vie du club et site', 'fa-globe', 'committee.club', ['committee.club']],
             ]],

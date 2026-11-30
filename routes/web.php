@@ -295,6 +295,7 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::get('/', 'dashboard')->name('dashboard');
         Route::get('/adherents', 'members')->name('members');
         Route::get('/sportif', 'sport')->name('sport');
+        Route::get('/nageurs-par-competition', 'swimmers')->name('swimmers');
         Route::get('/assiduite', 'attendance')->name('attendance');
         Route::get('/vie-du-club', 'club')->name('club');
     });
