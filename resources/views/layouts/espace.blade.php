@@ -41,6 +41,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title') - {{ $espace['label'] }} · CNBB</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    @include('layouts.partials.pwa-head')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="{{ mix('css/app.css') }}" rel="stylesheet">
     @if (in_array($espaceArea, ['admin', 'editor', 'coach'], true))

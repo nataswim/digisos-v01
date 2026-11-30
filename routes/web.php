@@ -278,6 +278,22 @@ Route::middleware('auth')->group(function () {
 });
 
 // =============================================================================
+// APPLICATION INSTALLABLE (PWA) ET NOTIFICATIONS
+// =============================================================================
+
+Route::get('/application', [\App\Http\Controllers\PushController::class, 'show'])->name('app.install');
+Route::middleware('auth')->prefix('application')->name('push.')->controller(\App\Http\Controllers\PushController::class)->group(function () {
+    Route::post('/abonnement', 'subscribe')->middleware('throttle:20,1')->name('subscribe');
+    Route::delete('/abonnement', 'unsubscribe')->name('unsubscribe');
+    Route::put('/preferences', 'preferences')->name('preferences');
+    Route::post('/essai', 'test')->middleware('throttle:5,1')->name('test');
+});
+Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('notifications')->name('push.broadcast.')->controller(\App\Http\Controllers\PushBroadcastController::class)->group(function () {
+    Route::get('/envoyer', 'create')->name('create');
+    Route::post('/envoyer', 'store')->middleware('throttle:10,1')->name('store');
+});
+
+// =============================================================================
 // STATISTIQUES (User, Editor, Admin)
 // =============================================================================
 

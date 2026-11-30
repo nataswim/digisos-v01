@@ -88,6 +88,11 @@ class EspaceMenu
             $groups[] = ['heading' => 'Comité directeur', 'items' => [$link]];
         }
 
+        // Application installable et réglage des notifications, dans tous les espaces
+        if ($link = self::link(['Application et notifications', 'fa-mobile-screen', 'app.install', ['app.install']])) {
+            $groups[] = ['heading' => 'Sur mon téléphone', 'items' => [$link]];
+        }
+
         return $groups;
     }
 
@@ -114,6 +119,7 @@ class EspaceMenu
             ['items' => [
                 ['Tableau de bord', 'fa-house', 'admin.dashboard', ['admin.dashboard']],
                 ['Messagerie', 'fa-envelope', 'admin.messages.index', ['admin.messages.*']],
+                ['Envoyer une notification', 'fa-bell', 'push.broadcast.create', ['push.broadcast.*']],
             ]],
             ['heading' => 'Contenus', 'items' => [
                 ['label' => 'Articles', 'icon' => 'fa-newspaper', 'links' => [
@@ -310,6 +316,7 @@ class EspaceMenu
             ['items' => [
                 ['Tableau de bord', 'fa-house', 'coach.dashboard', ['coach.dashboard']],
                 ['Messages', 'fa-envelope', 'coach.messages.index', ['coach.messages.*']],
+                ['Envoyer une notification', 'fa-bell', 'push.broadcast.create', ['push.broadcast.*']],
             ]],
             ['heading' => 'Entraînement', 'items' => [
                 ['label' => 'Séances', 'icon' => 'fa-dumbbell', 'links' => [

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\WebPush\WebPush;
 use App\Models\Competition;
 use App\Models\CompetitionAttendance;
 use App\Models\Conversation;
@@ -203,7 +204,17 @@ class MessageService
 
     private function notify(?User $user, Conversation $c): void
     {
-        if (! $user || ! $user->email || $user->status !== 'active') {
+        if (! $user || $user->status !== 'active') {
+            return;
+        }
+        // Notification sur le téléphone (application installée) : sans le sujet ni le contenu, par discrétion
+        app(WebPush::class)->toUsers($user, 'messages', [
+            'title' => 'Nouveau message du CNBB',
+            'body' => 'Vous avez reçu un message dans votre espace. Touchez pour le lire.',
+            'url' => route('messages.open', $c),
+            'tag' => 'message-' . $c->id,
+        ]);
+        if (! $user->email) {
             return;
         }
         try {

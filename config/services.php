@@ -38,4 +38,10 @@ return [
         'google_analytics' => [
         'id' => env('GOOGLE_ANALYTICS_ID'),
     ],
+    // Notifications de l'application (Web Push). Clés créées avec : php artisan cnbb:webpush-keys
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT'),
+    ],
 ];

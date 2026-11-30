@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "CNBB — Cercle des Nageurs du Bocage Bressuirais",
+  "short_name": "CNBB",
+  "description": "L'application du club de natation de Bressuire : calendrier, horaires, messages, convocations et notifications.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/?source=application",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "categories": ["sports"],
+  "icons": [
+    { "src": "/images/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/images/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/images/pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Calendrier", "url": "/competitions?source=application", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Horaires", "url": "/groupes-et-horaires?source=application", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mon compte", "url": "/login?source=application", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

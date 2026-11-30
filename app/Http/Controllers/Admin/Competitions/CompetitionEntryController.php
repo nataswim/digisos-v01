@@ -9,6 +9,7 @@ use App\Models\PlanningGroup;
 use App\Models\PlanningSwimmer;
 use App\Models\SwimEvent;
 use App\Notifications\CompetitionConvocationNotification;
+use App\Services\WebPush\WebPush;
 use App\Support\SwimTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -229,10 +230,15 @@ class CompetitionEntryController extends Controller
             }
         }
 
+        $telephones = 0;
+        $webPush = app(WebPush::class);
         foreach ($parCompte as ['user' => $user, 'attendances' => $liste]) {
             $groupe = collect($liste);
+            $notification = new CompetitionConvocationNotification($competition, $groupe->map(fn ($a) => $a->swimmer->first_name)->all(), $relance);
+            // Notification sur le téléphone (application installée), même si l'e-mail échoue
+            $telephones += $webPush->toUsers($user, 'convocations', $notification->toPush())['sent'] > 0 ? 1 : 0;
             try {
-                $user->notify(new CompetitionConvocationNotification($competition, $groupe->map(fn ($a) => $a->swimmer->first_name)->all(), $relance));
+                $user->notify($notification);
                 CompetitionAttendance::whereIn('id', $groupe->pluck('id'))->update(['notified_at' => now()]);
                 $envoyes++;
             } catch (\Throwable $e) {
@@ -242,6 +248,9 @@ class CompetitionEntryController extends Controller
         }
 
         $message = "{$envoyes} e-mail" . ($envoyes > 1 ? 's' : '') . ' envoyé' . ($envoyes > 1 ? 's' : '') . '.';
+        if ($telephones) {
+            $message .= " {$telephones} famille" . ($telephones > 1 ? 's' : '') . ' prévenue' . ($telephones > 1 ? 's' : '') . ' aussi sur téléphone.';
+        }
         if ($echecs) {
             return redirect()->route($this->route('index'), $competition)
                 ->with('error', $message . " {$echecs} envoi(s) en échec : vérifiez la configuration e-mail du site (journal Laravel).");

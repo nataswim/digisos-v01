@@ -104,6 +104,29 @@ class User extends Authenticatable
     // Méthodes métier existantes — inchangées
     // -------------------------------------------------------------------------
 
+    /** Téléphones / navigateurs abonnés aux notifications de l'application. */
+    public function pushSubscriptions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    /** Choix des notifications reçues (toutes cochées par défaut). @return array<string, bool> */
+    public function pushPreferences(): array
+    {
+        $saved = (array) (($this->preferences ?? [])['push'] ?? []);
+        $out = [];
+        foreach (array_keys(\App\Services\WebPush\WebPush::TYPES) as $type) {
+            $out[$type] = (bool) ($saved[$type] ?? true);
+        }
+
+        return $out;
+    }
+
+    public function wantsPush(string $type): bool
+    {
+        return $this->pushPreferences()[$type] ?? false;
+    }
+
     /** Nageurs du planning suivis par ce compte (famille), avec le lien (Mère, Père, Nageur…). */
     public function planningSwimmers(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {

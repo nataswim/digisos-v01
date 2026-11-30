@@ -12,6 +12,7 @@
     
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    @include('layouts.partials.pwa-head')
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

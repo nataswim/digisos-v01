@@ -28,6 +28,7 @@
         ['label' => 'Ressources',        'icon' => 'fa-file-download',  'route' => 'ebook.index'],
         ['label' => 'Rechercher',        'icon' => 'fa-search',         'route' => 'search'],
         ['label' => 'Guide d\'utilisation', 'icon' => 'fa-life-ring',   'route' => 'guide'],
+        ['label' => 'L\'application du club', 'icon' => 'fa-mobile-screen', 'route' => 'app.install'],
     ];
 
     $liensLegaux = [

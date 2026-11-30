@@ -55,6 +55,25 @@ class CompetitionConvocationNotification extends Notification
             ->salutation('Sportivement, le Cercle des Nageurs du Bocage Bressuirais');
     }
 
+    /** Notification courte pour le téléphone (application installée). */
+    public function toPush(): array
+    {
+        $c = $this->competition;
+        $noms = $this->joinNames($this->firstNames);
+        $pluriel = count($this->firstNames) > 1;
+        $body = ($pluriel ? "{$noms} sont convoqués" : "{$noms} est convoqué(e)") . ' · ' . $c->date_range . ($c->city ? ' à ' . $c->city : '') . '.';
+        if ($c->response_deadline) {
+            $body .= ' Répondre avant le ' . $c->response_deadline->locale('fr')->isoFormat('D MMMM') . '.';
+        }
+
+        return [
+            'title' => ($this->reminder ? 'Rappel : ' : '') . 'Convocation — ' . $c->title,
+            'body' => $body,
+            'url' => route('user.competitions.index'),
+            'tag' => 'convocation-' . $c->id,
+        ];
+    }
+
     private function joinNames(array $names): string
     {
         $names = array_values($names);
