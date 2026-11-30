@@ -150,4 +150,19 @@ class CommitteeSpaceTest extends TestCase
         $this->assertSame([2, 1, 1, 2], [$members['total'], $members['withAccount']['with'], $members['minors'], $members['fileIncomplete']]);
         $this->assertSame(1, $members['local']);
     }
+
+    public function test_bouton_espace_comite_dans_l_espace_adherent(): void
+    {
+        $adherent = $this->account('user', 'Adherent');
+        $this->actingAs($adherent)->get(route('user.dashboard'))->assertOk()->assertDontSee('Vous êtes bénévole au comité directeur');
+
+        CommitteeMember::create(['user_id' => $adherent->id, 'function' => 'tresorier']);
+        $this->get(route('user.dashboard'))->assertOk()
+            ->assertSeeInOrder(['bloc-messages', 'Vous êtes bénévole au comité directeur · Trésorier·e'], false)
+            ->assertSee(route('committee.dashboard'), false);
+
+        $visiteur = $this->account('visitor', 'Visiteur');
+        CommitteeMember::create(['user_id' => $visiteur->id, 'function' => 'membre']);
+        $this->actingAs($visiteur)->get(route('visitor.dashboard'))->assertOk()->assertSee('Vous êtes bénévole au comité directeur');
+    }
 }

@@ -89,6 +89,9 @@
         @include('messages._dashboard', ['index' => 'user.messages.index', 'show' => 'user.messages.show'])
     @endif
 
+    {{-- Bénévole du comité directeur : accès à l'espace comité --}}
+    @include('committee._member-banner')
+
     {{-- Prochain entraînement de chaque nageur : annoncer sa présence ou son absence --}}
     @if ($nextTrainings->isNotEmpty())
         <section class="card border-0 shadow-sm mb-4" aria-labelledby="prochains-entrainements">

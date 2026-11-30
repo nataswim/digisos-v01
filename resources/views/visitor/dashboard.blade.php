@@ -17,6 +17,9 @@
         </a>
     </div>
 
+    {{-- Bénévole du comité directeur : accès à l'espace comité --}}
+    @include('committee._member-banner')
+
     {{-- Statut du compte --}}
     @include('layouts.partials.espace-accueil-statut', [
         'icon' => 'fa-user-clock',
