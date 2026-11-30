@@ -33,6 +33,34 @@
         ['icon' => 'fa-folder-open', 'titre' => 'Documents', 'texte' => 'Documents réservés aux coachs.', 'route' => 'coach.documents.index', 'badge' => $pluriel($counts['documents'], 'document', 'documents')],
     ]])
 
+    {{-- Absences annoncées par les familles (7 prochains jours) --}}
+    <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-absences">
+        <div class="card-header bg-white d-flex align-items-center justify-content-between">
+            <h2 id="titre-absences" class="h6 fw-bold mb-0"><i class="fas fa-user-xmark text-danger me-2" aria-hidden="true"></i>Absences annoncées (7 prochains jours)</h2>
+            <a href="{{ route('coach.presence.index') }}" class="btn btn-sm btn-outline-primary">Émargement</a>
+        </div>
+        <div class="card-body">
+            @if ($absences->isEmpty())
+                <p class="text-muted small mb-0">Aucune absence annoncée par les familles. Sans réponse, les nageurs sont attendus.</p>
+            @else
+                <ul class="list-unstyled mb-0 small">
+                    @foreach ($absences->groupBy(fn ($i) => $i->date->toDateString() . '|' . $i->planning_slot_id) as $rows)
+                        @php $first = $rows->first(); @endphp
+                        <li class="py-2 border-bottom">
+                            <a href="{{ route('coach.presence.index', ['date' => $first->date->toDateString()]) }}" class="fw-semibold text-decoration-none">
+                                {{ ucfirst($first->date->locale('fr')->translatedFormat('l j F')) }} · {{ $first->slot?->group?->name }} {{ $first->slot?->time_range }}
+                            </a>
+                            <span class="badge bg-danger ms-1">{{ $rows->count() }}</span>
+                            <div class="text-muted">
+                                {{ $rows->map(fn ($i) => ($i->swimmer?->first_name . ' ' . mb_substr((string) $i->swimmer?->last_name, 0, 1) . '.') . ($i->reason ? ' (' . (\App\Models\PresenceIntent::REASONS[$i->reason] ?? $i->reason) . ')' : ''))->implode(', ') }}
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </section>
+
     <div class="row g-4">
         {{-- Prochaines compétitions --}}
         <section class="col-lg-4" aria-labelledby="titre-competitions">

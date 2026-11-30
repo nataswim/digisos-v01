@@ -60,8 +60,12 @@ class UserDashboardController extends Controller
             ->sortBy(fn ($a) => $a->competition->starts_on->format('Y-m-d') . '-' . $a->swimmer->first_name)
             ->values();
 
+        // Prochaine séance de chaque nageur, avec les boutons « Présent / Absent » (module Mes présences)
+        $nextTrainings = \App\Http\Controllers\User\MemberPresenceIntentController::upcoming($swimmers->where('is_active', true)->values())
+            ->map(fn ($rows) => $rows->first())->filter();
+
         return view('user.dashboard', ['user' => $user, 'swimmers' => $swimmers, 'convocations' => $convocations,
-            'season' => $season, 'memberFor' => $memberFor, 'otherMembers' => $otherMembers]
+            'season' => $season, 'memberFor' => $memberFor, 'otherMembers' => $otherMembers, 'nextTrainings' => $nextTrainings]
             + $this->latestContent(membres: true));
     }
 }

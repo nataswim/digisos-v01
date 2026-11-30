@@ -60,6 +60,20 @@
         </div>
     </form>
 
+    {{-- Annonces des familles (module Mes présences) comparées à l'appel --}}
+    @if ($intents['records'])
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body py-3 d-flex flex-wrap gap-4 align-items-center small">
+                <span class="fw-semibold"><i class="fas fa-bullhorn text-primary me-1" aria-hidden="true"></i>Annonces des familles</span>
+                <span>Taux de réponse : <strong>{{ $intents['answer_rate'] }} %</strong></span>
+                <span>Absences annoncées : <strong>{{ $intents['announced_absent'] }}</strong></span>
+                <span class="text-danger">Absences non annoncées : <strong>{{ $intents['unannounced_absences'] }}</strong></span>
+                <span>Annoncés absents mais venus : <strong>{{ $intents['absent_but_came'] }}</strong></span>
+                <span>Présence confirmée mais absents : <strong>{{ $intents['confirmed_but_absent'] }}</strong></span>
+            </div>
+        </div>
+    @endif
+
     @if ($vue === 'nageurs')
         @if ($swimmers->isEmpty())
             <div class="card border-0 shadow-sm"><div class="card-body text-center text-muted py-5">Aucun nageur actif.</div></div>

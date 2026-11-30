@@ -360,6 +360,7 @@ class EspaceMenu
                 ['Mes compétitions', 'fa-trophy', 'user.competitions.index', ['user.competitions.*']],
                 ['Mes entraînements', 'fa-dumbbell', 'user.training.index', ['user.training.*']],
                 ['Mes performances', 'fa-stopwatch', 'user.performances.index', ['user.performances.*']],
+                ['Mes présences', 'fa-calendar-check', 'user.presence-intents.index', ['user.presence-intents.*']],
                 ['Assiduité', 'fa-clipboard-check', 'user.presence.index', ['user.presence.*']],
             ]],
             ['heading' => 'Mon compte', 'items' => [

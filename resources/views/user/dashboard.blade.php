@@ -89,6 +89,31 @@
         @include('messages._dashboard', ['index' => 'user.messages.index', 'show' => 'user.messages.show'])
     @endif
 
+    {{-- Prochain entraînement de chaque nageur : annoncer sa présence ou son absence --}}
+    @if ($nextTrainings->isNotEmpty())
+        <section class="card border-0 shadow-sm mb-4" aria-labelledby="prochains-entrainements">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 id="prochains-entrainements" class="h5 fw-bold mb-0"><i class="fas fa-calendar-check text-primary me-2" aria-hidden="true"></i>Prochain entraînement</h2>
+                    <a href="{{ route('user.presence-intents.index') }}" class="btn btn-sm btn-outline-primary">Toutes les séances de la semaine</a>
+                </div>
+                <ul class="pi-list">
+                    @foreach ($nextTrainings as $swimmerId => $row)
+                        @php $nageur = $swimmers->firstWhere('id', $swimmerId); @endphp
+                        @if ($swimmers->where('is_active', true)->count() > 1)
+                            <li class="small fw-semibold text-muted mb-1">{{ $nageur->first_name }}</li>
+                        @endif
+                        @include('user.presence-intents._session', ['swimmer' => $nageur, 'row' => $row, 'reasons' => \App\Models\PresenceIntent::REASONS])
+                    @endforeach
+                </ul>
+                <p class="small text-muted mb-0 mt-2">Sans réponse, votre nageur est attendu. Prévenez surtout en cas d'absence.</p>
+            </div>
+        </section>
+        @push('styles')
+            @include('user.presence-intents._styles')
+        @endpush
+    @endif
+
     {{-- Nageurs rattachés au compte : photo, groupe et créneaux, licence, fiche adhérent --}}
     @if ($swimmers->isNotEmpty() || $otherMembers->isNotEmpty())
         <section class="mb-4" aria-labelledby="mes-nageurs">

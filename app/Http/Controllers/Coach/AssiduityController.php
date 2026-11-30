@@ -36,6 +36,7 @@ class AssiduityController extends Controller
             'groupId' => $groupId,
             'groups' => PlanningGroup::ordered()->get(),
             'vue' => $view,
+            'intents' => $this->stats->intentsSummary($from, $to, $groupId),
         ];
 
         if ($view === 'creneaux') {

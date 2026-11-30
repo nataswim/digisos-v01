@@ -188,4 +188,44 @@ class PresenceStats
             ->sortBy('order')
             ->values();
     }
+
+    /**
+     * Annonces des familles comparées à l'appel du coach (séances de créneaux émargées sur la période) :
+     * taux de réponse, absences annoncées, annoncés absents mais venus, confirmés mais absents, absences non annoncées.
+     */
+    public function intentsSummary(Carbon $from, Carbon $to, ?int $groupId = null): array
+    {
+        $records = \App\Models\PresenceRecord::query()
+            ->join('presence_sessions', 'presence_sessions.id', '=', 'presence_records.presence_session_id')
+            ->whereNotNull('presence_sessions.planning_slot_id')
+            ->whereBetween('presence_sessions.date', [$from->toDateString(), $to->toDateString() . ' 23:59:59'])
+            ->when($groupId, fn ($q) => $q->where('presence_sessions.planning_group_id', $groupId))
+            ->get(['presence_records.planning_swimmer_id', 'presence_records.status', 'presence_sessions.planning_slot_id', 'presence_sessions.date']);
+
+        $intents = \App\Models\PresenceIntent::whereBetween('date', [$from->toDateString(), $to->toDateString()])
+            ->whereIn('planning_slot_id', $records->pluck('planning_slot_id')->unique())
+            ->get()->keyBy(fn ($i) => $i->planning_slot_id . '|' . $i->date->toDateString() . '|' . $i->planning_swimmer_id);
+
+        $c = ['records' => $records->count(), 'answered' => 0, 'announced_absent' => 0, 'absent_but_came' => 0, 'confirmed_but_absent' => 0, 'unannounced_absences' => 0];
+        foreach ($records as $r) {
+            $intent = $intents->get($r->planning_slot_id . '|' . substr((string) $r->date, 0, 10) . '|' . $r->planning_swimmer_id);
+            if ($intent) {
+                $c['answered']++;
+            }
+            if ($intent?->status === 'absent') {
+                $c['announced_absent']++;
+                if ($r->status === 'present') {
+                    $c['absent_but_came']++;
+                }
+            } elseif ($intent?->status === 'present' && $r->status !== 'present') {
+                $c['confirmed_but_absent']++;
+            }
+            if (! $intent && $r->status !== 'present') {
+                $c['unannounced_absences']++;
+            }
+        }
+        $c['answer_rate'] = $c['records'] ? (int) round($c['answered'] / $c['records'] * 100) : null;
+
+        return $c;
+    }
 }

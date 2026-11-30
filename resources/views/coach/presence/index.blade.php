@@ -60,6 +60,15 @@
                             @if ($slot->location) · {{ $slot->location }}@endif
                         </p>
 
+                        @php $f = $forecast[$slot->id] ?? null; @endphp
+                        @if ($f && $f['total'])
+                            <div class="presence-forecast mb-3" aria-label="Présences annoncées par les familles">
+                                <span class="pf pf--ok" title="Attendus (présents confirmés + sans réponse)"><i class="fas fa-user-check me-1" aria-hidden="true"></i><strong>{{ $f['attendus'] }}</strong> attendu{{ $f['attendus'] > 1 ? 's' : '' }}</span>
+                                <span class="pf pf--ko"><i class="fas fa-user-xmark me-1" aria-hidden="true"></i><strong>{{ $f['absents'] }}</strong> absent{{ $f['absents'] > 1 ? 's' : '' }} annoncé{{ $f['absents'] > 1 ? 's' : '' }}</span>
+                                <span class="pf small text-muted">dont {{ $f['confirmes'] }} confirmé{{ $f['confirmes'] > 1 ? 's' : '' }}, {{ $f['sans_reponse'] }} sans réponse</span>
+                            </div>
+                        @endif
+
                         @if ($session)
                             <p class="mb-3">
                                 <span class="badge bg-success">Émargée</span>
@@ -113,3 +122,11 @@
     </p>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .presence-forecast { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; font-size: .9rem; }
+    .presence-forecast .pf--ok { color: #157a5a; }
+    .presence-forecast .pf--ko { color: #b02a37; }
+</style>
+@endpush

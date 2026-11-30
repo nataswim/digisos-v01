@@ -35,4 +35,21 @@ return [
         'iban' => env('CLUB_DON_IBAN'),
         'bic' => env('CLUB_DON_BIC'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Vacances scolaires (zone A, académie de Poitiers)
+    |--------------------------------------------------------------------------
+    | Pendant ces dates, les séances proposées aux familles (« Mes présences »)
+    | sont celles du planning « Vacances scolaires » ; le reste de l'année,
+    | celles de la « Période scolaire ». Dates incluses (premier et dernier jour
+    | sans cours). Source : service-public.gouv.fr. À compléter chaque année.
+    */
+    'vacances' => [
+        ['2026-10-17', '2026-11-01', 'Toussaint'],
+        ['2026-12-19', '2027-01-03', 'Noël'],
+        ['2027-02-13', '2027-02-28', 'Hiver'],
+        ['2027-04-10', '2027-04-25', 'Printemps'],
+        ['2027-07-03', '2027-08-31', 'Été'],
+    ],
 ];

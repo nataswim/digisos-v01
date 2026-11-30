@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PlanningGroup;
 use App\Models\PlanningSlot;
 use App\Models\PlanningSwimmer;
+use App\Models\PresenceIntent;
 use App\Models\PresenceRecord;
 use App\Models\PresenceSession;
 use Illuminate\Http\RedirectResponse;
@@ -38,6 +39,9 @@ class PresenceController extends Controller
             ->chronological()
             ->get();
 
+        // Présences annoncées par les familles pour ces créneaux ce jour-là
+        $forecast = $this->forecast($slots, $date);
+
         // Créneaux désactivés depuis, mais déjà émargés ce jour-là
         $orphelines = $sessions->whereNotNull('planning_slot_id')->reject(fn ($s) => $slots->contains('id', $s->planning_slot_id));
 
@@ -47,7 +51,40 @@ class PresenceController extends Controller
             'bySlot' => $bySlot,
             'extras' => $sessions->whereNull('planning_slot_id')->concat($orphelines)->sortBy('starts_at'),
             'periods' => PlanningSlot::PERIODS,
+            'forecast' => $forecast,
         ]);
+    }
+
+    /**
+     * Prévisions par créneau : [slot_id => ['total', 'absents', 'confirmes', 'sans_reponse', 'attendus']].
+     * Seuls les nageurs actifs du groupe comptent ; sans réponse = attendu.
+     */
+    private function forecast($slots, Carbon $date): array
+    {
+        if ($slots->isEmpty()) {
+            return [];
+        }
+        $members = \Illuminate\Support\Facades\DB::table('planning_group_swimmer')
+            ->join('planning_swimmers', 'planning_swimmers.id', '=', 'planning_group_swimmer.planning_swimmer_id')
+            ->where('planning_swimmers.is_active', true)
+            ->whereIn('planning_group_swimmer.planning_group_id', $slots->pluck('planning_group_id'))
+            ->get(['planning_group_swimmer.planning_group_id as g', 'planning_swimmers.id as s'])
+            ->groupBy('g')->map(fn ($rows) => $rows->pluck('s'));
+        $intents = PresenceIntent::whereDate('date', $date)->whereIn('planning_slot_id', $slots->pluck('id'))->get()->groupBy('planning_slot_id');
+
+        $out = [];
+        foreach ($slots as $slot) {
+            $ids = $members->get($slot->planning_group_id, collect());
+            $mine = ($intents->get($slot->id) ?? collect())->whereIn('planning_swimmer_id', $ids);
+            $absents = $mine->where('status', 'absent')->count();
+            $confirmes = $mine->where('status', 'present')->count();
+            $out[$slot->id] = [
+                'total' => $ids->count(), 'absents' => $absents, 'confirmes' => $confirmes,
+                'sans_reponse' => $ids->count() - $absents - $confirmes, 'attendus' => $ids->count() - $absents,
+            ];
+        }
+
+        return $out;
     }
 
     /** Ouvre la feuille de présence d'un créneau à une date (création au premier passage). */
@@ -94,7 +131,13 @@ class PresenceController extends Controller
         $session->load(['group', 'slot', 'records']);
         $swimmers = $session->expectedSwimmers();
 
+        // Présences annoncées par les familles (séance d'un créneau)
+        $intents = $session->planning_slot_id
+            ? PresenceIntent::where('planning_slot_id', $session->planning_slot_id)->whereDate('date', $session->date)->get()->keyBy('planning_swimmer_id')
+            : collect();
+
         return view('coach.presence.show', [
+            'intents' => $intents,
             'session' => $session,
             'swimmers' => $swimmers,
             'records' => $session->records->keyBy('planning_swimmer_id'),

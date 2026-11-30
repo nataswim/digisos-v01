@@ -38,6 +38,10 @@ class CoachDashboardController extends Controller
                 'documents' => $safe(fn () => CoachDocument::count(), 0),
             ],
             'competitions' => $safe(fn () => Competition::upcoming()->withCount('attendances')->limit(5)->get(), collect()),
+            // Absences annoncées par les familles pour les 7 prochains jours (module Mes présences)
+            'absences' => $safe(fn () => \App\Models\PresenceIntent::with(['swimmer', 'slot.group'])->where('status', 'absent')
+                ->whereBetween('date', [today()->toDateString(), today()->addDays(6)->toDateString()])
+                ->get()->sortBy(fn ($i) => $i->date->toDateString() . ($i->slot?->starts_at ?? ''))->values(), collect()),
             'notes' => $safe(fn () => SwimmerNote::with(['swimmer', 'author'])->latest('noted_on')->latest('id')->limit(5)->get(), collect()),
             'documents' => $safe(fn () => CoachDocument::latest()->limit(5)->get(), collect()),
         ]);

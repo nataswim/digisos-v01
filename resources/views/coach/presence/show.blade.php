@@ -49,11 +49,25 @@
             <div class="alert alert-info">Aucun nageur dans ce groupe. Ajoutez des nageurs ci-dessous.</div>
         @endif
 
+        @if ($intents->isNotEmpty())
+            @php $annAbs = $intents->where('status', 'absent')->count(); $annPres = $intents->where('status', 'present')->count(); @endphp
+            <div class="alert alert-light border small d-flex flex-wrap gap-3 align-items-center">
+                <span><i class="fas fa-bullhorn text-primary me-1" aria-hidden="true"></i><strong>Annoncé par les familles :</strong></span>
+                <span class="text-danger"><strong>{{ $annAbs }}</strong> absence{{ $annAbs > 1 ? 's' : '' }}</span>
+                <span class="text-success"><strong>{{ $annPres }}</strong> présence{{ $annPres > 1 ? 's' : '' }} confirmée{{ $annPres > 1 ? 's' : '' }}</span>
+                @if ($records->isEmpty() && $annAbs)<span class="text-muted">Les absents annoncés sont pré-cochés « Excusé » : vérifiez puis enregistrez.</span>@endif
+            </div>
+        @endif
+
         <ul class="list-unstyled mb-3">
             @foreach ($swimmers as $swimmer)
                 @php
                     $record = $records->get($swimmer->id);
-                    $current = old("status.{$swimmer->id}", $record?->status);
+                    $intent = $intents->get($swimmer->id);
+                    // Absence annoncée par la famille : « Excusé » pré-coché tant que l'appel n'est pas enregistré
+                    $prefill = ! $record && $intent?->status === 'absent';
+                    $current = old("status.{$swimmer->id}", $record?->status ?? ($prefill ? 'excuse' : null));
+                    $commentDefault = $record?->comment ?? ($prefill ? \Illuminate\Support\Str::limit('Absence annoncée' . ($intent->reason ? ' : ' . (\App\Models\PresenceIntent::REASONS[$intent->reason] ?? $intent->reason) : '') . ($intent->comment ? ' · ' . $intent->comment : ''), 255, '') : null);
                     $horsGroupe = $session->group && ! $swimmer->groups->contains('id', $session->planning_group_id);
                 @endphp
                 <li class="card border-0 shadow-sm mb-2 presence-row" data-row>
@@ -67,6 +81,13 @@
                             <div>
                                 <div class="fw-semibold" id="nom-{{ $swimmer->id }}">{{ $swimmer->full_name }}</div>
                                 @if ($horsGroupe)<span class="badge bg-light text-muted border">Hors groupe</span>@endif
+                                @if ($intent?->status === 'absent')
+                                    <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle" title="{{ $intent->summary }}">
+                                        <i class="fas fa-user-xmark me-1" aria-hidden="true"></i>{{ \Illuminate\Support\Str::limit($intent->summary, 70) }}
+                                    </span>
+                                @elseif ($intent?->status === 'present')
+                                    <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle"><i class="fas fa-user-check me-1" aria-hidden="true"></i>Présence confirmée par la famille</span>
+                                @endif
                             </div>
                         </div>
 
@@ -83,7 +104,7 @@
                             </button>
                         </fieldset>
 
-                        <details class="presence-details w-100" @if ($record?->comment || $record?->arrived_at) open @endif>
+                        <details class="presence-details w-100" @if ($commentDefault || $record?->arrived_at) open @endif>
                             <summary class="small text-muted">
                                 Arrivée et commentaire
                                 @if ($record?->arrival_label)<span class="ms-1">· arrivé(e) à {{ $record->arrival_label }}</span>@endif
@@ -97,7 +118,7 @@
                                 <div class="col-7 col-sm-9">
                                     <label for="com-{{ $swimmer->id }}" class="form-label small mb-0">Commentaire</label>
                                     <input type="text" id="com-{{ $swimmer->id }}" name="comment[{{ $swimmer->id }}]" maxlength="255" class="form-control form-control-sm"
-                                           value="{{ old("comment.{$swimmer->id}", $record?->comment) }}">
+                                           value="{{ old("comment.{$swimmer->id}", $commentDefault) }}">
                                 </div>
                             </div>
                         </details>

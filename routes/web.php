@@ -239,6 +239,11 @@ Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(fu
     // Assiduité aux entraînements des nageurs rattachés au compte (module Émargement)
     Route::get('/assiduite', \App\Http\Controllers\User\MemberPresenceController::class)->name('presence.index');
 
+    // Mes présences : la famille annonce si le nageur vient aux prochaines séances (module Émargement)
+    Route::get('/mes-presences', [\App\Http\Controllers\User\MemberPresenceIntentController::class, 'index'])->name('presence-intents.index');
+    Route::put('/mes-presences', [\App\Http\Controllers\User\MemberPresenceIntentController::class, 'update'])->middleware('throttle:60,1')->name('presence-intents.update');
+    Route::post('/mes-presences/periode', [\App\Http\Controllers\User\MemberPresenceIntentController::class, 'range'])->middleware('throttle:20,1')->name('presence-intents.range');
+
     // Mes performances : temps des nageurs rattachés au compte (module Performances)
     Route::get('/performances', \App\Http\Controllers\User\MemberPerformanceController::class)->name('performances.index');
 
