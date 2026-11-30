@@ -16,10 +16,19 @@ use Illuminate\View\View;
  */
 class CommitteeController extends Controller
 {
+    /** Liens rapides vers les pages publiques utiles au comité (tableau de bord et menu). */
+    public const LINKS = [
+        ['Bénévoles et encadrement', 'fa-people-group', 'team.index'],
+        ['Partenaires club', 'fa-handshake', 'partners.index'],
+        ['Records', 'fa-medal', 'records.index'],
+        ['Classement par saison', 'fa-ranking-star', 'club-rankings.index'],
+        ['Documents', 'fa-folder-open', 'ebook.index'],
+    ];
+
     public const PAGES = [
         'dashboard' => ['Tableau de bord', 'fa-gauge-high'],
         'members' => ['Adhérents et licences', 'fa-address-book'],
-        'sport' => ['Sportif', 'fa-trophy'],
+        'sport' => ['Sportif / compétition', 'fa-trophy'],
         'attendance' => ['Assiduité', 'fa-clipboard-check'],
         'club' => ['Vie du club et site', 'fa-globe'],
     ];

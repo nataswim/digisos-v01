@@ -84,6 +84,7 @@ class CommitteeReport
             'competitions' => [Competition::where('season', $season)->count(), Competition::where('season', $prev)->count()],
             'attendance' => [$this->attendanceRate($season), $this->attendanceRate($prev)],
             'accounts' => $this->membersWithAccount($season),
+            'appAccounts' => ['total' => User::count(), 'created' => User::whereBetween('created_at', self::range($season))->count()],
             'swimmers' => PlanningSwimmer::active()->count(),
             'groups' => PlanningGroup::active()->count(),
             'content' => $this->contentCounts(),

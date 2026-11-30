@@ -407,10 +407,14 @@ class EspaceMenu
             ]],
             ['heading' => 'Bilans', 'items' => [
                 ['Adhérents et licences', 'fa-address-book', 'committee.members', ['committee.members']],
-                ['Sportif', 'fa-trophy', 'committee.sport', ['committee.sport']],
+                ['Sportif / compétition', 'fa-trophy', 'committee.sport', ['committee.sport']],
                 ['Assiduité', 'fa-clipboard-check', 'committee.attendance', ['committee.attendance']],
                 ['Vie du club et site', 'fa-globe', 'committee.club', ['committee.club']],
             ]],
+            ['heading' => 'Liens utiles', 'items' => array_map(
+                fn ($l) => [$l[0], $l[1], $l[2], []],
+                \App\Http\Controllers\Committee\CommitteeController::LINKS
+            )],
             ['heading' => 'Site public', 'items' => [
                 ['label' => 'Modules du site', 'icon' => 'fa-arrow-up-right-from-square', 'external' => true, 'links' => [
                     ['Accueil du site', 'fa-house', 'home'],

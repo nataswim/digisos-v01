@@ -10,7 +10,7 @@
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Licenciés FFN', 'icon' => 'fa-id-card', 'value' => $data['licenses'][0], 'previous' => $data['licenses'][1], 'color' => '#157a5a'])</div>
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Compétitions', 'icon' => 'fa-trophy', 'value' => $data['competitions'][0], 'previous' => $data['competitions'][1], 'color' => '#b84d0e'])</div>
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Taux de présence', 'icon' => 'fa-clipboard-check', 'value' => $data['attendance'][0], 'previous' => $data['attendance'][1], 'suffix' => ' %', 'color' => '#7d3c98'])</div>
-    <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Adhérents ayant un compte sur le site', 'icon' => 'fa-user-check', 'value' => $data['accounts']['with'], 'note' => 'sur ' . $data['accounts']['total'] . ' adhérents' . ($data['accounts']['rate'] !== null ? ' (' . $data['accounts']['rate'] . ' %)' : ''), 'color' => '#24679a'])</div>
+    <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => "Nombre de comptes sur l'application", 'icon' => 'fa-user-check', 'value' => $data['appAccounts']['total'], 'note' => $data['appAccounts']['created'] . ' créé(s) pendant la saison', 'color' => '#24679a'])</div>
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Nageurs actifs (planning)', 'icon' => 'fa-person-swimming', 'value' => $data['swimmers'], 'note' => $data['groups'] . ' groupes actifs', 'color' => '#efa525'])</div>
 </div>
 
@@ -31,6 +31,17 @@
                         <a href="{{ route('committee.' . $key, ['saison' => $season]) }}" class="cd-module">
                             <i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
                             <i class="fas fa-chevron-right ms-auto small text-muted" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+            <h3 class="h6 fw-bold mt-4 mb-2">Liens utiles</h3>
+            <div class="row g-2">
+                @foreach (\App\Http\Controllers\Committee\CommitteeController::LINKS as [$label, $icon, $route])
+                    <div class="col-sm-6">
+                        <a href="{{ route($route) }}" class="cd-module" target="_blank" rel="noopener">
+                            <i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
+                            <i class="fas fa-arrow-up-right-from-square ms-auto small text-muted" aria-hidden="true"></i><span class="visually-hidden"> (nouvel onglet)</span>
                         </a>
                     </div>
                 @endforeach
