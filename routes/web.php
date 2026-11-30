@@ -300,6 +300,101 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::get('/vie-du-club', 'club')->name('club');
     });
 
+// Travail du comité : réunions, décisions, votes en ligne, actions (tous les membres du comité)
+Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-directeur')->name('committee.')->group(function () {
+    Route::controller(\App\Http\Controllers\Committee\MeetingController::class)->prefix('reunions')->name('meetings.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouvelle', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{meeting}', 'show')->name('show');
+        Route::get('/{meeting}/modifier', 'edit')->name('edit');
+        Route::put('/{meeting}', 'update')->name('update');
+        Route::delete('/{meeting}', 'destroy')->name('destroy');
+        Route::put('/{meeting}/presence', 'attendance')->name('attendance');
+        Route::post('/{meeting}/ordre-du-jour', 'addAgendaItem')->name('agenda.store');
+        Route::patch('/{meeting}/ordre-du-jour/{item}', 'moveAgendaItem')->name('agenda.move');
+        Route::delete('/{meeting}/ordre-du-jour/{item}', 'deleteAgendaItem')->name('agenda.destroy');
+        Route::put('/{meeting}/compte-rendu', 'minutes')->name('minutes');
+        Route::post('/{meeting}/decisions', 'addDecision')->name('decisions.store');
+        Route::post('/{meeting}/actions', 'addTask')->name('tasks.store');
+    });
+
+    Route::controller(\App\Http\Controllers\Committee\DecisionController::class)->prefix('decisions')->name('decisions.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{decision}/modifier', 'edit')->name('edit');
+        Route::put('/{decision}', 'update')->name('update');
+        Route::delete('/{decision}', 'destroy')->name('destroy');
+    });
+
+    Route::controller(\App\Http\Controllers\Committee\PollController::class)->prefix('votes')->name('polls.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouveau', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{poll}', 'show')->name('show');
+        Route::put('/{poll}/voter', 'vote')->middleware('throttle:30,1')->name('vote');
+        Route::patch('/{poll}/clore', 'close')->name('close');
+        Route::post('/{poll}/decision', 'toDecision')->name('decision');
+        Route::delete('/{poll}', 'destroy')->name('destroy');
+    });
+
+    Route::controller(\App\Http\Controllers\Committee\VolunteerController::class)->prefix('benevoles')->name('volunteers.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/missions', 'missions')->name('missions');
+        Route::post('/missions', 'storeMission')->name('missions.store');
+        Route::put('/missions/{mission}', 'updateMission')->name('missions.update');
+        Route::delete('/missions/{mission}', 'destroyMission')->name('missions.destroy');
+        Route::get('/charte', 'charter')->name('charter');
+        Route::put('/charte', 'updateCharter')->name('charter.update');
+        Route::put('/ma-fiche', 'updateMine')->name('mine.update');
+        Route::post('/ma-fiche/valider', 'validateMine')->name('mine.validate');
+        Route::get('/{user}', 'show')->whereNumber('user')->name('show');
+        Route::get('/{user}/modifier', 'edit')->whereNumber('user')->name('edit');
+        Route::put('/{user}', 'update')->whereNumber('user')->name('update');
+    });
+
+    Route::controller(\App\Http\Controllers\Committee\SuggestionController::class)->prefix('suggestions')->name('suggestions.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouvelle', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{suggestion}', 'show')->name('show');
+        Route::get('/{suggestion}/modifier', 'edit')->name('edit');
+        Route::put('/{suggestion}', 'update')->name('update');
+        Route::post('/{suggestion}/suivi', 'comment')->name('comment');
+        Route::delete('/{suggestion}', 'destroy')->name('destroy');
+    });
+
+    Route::controller(\App\Http\Controllers\Committee\ToolsController::class)->group(function () {
+        Route::get('/documents', 'documents')->name('documents.index');
+        Route::post('/documents', 'storeDocument')->middleware('throttle:30,1')->name('documents.store');
+        Route::get('/documents/{document}', 'downloadDocument')->name('documents.download');
+        Route::delete('/documents/{document}', 'destroyDocument')->name('documents.destroy');
+
+        Route::get('/echeancier', 'deadlines')->name('deadlines.index');
+        Route::post('/echeancier', 'storeDeadline')->name('deadlines.store');
+        Route::get('/echeancier/{deadline}/modifier', 'editDeadline')->name('deadlines.edit');
+        Route::put('/echeancier/{deadline}', 'updateDeadline')->name('deadlines.update');
+        Route::patch('/echeancier/{deadline}/fait', 'toggleDeadline')->name('deadlines.toggle');
+        Route::delete('/echeancier/{deadline}', 'destroyDeadline')->name('deadlines.destroy');
+
+        Route::get('/assemblee-generale', 'ag')->name('ag.index');
+        Route::put('/assemblee-generale', 'updateAg')->name('ag.update');
+
+        Route::get('/discussion', 'discussion')->name('discussion.index');
+        Route::post('/discussion', 'storePost')->middleware('throttle:30,1')->name('discussion.store');
+        Route::delete('/discussion/{post}', 'destroyPost')->name('discussion.destroy');
+    });
+
+    Route::controller(\App\Http\Controllers\Committee\TaskController::class)->prefix('actions')->name('tasks.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{task}/modifier', 'edit')->name('edit');
+        Route::put('/{task}', 'update')->name('update');
+        Route::patch('/{task}/statut', 'status')->name('status');
+        Route::delete('/{task}', 'destroy')->name('destroy');
+    });
+});
+
 // =============================================================================
 // RANKING DU CLUB (tous les comptes connectés, y compris les visiteurs)
 // =============================================================================

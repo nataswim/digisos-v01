@@ -52,4 +52,10 @@ return [
         ['2027-04-10', '2027-04-25', 'Printemps'],
         ['2027-07-03', '2027-08-31', 'Été'],
     ],
+
+    /*
+    | Quorum des réunions du comité directeur : part des membres à dépasser
+    | (présents + pouvoirs). 0.5 = « plus de la moitié ». À adapter aux statuts.
+    */
+    'committee_quorum' => 0.5,
 ];

@@ -5,6 +5,73 @@
 @section('content')
 @include('committee._head')
 
+{{-- Alertes : fiche bénévole à valider, situations critiques en cours --}}
+@if ($work['profile']?->state() === 'to_validate')
+    <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center cd-noprint" role="status">
+        <i class="fas fa-id-badge" aria-hidden="true"></i><span class="me-auto">Votre fiche bénévole a été mise à jour : merci de la lire et de la valider.</span>
+        <a href="{{ route('committee.volunteers.show', auth()->user()) }}" class="btn btn-sm btn-warning">Voir ma fiche</a>
+    </div>
+@endif
+@if ($work['critical'])
+    <div class="alert alert-danger d-flex flex-wrap gap-2 align-items-center cd-noprint" role="status">
+        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span class="me-auto">{{ $work['critical'] }} situation(s) critique(s) en cours de suivi.</span>
+        <a href="{{ route('committee.suggestions.index', ['type' => 'critique']) }}" class="btn btn-sm btn-danger">Voir</a>
+    </div>
+@endif
+
+@if ($work['deadlines']->isNotEmpty())
+    <div class="alert alert-warning cd-noprint" role="status">
+        <i class="fas fa-calendar-day me-1" aria-hidden="true"></i><strong>Échéances proches :</strong>
+        {{ $work['deadlines']->map(fn ($d) => $d->title . ' (' . $d->due_on->format('d/m') . ($d->state() === 'late' ? ', dépassée' : '') . ')')->implode(' · ') }}
+        <a href="{{ route('committee.deadlines.index') }}" class="ms-1">Voir l'échéancier</a>
+    </div>
+@endif
+
+{{-- Travail du comité : prochaine réunion, votes à faire, mes actions --}}
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <div class="cd-card">
+            <h2><i class="fas fa-people-roof text-primary me-2" aria-hidden="true"></i>Prochaine réunion</h2>
+            @if ($work['meeting'])
+                @php $m = $work['meeting']; $moi = $m->attendances->first(); @endphp
+                <a href="{{ route('committee.meetings.show', $m) }}" class="fw-bold">{{ $m->title }}</a>
+                <div class="small text-muted mb-2">{{ ucfirst($m->starts_at->locale('fr')->translatedFormat('l j F \à H\hi')) }}@if ($m->location) · {{ $m->location }}@endif · {{ $m->agenda_items_count }} point(s)</div>
+                <span class="cw-badge {{ $moi ? 'cw-badge--held' : 'cw-badge--doing' }}">{{ $moi ? 'Ma réponse : ' . \App\Models\CommitteeMeeting::ATTENDANCE[$moi->status] : 'Je n\'ai pas répondu' }}</span>
+            @else
+                <p class="small text-muted mb-2">Aucune réunion prévue.</p>
+                <a href="{{ route('committee.meetings.create') }}" class="btn btn-sm btn-outline-primary cd-noprint">Planifier une réunion</a>
+            @endif
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cd-card">
+            <h2><i class="fas fa-check-to-slot text-danger me-2" aria-hidden="true"></i>Votes à faire</h2>
+            @forelse ($work['polls'] as $poll)
+                <div class="mb-2"><a href="{{ route('committee.polls.show', $poll) }}" class="fw-semibold">{{ $poll->question }}</a>
+                    <div class="small text-muted">Avant le {{ $poll->closes_at->format('d/m à H:i') }}</div></div>
+            @empty
+                <p class="small text-muted mb-0">Aucun vote en attente de votre réponse.</p>
+            @endforelse
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cd-card">
+            <h2><i class="fas fa-list-check text-primary me-2" aria-hidden="true"></i>Mes actions</h2>
+            @forelse ($work['tasks'] as $task)
+                <div class="mb-2">
+                    <span class="fw-semibold">{{ $task->title }}</span>
+                    @if ($task->isLate())<span class="cw-badge cw-badge--late ms-1">En retard</span>@endif
+                    @if ($task->due_on)<div class="small text-muted">Pour le {{ $task->due_on->format('d/m/Y') }}</div>@endif
+                </div>
+            @empty
+                <p class="small text-muted mb-2">Aucune action à votre nom.</p>
+            @endforelse
+            <a href="{{ route('committee.tasks.index', ['filtre' => 'miennes']) }}" class="small cd-noprint">Toutes les actions</a>
+            @if ($work['late'])<span class="small text-danger ms-2">{{ $work['late'] }} action(s) en retard au total</span>@endif
+        </div>
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Adhérents', 'icon' => 'fa-address-book', 'value' => $data['members'][0], 'previous' => $data['members'][1]])</div>
     <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Licenciés FFN', 'icon' => 'fa-id-card', 'value' => $data['licenses'][0], 'previous' => $data['licenses'][1], 'color' => '#157a5a'])</div>

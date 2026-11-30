@@ -25,6 +25,20 @@ class CommitteeController extends Controller
         ['Documents', 'fa-folder-open', 'ebook.index'],
     ];
 
+    /** Pages « Travail du comité » (sous-menu commun). Les routes absentes (lots suivants) sont ignorées. */
+    public const WORK = [
+        'committee.meetings.index' => ['Réunions', 'fa-people-roof'],
+        'committee.decisions.index' => ['Décisions', 'fa-gavel'],
+        'committee.polls.index' => ['Votes en ligne', 'fa-check-to-slot'],
+        'committee.tasks.index' => ['Actions', 'fa-list-check'],
+        'committee.volunteers.index' => ['Fiches bénévoles', 'fa-id-badge'],
+        'committee.suggestions.index' => ['Suggestions', 'fa-lightbulb'],
+        'committee.documents.index' => ['Documents', 'fa-folder-open'],
+        'committee.deadlines.index' => ['Échéancier', 'fa-calendar-day'],
+        'committee.ag.index' => ['Assemblée générale', 'fa-users-rectangle'],
+        'committee.discussion.index' => ['Discussion', 'fa-comments'],
+    ];
+
     public const PAGES = [
         'dashboard' => ['Tableau de bord', 'fa-gauge-high'],
         'members' => ['Adhérents et licences', 'fa-address-book'],
@@ -38,7 +52,17 @@ class CommitteeController extends Controller
 
     public function dashboard(Request $request): View
     {
-        return $this->page($request, 'dashboard', fn ($s) => ['data' => $this->report->overview($s)]);
+        $me = $request->user()->id;
+
+        return $this->page($request, 'dashboard', fn ($s) => ['data' => $this->report->overview($s), 'work' => [
+            'meeting' => \App\Models\CommitteeMeeting::upcoming()->with(['attendances' => fn ($q) => $q->where('user_id', $me)])->withCount('agendaItems')->first(),
+            'tasks' => \App\Models\CommitteeTask::open()->where('assignee_id', $me)->orderByRaw('case when due_on is null then 1 else 0 end')->orderBy('due_on')->limit(5)->get(),
+            'late' => \App\Models\CommitteeTask::open()->whereNotNull('due_on')->where('due_on', '<', today()->toDateString())->count(),
+            'profile' => \App\Models\VolunteerProfile::where('user_id', $me)->first(),
+            'deadlines' => \App\Models\CommitteeDeadline::pending()->orderBy('due_on')->get()->filter(fn ($d) => in_array($d->state(), ['late', 'soon'], true))->values(),
+            'critical' => \App\Models\CommitteeSuggestion::where('type', 'critique')->whereIn('status', ['new', 'study', 'action'])->count(),
+            'polls' => \App\Models\CommitteePoll::open()->whereDoesntHave('votes', fn ($q) => $q->where('user_id', $me))->orderBy('closes_at')->get(),
+        ]]);
     }
 
     public function members(Request $request): View

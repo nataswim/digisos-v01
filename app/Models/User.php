@@ -44,6 +44,12 @@ class User extends Authenticatable
     // Relations existantes — inchangées
     // -------------------------------------------------------------------------
 
+    /** « Prénom Nom », sinon le nom du compte. */
+    public function getDisplayNameAttribute(): string
+    {
+        return trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? '')) ?: (string) $this->name;
+    }
+
     /** Accès à l'espace comité directeur (donné par un administrateur). */
     public function committeeMembership(): HasOne
     {

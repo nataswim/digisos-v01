@@ -412,6 +412,8 @@ class EspaceMenu
                 ['Assiduité', 'fa-clipboard-check', 'committee.attendance', ['committee.attendance']],
                 ['Vie du club et site', 'fa-globe', 'committee.club', ['committee.club']],
             ]],
+            ['heading' => 'Travail du comité', 'items' => collect(\App\Http\Controllers\Committee\CommitteeController::WORK)
+                ->map(fn ($w, $route) => [$w[0], $w[1], $route, [\Illuminate\Support\Str::beforeLast($route, '.') . '.*']])->values()->all()],
             ['heading' => 'Liens utiles', 'items' => array_map(
                 fn ($l) => [$l[0], $l[1], $l[2], []],
                 \App\Http\Controllers\Committee\CommitteeController::LINKS
