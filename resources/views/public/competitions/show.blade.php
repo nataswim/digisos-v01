@@ -106,10 +106,62 @@
                     </div>
                 </article>
 
+                {{-- Nageurs engagés (V2) --}}
+                @if ($engaged->isNotEmpty())
+                    <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-engages">
+                        <div class="card-body p-4">
+                            <h2 id="titre-engages" class="h4 fw-bold mb-1"><i class="fas fa-swimmer text-primary me-2" aria-hidden="true"></i>Nageurs du club engagés</h2>
+                            <p class="text-muted small mb-3">{{ $engaged->count() }} nageur{{ $engaged->count() > 1 ? 's' : '' }} · temps d'engagement entre parenthèses (NT : sans temps)</p>
+                            <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-2 mb-0 competition-engages">
+                                @foreach ($engaged as $engage)
+                                    <li class="col">
+                                        <div class="border rounded p-2 h-100">
+                                            <span class="fw-semibold">{{ $isMember ? $engage->swimmer->full_name : $engage->swimmer->short_name }}</span>
+                                            @if ($engage->sorted_entries->isNotEmpty())
+                                                <div class="small text-muted">
+                                                    @foreach ($engage->sorted_entries as $entry)
+                                                        {{ $entry->event->label }} ({{ $entry->entry_time ?? 'NT' }}){{ $loop->last ? '' : ' · ' }}
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </section>
+                @endif
+
+            </div>
+
+            {{-- ================================================== colonne latérale --}}
+            <div class="col-lg-4">
+
+                {{-- Liens officiels --}}
+                @if ($competition->live_url || $competition->extranat_url)
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <h2 class="h6 fw-bold mb-3"><i class="fas fa-link text-primary me-2" aria-hidden="true"></i>Liens officiels</h2>
+                            <div class="d-grid gap-2">
+                                @if ($competition->live_url)
+                                    <a href="{{ $competition->live_url }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
+                                        <i class="fas fa-satellite-dish me-1" aria-hidden="true"></i>Résultats en direct
+                                    </a>
+                                @endif
+                                @if ($competition->extranat_url)
+                                    <a href="{{ $competition->extranat_url }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
+                                        <i class="fas fa-external-link-alt me-1" aria-hidden="true"></i>Fiche extraNat
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 {{-- Programme --}}
                 <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-programme">
                     <div class="card-body p-4">
-                        <h2 id="titre-programme" class="h4 fw-bold mb-3"><i class="fas fa-list-ol text-primary me-2" aria-hidden="true"></i>Programme</h2>
+                        <h2 id="titre-programme" class="h6 fw-bold mb-3"><i class="fas fa-list-ol text-primary me-2" aria-hidden="true"></i>Programme</h2>
 
                         @if ($sessionsByDay->isEmpty())
                             <p class="text-muted mb-0">Le programme sera publié prochainement.</p>
@@ -120,7 +172,7 @@
                                 </h3>
                                 <div class="row g-3">
                                     @foreach ($reunions as $reunion)
-                                        <div class="col-md-6">
+                                        <div class="col-12">
                                             <div class="border rounded p-3 h-100">
                                                 <p class="fw-semibold mb-2">{{ $reunion->label }}</p>
                                                 <ul class="list-unstyled small mb-2">
@@ -162,36 +214,10 @@
                     </div>
                 </section>
 
-                {{-- Nageurs engagés (V2) --}}
-                @if ($engaged->isNotEmpty())
-                    <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-engages">
-                        <div class="card-body p-4">
-                            <h2 id="titre-engages" class="h4 fw-bold mb-1"><i class="fas fa-swimmer text-primary me-2" aria-hidden="true"></i>Nageurs du club engagés</h2>
-                            <p class="text-muted small mb-3">{{ $engaged->count() }} nageur{{ $engaged->count() > 1 ? 's' : '' }} · temps d'engagement entre parenthèses (NT : sans temps)</p>
-                            <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-2 mb-0 competition-engages">
-                                @foreach ($engaged as $engage)
-                                    <li class="col">
-                                        <div class="border rounded p-2 h-100">
-                                            <span class="fw-semibold">{{ $isMember ? $engage->swimmer->full_name : $engage->swimmer->short_name }}</span>
-                                            @if ($engage->sorted_entries->isNotEmpty())
-                                                <div class="small text-muted">
-                                                    @foreach ($engage->sorted_entries as $entry)
-                                                        {{ $entry->event->label }} ({{ $entry->entry_time ?? 'NT' }}){{ $loop->last ? '' : ' · ' }}
-                                                    @endforeach
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </section>
-                @endif
-
                 {{-- Logistique (adhérents) --}}
                 <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-logistique">
                     <div class="card-body p-4">
-                        <h2 id="titre-logistique" class="h4 fw-bold mb-3"><i class="fas fa-bus text-primary me-2" aria-hidden="true"></i>Informations pratiques</h2>
+                        <h2 id="titre-logistique" class="h6 fw-bold mb-3"><i class="fas fa-bus text-primary me-2" aria-hidden="true"></i>Informations pratiques</h2>
 
                         @if (! $isMember)
                             @include('public.competitions.partials.members-only', ['quoi' => 'Rendez-vous, transport, hébergement et repas'])
@@ -263,31 +289,6 @@
                         </p>
                     </div>
                 </section>
-            </div>
-
-            {{-- ================================================== colonne latérale --}}
-            <div class="col-lg-4">
-
-                {{-- Liens officiels --}}
-                @if ($competition->live_url || $competition->extranat_url)
-                    <div class="card border-0 shadow-sm mb-4">
-                        <div class="card-body p-4">
-                            <h2 class="h6 fw-bold mb-3"><i class="fas fa-link text-primary me-2" aria-hidden="true"></i>Liens officiels</h2>
-                            <div class="d-grid gap-2">
-                                @if ($competition->live_url)
-                                    <a href="{{ $competition->live_url }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
-                                        <i class="fas fa-satellite-dish me-1" aria-hidden="true"></i>Résultats en direct
-                                    </a>
-                                @endif
-                                @if ($competition->extranat_url)
-                                    <a href="{{ $competition->extranat_url }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
-                                        <i class="fas fa-external-link-alt me-1" aria-hidden="true"></i>Fiche extraNat
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endif
 
                 {{-- Encadrement --}}
                 <div class="card border-0 shadow-sm mb-4">
@@ -357,7 +358,7 @@
 @push('styles')
 <style>
     /* Image de couverture */
-    .competition-cover { display: block; width: 100%; max-height: 360px; object-fit: cover; }
+    .competition-cover { display: block; width: 100%; aspect-ratio: 1080 / 450; object-fit: cover; }
 
     /* Présentation saisie avec l'éditeur (classes produites par Quill) */
     .competition-content img { max-width: 100%; height: auto; border-radius: .375rem; }

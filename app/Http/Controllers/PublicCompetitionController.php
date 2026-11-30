@@ -20,27 +20,31 @@ use Illuminate\Support\Facades\Storage;
  */
 class PublicCompetitionController extends Controller
 {
+    /**
+     * Calendrier et événements : compétitions à venir en haut, passées en bas
+     * (les 12 plus récentes, ou toute la saison choisie). Filtres : niveau, groupe, saison.
+     * L'ancien lien « ?vue=passees » mène directement à la liste des passées.
+     */
     public function index(Request $request)
     {
-        $vue = $request->query('vue') === 'passees' ? 'passees' : 'a-venir';
-        $season = $request->query('saison') ?: Competition::currentSeason();
-        $level = array_key_exists($request->query('niveau'), Competition::LEVELS) ? $request->query('niveau') : null;
-        $groupSlug = $request->query('groupe');
+        if ($request->query('vue') === 'passees') {
+            return redirect()->to(route('competitions.index', $request->except('vue')) . '#passees');
+        }
 
-        $competitions = Competition::published()
-            ->with('groups')
-            ->when($vue === 'a-venir', fn ($q) => $q->upcoming())
-            ->when($vue === 'passees', fn ($q) => $q->past()->where('season', $season))
+        $seasons = Competition::published()->distinct()->orderByDesc('season')->pluck('season');
+        $season = $seasons->contains($request->query('saison')) ? $request->query('saison') : null;
+        $level = array_key_exists((string) $request->query('niveau'), Competition::LEVELS) ? $request->query('niveau') : null;
+        $groupSlug = $request->query('groupe') ?: null;
+
+        $base = fn () => Competition::published()
             ->when($level, fn ($q) => $q->where('level', $level))
-            ->when($groupSlug, fn ($q) => $q->whereHas('groups', fn ($g) => $g->where('slug', $groupSlug)))
-            ->get();
+            ->when($groupSlug, fn ($q) => $q->whereHas('groups', fn ($g) => $g->where('slug', $groupSlug)));
 
         return view('public.competitions.index', [
-            'competitions' => $competitions,
-            'months' => $competitions->groupBy(fn ($c) => $c->starts_on->format('Y-m')),
-            'vue' => $vue,
+            'upcoming' => $base()->upcoming()->get(),
+            'past' => $base()->past()->when($season, fn ($q) => $q->where('season', $season), fn ($q) => $q->limit(12))->get(),
+            'seasons' => $seasons,
             'season' => $season,
-            'seasons' => Competition::published()->distinct()->orderByDesc('season')->pluck('season'),
             'level' => $level,
             'groupSlug' => $groupSlug,
             'groups' => PlanningGroup::active()->ordered()->whereHas('competitions')->get(),
