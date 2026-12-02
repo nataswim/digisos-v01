@@ -28,18 +28,19 @@
         <div class="alert alert-danger" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
     @endif
 
-    {{-- Totaux --}}
+    {{-- Récapitulatif : semaine, mois, année, depuis le début --}}
     <div class="row g-3 mb-4">
-        @foreach ([['Cette semaine', $totals], ['Ce mois', $month], ['Saison', $season]] as [$label, $t])
-            <div class="col-md-4">
-                <div class="hr-kpi">
-                    <div class="small fw-semibold text-muted">{{ $label }}</div>
-                    <div class="hr-kpi-value">{{ H::duration($t['minutes']) }}</div>
-                    <div class="small text-muted">
-                        @if ($t['specialMinutes']) dont {{ H::duration($t['specialMinutes']) }} compétition / férié · @endif
-                        @if ($t['packageMinutes']) dont {{ H::duration($t['packageMinutes']) }} en forfaits · @endif
-                        {{ rtrim(rtrim(number_format($t['km'], 1, ',', ' '), '0'), ',') }} km · frais {{ H::euros($t['expensesCents']) }}
-                    </div>
+        @foreach ($recap as $label => $r)
+            <div class="col-sm-6 col-xl-3">
+                <div class="hr-kpi hr-kpi--{{ $loop->index }}">
+                    <div class="small fw-bold hr-kpi-label">{{ $label }}</div>
+                    <div class="hr-kpi-value">{{ H::duration($r['minutes']) }}</div>
+                    <dl class="hr-kpi-counts">
+                        @foreach (\App\Services\CoachHrReport::COUNTED as $k => $l)
+                            <div><dt>{{ $l }}</dt><dd>{{ $r['counts'][$k] }}@if ($r['countedMinutes'][$k]) <span>· {{ H::duration($r['countedMinutes'][$k]) }}</span>@endif</dd></div>
+                        @endforeach
+                    </dl>
+                    <div class="small text-muted">{{ rtrim(rtrim(number_format($r['km'], 1, ',', ' '), '0'), ',') }} km · frais {{ H::euros($r['expensesCents']) }}</div>
                 </div>
             </div>
         @endforeach
@@ -54,7 +55,22 @@
                     <button class="btn btn-sm btn-outline-success"><i class="fas fa-wand-magic-sparkles me-1" aria-hidden="true"></i>Remplir cette semaine avec ma semaine type</button>
                 </form>
             @endif
+            <a href="{{ route('coach.hours.expenses.index') }}" class="btn btn-sm btn-primary"><i class="fas fa-car-side me-1" aria-hidden="true"></i>Déplacements et frais</a>
             <a href="{{ route('coach.hours.template') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-calendar-week me-1" aria-hidden="true"></i>Ma semaine type</a>
+            <details class="hr-period">
+                <summary class="btn btn-sm btn-outline-danger"><i class="fas fa-eraser me-1" aria-hidden="true"></i>Vider cette semaine</summary>
+                <form method="POST" action="{{ route('coach.hours.clear') }}" class="hr-form mt-2"
+                      onsubmit="return confirm('Supprimer toutes les heures et tous les forfaits de la semaine {{ $monday->isoWeek() }} ? Cette action est définitive.');">
+                    @csrf
+                    <input type="hidden" name="semaine" value="{{ $sem }}">
+                    <p class="small mb-2">Supprime toutes les heures et tous les forfaits du {{ $monday->format('d/m') }} au {{ $monday->copy()->addDays(6)->format('d/m') }}, pour refaire la semaine (par exemple avec la semaine type).</p>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="frais" value="1" id="vider-frais">
+                        <label class="form-check-label small" for="vider-frais">Supprimer aussi les déplacements et frais de la semaine</label>
+                    </div>
+                    <button class="btn btn-sm btn-danger">Vider la semaine</button>
+                </form>
+            </details>
             <details class="hr-period">
                 <summary class="btn btn-sm btn-outline-danger"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>PDF sur une période</summary>
                 <form method="GET" action="{{ route('coach.hours.pdf') }}" class="d-flex flex-wrap gap-2 align-items-end mt-2">
@@ -137,24 +153,14 @@
                                     <i class="fas fa-car-side text-primary" aria-hidden="true"></i>
                                     <span class="fw-semibold">{{ $x->reason }}</span>
                                     @if ($x->route)<span class="small text-muted">{{ $x->route }}</span>@endif
+                                    @if ($x->other_cents)<span class="small">{{ $x->other_label ?: 'Autres frais' }} = {{ H::euros($x->other_cents) }}</span>@endif
                                     @if ($x->km)<span class="small">{{ rtrim(rtrim(number_format($x->km, 1, ',', ' '), '0'), ',') }} km = {{ H::euros($x->kmCents()) }}</span>@endif
                                     @if ($x->meals)<span class="small">{{ $x->meals }} repas = {{ H::euros($x->mealCents()) }}</span>@endif
                                     @if ($x->nights || $x->lodging_cents)<span class="small">{{ $x->nights }} nuit(s) = {{ H::euros($x->lodging_cents) }}</span>@endif
                                     <span class="fw-bold">{{ H::euros($x->totalCents()) }}</span>
                                     @if ($x->comment)<span class="small text-muted">· {{ $x->comment }}</span>@endif
                                     @unless ($readOnly)
-                                        <details class="ms-auto">
-                                            <summary class="btn btn-sm btn-link py-0">Modifier<span class="visually-hidden"> : {{ $x->reason }}</span></summary>
-                                            <form method="POST" action="{{ route('coach.hours.expenses.update', $x) }}" class="hr-form mt-2">
-                                                @csrf @method('PUT')
-                                                @include('coach.hours._expense-fields', ['x' => $x, 'date' => $d, 'p' => 'x' . $x->id])
-                                                <div class="d-flex gap-2 mt-2">
-                                                    <button class="btn btn-sm btn-primary">Enregistrer</button>
-                                                    <button form="del-x{{ $x->id }}" class="btn btn-sm btn-outline-danger">Supprimer</button>
-                                                </div>
-                                            </form>
-                                            <form id="del-x{{ $x->id }}" method="POST" action="{{ route('coach.hours.expenses.destroy', $x) }}" onsubmit="return confirm('Supprimer ces frais ?');">@csrf @method('DELETE')</form>
-                                        </details>
+                                        <a href="{{ route('coach.hours.expenses.index', ['annee' => $x->date->year]) }}#frais-{{ $x->id }}" class="btn btn-sm btn-link py-0 ms-auto">Modifier<span class="visually-hidden"> : {{ $x->reason }}</span></a>
                                     @endunless
                                 </div>
                             </li>
@@ -184,19 +190,68 @@
                                 <button class="btn btn-sm btn-primary mt-2">Ajouter</button>
                             </form>
                         </details>
-                        <details>
-                            <summary class="btn btn-sm btn-outline-primary"><i class="fas fa-car-side me-1" aria-hidden="true"></i>Ajouter un déplacement / des frais</summary>
-                            <form method="POST" action="{{ route('coach.hours.expenses.store') }}" class="hr-form mt-2">
-                                @csrf
-                                @include('coach.hours._expense-fields', ['x' => null, 'date' => $d, 'p' => 'nx' . $key])
-                                <button class="btn btn-sm btn-primary mt-2">Ajouter</button>
-                            </form>
-                        </details>
+                        <a href="{{ route('coach.hours.expenses.index', ['date' => $d->toDateString(), 'annee' => $d->year]) }}#ajouter" class="btn btn-sm btn-outline-primary"><i class="fas fa-car-side me-1" aria-hidden="true"></i>Ajouter un déplacement / des frais</a>
                     </div>
                 @endunless
             </div>
         </section>
     @endforeach
+
+    {{-- Récapitulatif semaine par semaine --}}
+    <section class="card border-0 shadow-sm mt-4" aria-labelledby="titre-semaines">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <h2 id="titre-semaines" class="h5 fw-bold mb-0">Semaine par semaine · {{ $year }}</h2>
+                <form method="GET" action="{{ $readOnly ? route('committee.hr.show', $coach) : route('coach.hours.index') }}#titre-semaines" class="d-flex gap-2 align-items-center">
+                    <input type="hidden" name="semaine" value="{{ $sem }}">
+                    <label for="annee" class="small fw-semibold mb-0">Année</label>
+                    <select id="annee" name="annee" class="form-select form-select-sm" style="min-width: 6rem;" onchange="this.form.submit()">
+                        @foreach ($years as $y)<option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>@endforeach
+                    </select>
+                    <noscript><button class="btn btn-sm btn-outline-secondary">Afficher</button></noscript>
+                </form>
+            </div>
+            @if ($weeks->isEmpty())
+                <p class="text-muted small mb-0">Aucune saisie en {{ $year }}.</p>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 hr-weeks">
+                        <thead>
+                            <tr>
+                                <th scope="col">Semaine</th>
+                                <th scope="col">Dates</th>
+                                <th scope="col" class="text-end">Heures</th>
+                                @foreach (\App\Services\CoachHrReport::COUNTED as $l)<th scope="col" class="text-end">{{ $l }}</th>@endforeach
+                                <th scope="col" class="text-end">Km</th>
+                                <th scope="col" class="text-end">Frais</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($weeks as $w)
+                                <tr class="{{ $w['monday']->equalTo($monday) ? 'table-primary' : '' }}">
+                                    <th scope="row"><a href="{{ $weekRoute($w['monday']->toDateString()) }}">S{{ str_pad($w['number'], 2, '0', STR_PAD_LEFT) }}</a></th>
+                                    <td class="text-nowrap small">{{ $w['monday']->format('d/m') }} – {{ $w['sunday']->format('d/m') }}</td>
+                                    <td class="text-end fw-semibold">{{ H::duration($w['minutes']) }}</td>
+                                    @foreach (\App\Services\CoachHrReport::COUNTED as $k => $l)<td class="text-end">{{ $w['counts'][$k] ?: '–' }}</td>@endforeach
+                                    <td class="text-end">{{ $w['km'] ? rtrim(rtrim(number_format($w['km'], 1, ',', ' '), '0'), ',') : '–' }}</td>
+                                    <td class="text-end">{{ $w['expensesCents'] ? H::euros($w['expensesCents']) : '–' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <th scope="row" colspan="2">Total {{ $year }}</th>
+                                <td class="text-end">{{ H::duration($weeks->sum('minutes')) }}</td>
+                                @foreach (\App\Services\CoachHrReport::COUNTED as $k => $l)<td class="text-end">{{ $weeks->sum(fn ($w) => $w['counts'][$k]) }}</td>@endforeach
+                                <td class="text-end">{{ rtrim(rtrim(number_format($weeks->sum('km'), 1, ',', ' '), '0'), ',') }}</td>
+                                <td class="text-end">{{ H::euros($weeks->sum('expensesCents')) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </section>
 
     <p class="small text-muted mt-3">
         Taux du club : {{ H::euros($rates['km']) }} par km · repas {{ H::euros($rates['meal']) }}
@@ -208,8 +263,16 @@
 
 @push('styles')
 <style>
-    .hr-kpi { background: #fff; border-radius: 12px; padding: .9rem 1rem; box-shadow: 0 1px 3px rgb(0 0 0 / 8%); border-left: 5px solid #2f80b8; height: 100%; }
+    .hr-kpi { --k: #2f80b8; background: #fff; border-radius: 12px; padding: .9rem 1rem; box-shadow: 0 1px 3px rgb(0 0 0 / 8%); border-left: 5px solid var(--k); height: 100%; }
+    .hr-kpi--1 { --k: #157a5a; } .hr-kpi--2 { --k: #b84d0e; } .hr-kpi--3 { --k: #7d3c98; }
+    .hr-kpi-label { color: var(--k); }
     .hr-kpi-value { font-size: 1.7rem; font-weight: 800; }
+    .hr-kpi-counts { display: grid; grid-template-columns: 1fr; gap: .1rem; margin: .35rem 0 .4rem; font-size: .85rem; }
+    .hr-kpi-counts div { display: flex; justify-content: space-between; gap: .25rem; border-bottom: 1px dashed #e5e7eb; }
+    .hr-kpi-counts dt { font-weight: 500; color: #5a6270; }
+    .hr-kpi-counts dd { margin: 0; font-weight: 700; white-space: nowrap; }
+    .hr-kpi-counts dd span { font-weight: 400; color: #6b7280; font-size: .78rem; }
+    .hr-weeks th a { font-weight: 700; text-decoration: none; }
     .hr-day--today { outline: 2px solid #2f80b8; }
     .hr-line { padding: .4rem 0; border-top: 1px solid #eef1f3; }
     .hr-line--expense { background: #f7fbff; }

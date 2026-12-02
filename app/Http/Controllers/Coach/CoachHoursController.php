@@ -20,8 +20,9 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Espace coach → Mes heures et frais : le coach saisit lui-même ses heures (début, fin, activité),
- * ses déplacements (km), repas (forfait) et hébergements. Pas de validation. Semaine type facultative.
+ * Espace coach → Mes heures et frais : le coach saisit lui-même ses heures (début, fin, activité) ou des forfaits,
+ * et, sur la page « Déplacements et frais », ses déplacements (lieu, km), repas, hébergements et autres frais.
+ * Pas de validation. Semaine type facultative.
  * Les mêmes vues servent, en lecture seule, à l'admin et aux membres du comité « Accès RH ».
  */
 class CoachHoursController extends Controller
@@ -63,7 +64,19 @@ class CoachHoursController extends Controller
             ];
         });
 
-        $seasonStart = Carbon::create($monday->month >= 9 ? $monday->year : $monday->year - 1, 9, 1);
+        // Récapitulatif en haut : la semaine affichée, son mois, son année, depuis le début
+        // (jour de référence : aujourd'hui s'il est dans la semaine affichée, sinon le lundi)
+        $ref = today()->between($monday, $sunday) ? today() : $monday->copy();
+        $recap = [
+            'Semaine ' . $monday->isoWeek() => $this->report->recap($user->id, $monday, $sunday),
+            ucfirst($ref->locale('fr')->translatedFormat('F Y')) => $this->report->recap($user->id, $ref->copy()->startOfMonth(), $ref->copy()->endOfMonth()),
+            'Année ' . $ref->year => $this->report->recap($user->id, $ref->copy()->startOfYear(), $ref->copy()->endOfYear()),
+            'Depuis le début' => $this->report->recap($user->id),
+        ];
+
+        // Récapitulatif semaine par semaine (en bas) : année choisie, par défaut celle de la semaine affichée
+        $years = range((int) today()->year + 1, max(2024, (int) today()->year - 5));
+        $year = in_array((int) $request->query('annee'), $years, true) ? (int) $request->query('annee') : $monday->isoWeekYear;
 
         return view('coach.hours.week', [
             'coach' => $user,
@@ -71,8 +84,10 @@ class CoachHoursController extends Controller
             'monday' => $monday,
             'days' => $days,
             'totals' => $data['totals'],
-            'month' => $this->report->forPeriod($user->id, $monday->copy()->startOfMonth(), $monday->copy()->endOfMonth())['totals'],
-            'season' => $this->report->forPeriod($user->id, $seasonStart, $seasonStart->copy()->addYear()->subDay())['totals'],
+            'recap' => $recap,
+            'weeks' => $this->report->weekly($user->id, $year),
+            'year' => $year,
+            'years' => $years,
             'hasTemplate' => CoachWeekTemplate::where('user_id', $user->id)->exists(),
             'rates' => ['km' => CoachHr::rate('km'), 'meal' => CoachHr::rate('meal'), 'special' => CoachHr::rate('special')],
             'packages' => $readOnly ? collect() : CoachHrPackage::active()->ordered()->get(),
@@ -175,6 +190,27 @@ class CoachHoursController extends Controller
 
     // ---------------------------------------------------------------- frais
 
+    /** Page « Déplacements et frais » : saisie et liste de l'année, mois par mois. */
+    public function expenses(Request $request): View
+    {
+        $user = $this->tracked($request);
+        $years = range((int) today()->year + 1, max(2024, (int) today()->year - 5));
+        $year = in_array((int) $request->query('annee'), $years, true) ? (int) $request->query('annee') : (int) today()->year;
+        $list = CoachExpense::where('user_id', $user->id)
+            ->whereBetween('date', ["{$year}-01-01", "{$year}-12-31"])
+            ->orderByDesc('date')->orderByDesc('id')->get();
+        $date = $request->query('date');
+
+        return view('coach.hours.expenses', [
+            'year' => $year,
+            'years' => $years,
+            'months' => $list->groupBy(fn ($x) => $x->date->format('Y-m')),
+            'totals' => $this->report->totals(collect(), $list),
+            'newDate' => $date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? Carbon::parse($date) : today(),
+            'rates' => ['km' => CoachHr::rate('km'), 'meal' => CoachHr::rate('meal')],
+        ]);
+    }
+
     public function storeExpense(Request $request): RedirectResponse
     {
         $user = $this->tracked($request);
@@ -213,13 +249,17 @@ class CoachHoursController extends Controller
             'meals' => ['nullable', 'integer', 'min:0', 'max:50'],
             'nights' => ['nullable', 'integer', 'min:0', 'max:30'],
             'lodging' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'other_label' => ['nullable', 'string', 'max:120'],
+            'other' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'comment' => ['nullable', 'string', 'max:500'],
         ], ['reason.required' => 'Indiquez le motif (ex. : compétition à Niort).']);
 
         return [
             'date' => $data['date'], 'reason' => $data['reason'], 'route' => $data['route'] ?? null,
             'km' => (float) ($data['km'] ?? 0), 'meals' => (int) ($data['meals'] ?? 0), 'nights' => (int) ($data['nights'] ?? 0),
-            'lodging_cents' => (int) round(((float) ($data['lodging'] ?? 0)) * 100), 'comment' => $data['comment'] ?? null,
+            'lodging_cents' => (int) round(((float) ($data['lodging'] ?? 0)) * 100),
+            'other_label' => $data['other_label'] ?? null, 'other_cents' => (int) round(((float) ($data['other'] ?? 0)) * 100),
+            'comment' => $data['comment'] ?? null,
         ];
     }
 
@@ -285,6 +325,24 @@ class CoachHoursController extends Controller
 
         return redirect()->route('coach.hours.index', ['semaine' => $monday->toDateString()])
             ->with('success', $added ? "{$added} ligne(s) ajoutée(s) depuis votre semaine type : vérifiez et corrigez si besoin." : 'Rien à ajouter : la semaine type est vide pour ces jours, ou déjà saisie.');
+    }
+
+    /** Vide une semaine (heures et forfaits ; frais seulement si demandé) pour la refaire. */
+    public function clearWeek(Request $request): RedirectResponse
+    {
+        $user = $this->tracked($request);
+        $request->validate(['semaine' => ['required', 'date_format:Y-m-d'], 'frais' => ['nullable', 'boolean']]);
+        $monday = CoachHr::monday($request->input('semaine'));
+        $range = [$monday->toDateString(), $monday->copy()->addDays(6)->toDateString()];
+
+        $hours = CoachTimeEntry::where('user_id', $user->id)->whereBetween('date', $range)->delete();
+        $expenses = $request->boolean('frais') ? CoachExpense::where('user_id', $user->id)->whereBetween('date', $range)->delete() : 0;
+
+        $message = $hours || $expenses
+            ? "Semaine vidée : {$hours} ligne(s) d'heures et de forfaits supprimée(s)" . ($request->boolean('frais') ? ", {$expenses} ligne(s) de frais" : '') . '.'
+            : 'La semaine était déjà vide.';
+
+        return redirect()->route('coach.hours.index', ['semaine' => $monday->toDateString()])->with('success', $message);
     }
 
     // ---------------------------------------------------------------- PDF

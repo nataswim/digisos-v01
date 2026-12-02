@@ -83,7 +83,7 @@
     <p class="muted">Aucun frais saisi sur la période.</p>
 @else
     <table>
-        <thead><tr><th>Date</th><th>Motif / trajet</th><th class="r">Km</th><th class="r">Indemnités km</th><th class="r">Repas</th><th class="r">Hébergement</th><th class="r">Total</th></tr></thead>
+        <thead><tr><th>Date</th><th>Motif / trajet</th><th class="r">Km</th><th class="r">Indemnités km</th><th class="r">Repas</th><th class="r">Hébergement</th><th class="r">Autres frais</th><th class="r">Total</th></tr></thead>
         <tbody>
             @foreach ($expenses as $x)
                 <tr>
@@ -93,6 +93,7 @@
                     <td class="r">{{ $x->km ? H::euros($x->kmCents()) . ' (' . H::euros($x->km_rate_cents) . '/km)' : '' }}</td>
                     <td class="r">{{ $x->meals ? $x->meals . ' × ' . H::euros($x->meal_rate_cents) . ' = ' . H::euros($x->mealCents()) : '' }}</td>
                     <td class="r">{{ $x->nights || $x->lodging_cents ? $x->nights . ' nuit(s) · ' . H::euros($x->lodging_cents) : '' }}</td>
+                    <td class="r">{{ $x->other_cents ? ($x->other_label ? $x->other_label . ' · ' : '') . H::euros($x->other_cents) : '' }}</td>
                     <td class="r">{{ H::euros($x->totalCents()) }}</td>
                 </tr>
             @endforeach
@@ -102,6 +103,7 @@
                 <td class="r">{{ H::euros($totals['kmCents']) }}</td>
                 <td class="r">{{ H::euros($totals['mealCents']) }}</td>
                 <td class="r">{{ H::euros($totals['lodgingCents']) }}</td>
+                <td class="r">{{ H::euros($totals['otherCents']) }}</td>
                 <td class="r">{{ H::euros($totals['expensesCents']) }}</td>
             </tr>
         </tbody>

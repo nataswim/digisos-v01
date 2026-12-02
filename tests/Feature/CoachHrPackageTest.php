@@ -105,7 +105,7 @@ class CoachHrPackageTest extends TestCase
         $this->post(route('coach.hours.entries.store'), ['date' => '2026-11-28', 'starts_at' => '09:00', 'ends_at' => '10:00', 'activity' => 'competition']);
 
         $this->get(route('coach.hours.index', ['semaine' => '2026-11-23']))->assertOk()
-            ->assertSee('dont 29 h 30 en forfaits')
+            ->assertSeeInOrder(['Semaine 48', '30 h 30', 'Réunions', '1', '2 h', 'Compétitions', '2', '19 h', 'Missions', '1', '9 h 30'])
             ->assertSeeInOrder(['Samedi 28 novembre', 'Forfait', 'Journée complète – jour férié', '18 h', 'Meeting fictif', 'Réunion de bureau', '2 h'])
             ->assertSee('Journée – dimanche')->assertSee('9 h 30');
 

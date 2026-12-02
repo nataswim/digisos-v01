@@ -7,12 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
-/** Déplacement et frais d'un coach : km × taux du club, repas × forfait du club, hébergement au réel. Taux recopiés sur la ligne. */
+/** Déplacement et frais d'un coach : km × taux du club, repas × forfait du club, hébergement et autres frais au réel. Taux recopiés sur la ligne. */
 class CoachExpense extends Model
 {
-    protected $fillable = ['user_id', 'date', 'reason', 'route', 'km', 'km_rate_cents', 'meals', 'meal_rate_cents', 'nights', 'lodging_cents', 'comment'];
+    protected $fillable = ['user_id', 'date', 'reason', 'route', 'km', 'km_rate_cents', 'meals', 'meal_rate_cents', 'nights', 'lodging_cents', 'other_label', 'other_cents', 'comment'];
 
-    protected $casts = ['km' => 'float', 'km_rate_cents' => 'integer', 'meals' => 'integer', 'meal_rate_cents' => 'integer', 'nights' => 'integer', 'lodging_cents' => 'integer'];
+    protected $casts = ['km' => 'float', 'km_rate_cents' => 'integer', 'meals' => 'integer', 'meal_rate_cents' => 'integer', 'nights' => 'integer', 'lodging_cents' => 'integer', 'other_cents' => 'integer'];
 
     protected function date(): Attribute
     {
@@ -36,6 +36,6 @@ class CoachExpense extends Model
 
     public function totalCents(): int
     {
-        return $this->kmCents() + $this->mealCents() + $this->lodging_cents;
+        return $this->kmCents() + $this->mealCents() + $this->lodging_cents + (int) $this->other_cents;
     }
 }
