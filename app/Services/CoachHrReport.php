@@ -34,6 +34,7 @@ class CoachHrReport
             'byPeriod' => collect(CoachHr::PERIODS)->map(fn ($l, $k) => $entries->where('period', $k)->sum('minutes'))->filter(),
             'byDayPart' => collect(CoachHr::DAY_PARTS)->map(fn ($l, $k) => $entries->where('day_part', $k)->sum('minutes'))->filter(),
             'specialMinutes' => $entries->filter->isSpecial()->sum('minutes'),
+            'packageMinutes' => $entries->filter->isPackage()->sum('minutes'),
             'specialCents' => $entries->sum(fn ($e) => $e->specialCents()),
             'km' => $expenses->sum('km'),
             'kmCents' => $expenses->sum(fn ($x) => $x->kmCents()),

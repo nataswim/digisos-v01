@@ -30,6 +30,7 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
         Route::post('/heures', 'storeEntry')->name('entries.store');
         Route::put('/heures/{entry}', 'updateEntry')->name('entries.update');
         Route::delete('/heures/{entry}', 'destroyEntry')->name('entries.destroy');
+        Route::post('/forfaits', 'storePackage')->name('packages.store');
         Route::post('/frais', 'storeExpense')->name('expenses.store');
         Route::put('/frais/{expense}', 'updateExpense')->name('expenses.update');
         Route::delete('/frais/{expense}', 'destroyExpense')->name('expenses.destroy');

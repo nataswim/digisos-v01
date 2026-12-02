@@ -23,7 +23,7 @@
         <h2>Récapitulatif</h2>
         <div class="table-responsive">
             <table class="table table-sm align-middle mb-0 cd-table">
-                <thead><tr><th scope="col">Coach</th><th scope="col" class="text-end">Cette semaine</th><th scope="col" class="text-end">Ce mois</th><th scope="col" class="text-end">Saison</th><th scope="col" class="text-end">dont vacances</th><th scope="col" class="text-end">dont compétition / férié</th><th scope="col"><span class="visually-hidden">Détail</span></th></tr></thead>
+                <thead><tr><th scope="col">Coach</th><th scope="col" class="text-end">Cette semaine</th><th scope="col" class="text-end">Ce mois</th><th scope="col" class="text-end">Saison</th><th scope="col" class="text-end">dont vacances</th><th scope="col" class="text-end">dont compétition / férié</th><th scope="col" class="text-end">dont forfaits</th><th scope="col"><span class="visually-hidden">Détail</span></th></tr></thead>
                 <tbody>
                     @foreach ($coaches as $c)
                         @php $g = $grid[$c->id]; @endphp
@@ -34,6 +34,7 @@
                             <td class="text-end fw-bold">{{ $fmt($g['season']) }}</td>
                             <td class="text-end">{{ $fmt($g['vacances']) }}</td>
                             <td class="text-end">{{ $fmt($g['special']) }}</td>
+                            <td class="text-end">{{ $fmt($g['packages']) }}</td>
                             <td class="text-end text-nowrap cd-noprint"><a href="{{ route('committee.hr.show', $c) }}" class="btn btn-sm btn-outline-primary">Détail<span class="visually-hidden"> : {{ $c->display_name }}</span></a></td>
                         </tr>
                     @endforeach
@@ -41,7 +42,7 @@
                 <tfoot>
                     <tr class="fw-bold"><td>Total</td>
                         <td class="text-end">{{ $fmt($grid->sum('week')) }}</td><td class="text-end">{{ $fmt($grid->sum('month')) }}</td>
-                        <td class="text-end">{{ $fmt($grid->sum('season')) }}</td><td class="text-end">{{ $fmt($grid->sum('vacances')) }}</td><td class="text-end">{{ $fmt($grid->sum('special')) }}</td><td></td></tr>
+                        <td class="text-end">{{ $fmt($grid->sum('season')) }}</td><td class="text-end">{{ $fmt($grid->sum('vacances')) }}</td><td class="text-end">{{ $fmt($grid->sum('special')) }}</td><td class="text-end">{{ $fmt($grid->sum('packages')) }}</td><td></td></tr>
                 </tfoot>
             </table>
         </div>

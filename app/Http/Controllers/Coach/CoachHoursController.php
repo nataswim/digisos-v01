@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Coach;
 
 use App\Http\Controllers\Controller;
 use App\Models\CoachExpense;
+use App\Models\CoachHrPackage;
 use App\Models\CoachTimeEntry;
 use App\Models\CoachWeekTemplate;
 use App\Models\User;
@@ -74,6 +75,7 @@ class CoachHoursController extends Controller
             'season' => $this->report->forPeriod($user->id, $seasonStart, $seasonStart->copy()->addYear()->subDay())['totals'],
             'hasTemplate' => CoachWeekTemplate::where('user_id', $user->id)->exists(),
             'rates' => ['km' => CoachHr::rate('km'), 'meal' => CoachHr::rate('meal'), 'special' => CoachHr::rate('special')],
+            'packages' => $readOnly ? collect() : CoachHrPackage::active()->ordered()->get(),
         ]);
     }
 
@@ -91,6 +93,9 @@ class CoachHoursController extends Controller
     {
         $user = $this->tracked($request);
         abort_unless($entry->user_id === $user->id, 403);
+        if ($entry->isPackage()) {
+            return $this->updatePackage($request, $entry);
+        }
         $data = CoachTimeEntry::computed($this->entryData($request));
         // Le forfait spécial déjà enregistré est conservé si la ligne reste « spéciale »
         if ($entry->special_rate_cents !== null && $data['special_rate_cents'] !== null) {
@@ -120,6 +125,52 @@ class CoachHoursController extends Controller
             'activity' => ['required', Rule::in(array_keys(CoachHr::ACTIVITIES))],
             'comment' => ['nullable', 'string', 'max:500'],
         ], ['ends_at.after' => "L'heure de fin doit être après l'heure de début."]);
+    }
+
+    // ---------------------------------------------------------------- forfaits d'heures
+
+    /** Forfait d'heures pour un jour : choisi dans la liste de l'admin, ou libre (« Autre »). */
+    public function storePackage(Request $request): RedirectResponse
+    {
+        $user = $this->tracked($request);
+        CoachTimeEntry::create($this->packageData($request) + ['user_id' => $user->id]);
+
+        return back()->with('success', 'Forfait enregistré.');
+    }
+
+    private function updatePackage(Request $request, CoachTimeEntry $entry): RedirectResponse
+    {
+        $entry->update($this->packageData($request));
+
+        return back()->with('success', 'Forfait modifié.');
+    }
+
+    private function packageData(Request $request): array
+    {
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'activity' => ['required', Rule::in(CoachHr::PACKAGE_ACTIVITIES)],
+            'package' => ['required', 'regex:/^(\d+|autre)$/'],
+            'label' => ['nullable', 'required_if:package,autre', 'string', 'max:80'],
+            'hours' => ['nullable', 'required_if:package,autre', 'numeric', 'min:0.25', 'max:24'],
+            'comment' => ['nullable', 'string', 'max:500'],
+        ], [
+            'package.required' => 'Choisissez un forfait.',
+            'label.required_if' => 'Indiquez le libellé du forfait (ex. : Journée complète).',
+            'hours.required_if' => "Indiquez le nombre d'heures du forfait.",
+        ]);
+
+        if ((string) $data['package'] === 'autre') {
+            return CoachTimeEntry::packageData($data['date'], $data['activity'], trim($data['label']),
+                (int) round(((float) $data['hours']) * 60), null, $data['comment'] ?? null);
+        }
+
+        $package = CoachHrPackage::active()->where('activity', $data['activity'])->find((int) $data['package']);
+        if (! $package) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['package' => 'Ce forfait ne correspond pas au type choisi.']);
+        }
+
+        return CoachTimeEntry::packageData($data['date'], $data['activity'], $package->label, $package->minutes, $package->id, $data['comment'] ?? null);
     }
 
     // ---------------------------------------------------------------- frais

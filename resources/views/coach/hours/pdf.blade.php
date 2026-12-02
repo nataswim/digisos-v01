@@ -46,8 +46,12 @@
             @foreach ($entries as $e)
                 <tr>
                     <td>{{ ucfirst($e->date->locale('fr')->translatedFormat('D j/m')) }}</td>
-                    <td>{{ H::DAY_PARTS[$e->day_part] ?? $e->day_part }}</td>
-                    <td>{{ $e->starts_at }} – {{ $e->ends_at }}</td>
+                    @if ($e->isPackage())
+                        <td colspan="2"><strong>Forfait</strong> · {{ $e->package_label }}</td>
+                    @else
+                        <td>{{ H::DAY_PARTS[$e->day_part] ?? $e->day_part }}</td>
+                        <td>{{ $e->starts_at }} – {{ $e->ends_at }}</td>
+                    @endif
                     <td>{{ H::ACTIVITIES[$e->activity] ?? $e->activity }}@if ($e->is_holiday) <span class="badge">(férié)</span>@endif</td>
                     <td class="r">{{ H::duration($e->minutes) }}</td>
                     <td>{{ $e->period === 'vacances' ? 'Vacances' : 'Scolaire' }}</td>
@@ -64,6 +68,9 @@
             @foreach ($totals['byActivity'] as $k => $m)<tr><td>{{ H::ACTIVITIES[$k] }}</td><td class="r">{{ H::duration($m) }}</td></tr>@endforeach
             @foreach ($totals['byPeriod'] as $k => $m)<tr><td>{{ H::PERIODS[$k] }}</td><td class="r">{{ H::duration($m) }}</td></tr>@endforeach
             @foreach ($totals['byDayPart'] as $k => $m)<tr><td>{{ H::DAY_PARTS[$k] }}</td><td class="r">{{ H::duration($m) }}</td></tr>@endforeach
+            @if ($totals['packageMinutes'])
+                <tr class="tot"><td>Forfaits d'heures</td><td class="r">{{ H::duration($totals['packageMinutes']) }}</td></tr>
+            @endif
             @if ($totals['specialMinutes'])
                 <tr class="tot"><td>Compétition / jour férié (forfait spécial)</td><td class="r">{{ H::duration($totals['specialMinutes']) }}@if ($totals['specialCents']) — {{ H::euros($totals['specialCents']) }}@endif</td></tr>
             @endif

@@ -657,6 +657,9 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
         Route::post('/', 'store')->name('store');
         Route::delete('/{user}', 'destroy')->name('destroy');
         Route::put('/taux', 'rates')->name('rates');
+        Route::post('/forfaits', 'storePackage')->name('packages.store');
+        Route::put('/forfaits/{package}', 'updatePackage')->name('packages.update');
+        Route::delete('/forfaits/{package}', 'destroyPackage')->name('packages.destroy');
     });
 
     // Comité directeur : accès aux bilans (administrateurs uniquement)

@@ -17,10 +17,14 @@ class CoachHr
         'stage' => 'Stage',
         'reunion' => 'Réunion',
         'formation' => 'Formation',
+        'mission' => 'Mission',
         'administratif' => 'Administratif',
         'preparation' => 'Préparation',
         'divers' => 'Divers',
     ];
+
+    /** Types qui peuvent recevoir un forfait d'heures. */
+    public const PACKAGE_ACTIVITIES = ['competition', 'reunion', 'formation', 'stage', 'mission'];
 
     public const DAY_PARTS = ['matin' => 'Matin', 'apres-midi' => 'Après-midi', 'soir' => 'Soir'];
 

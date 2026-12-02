@@ -78,6 +78,55 @@
                 </div>
             </div>
         </div>
+
+        {{-- Forfaits d'heures --}}
+        <div class="col-12" id="forfaits">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-1">Forfaits d'heures</h2>
+                    <p class="small text-muted mb-3">
+                        Le coach les choisit dans « Mes heures et frais → Ajouter un forfait » (ou saisit un forfait libre avec « Autre »).
+                        Un forfait compte seulement des heures, sans horaires ni montant. Modifier ou supprimer un forfait ne change pas ceux déjà saisis.
+                    </p>
+                    <div class="row g-4">
+                        @foreach (H::PACKAGE_ACTIVITIES as $a)
+                            <div class="col-md-6 col-xl-4">
+                                <h3 class="h6 fw-bold mb-2">{{ H::ACTIVITIES[$a] }}</h3>
+                                @forelse ($packages->get($a, collect()) as $pk)
+                                    <form method="POST" action="{{ route('admin.coach-hr.packages.update', $pk) }}" class="d-flex flex-wrap gap-1 align-items-center border-bottom py-1 {{ $pk->is_active ? '' : 'opacity-50' }}">
+                                        @csrf @method('PUT')
+                                        <input type="hidden" name="activity" value="{{ $a }}">
+                                        <label class="visually-hidden" for="pk-l-{{ $pk->id }}">Libellé</label>
+                                        <input id="pk-l-{{ $pk->id }}" name="label" value="{{ $pk->label }}" maxlength="80" required class="form-control form-control-sm" style="flex: 1 1 10rem;">
+                                        <label class="visually-hidden" for="pk-h-{{ $pk->id }}">Heures</label>
+                                        <input type="number" id="pk-h-{{ $pk->id }}" name="hours" value="{{ str_replace(',', '.', $pk->hours()) }}" step="0.25" min="0.25" max="24" required class="form-control form-control-sm" style="width: 5.5rem;">
+                                        <span class="small">h</span>
+                                        <div class="form-check form-check-inline ms-1 me-0" title="Proposé aux coachs">
+                                            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="pk-a-{{ $pk->id }}" @checked($pk->is_active)>
+                                            <label class="form-check-label small" for="pk-a-{{ $pk->id }}">actif</label>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-primary" title="Enregistrer"><i class="fas fa-check" aria-hidden="true"></i><span class="visually-hidden">Enregistrer {{ $pk->label }}</span></button>
+                                        <button form="del-pk-{{ $pk->id }}" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">Supprimer {{ $pk->label }}</span></button>
+                                    </form>
+                                    <form id="del-pk-{{ $pk->id }}" method="POST" action="{{ route('admin.coach-hr.packages.destroy', $pk) }}" onsubmit="return confirm('Supprimer ce forfait ? Les forfaits déjà saisis sont conservés.');">@csrf @method('DELETE')</form>
+                                @empty
+                                    <p class="small text-muted mb-1">Aucun forfait.</p>
+                                @endforelse
+                                <form method="POST" action="{{ route('admin.coach-hr.packages.store') }}" class="d-flex flex-wrap gap-1 align-items-center mt-2">
+                                    @csrf
+                                    <input type="hidden" name="activity" value="{{ $a }}">
+                                    <label class="visually-hidden" for="new-l-{{ $a }}">Nouveau forfait {{ H::ACTIVITIES[$a] }}</label>
+                                    <input id="new-l-{{ $a }}" name="label" maxlength="80" required class="form-control form-control-sm" style="flex: 1 1 10rem;" placeholder="Ex. : Journée complète – dimanche">
+                                    <label class="visually-hidden" for="new-h-{{ $a }}">Heures</label>
+                                    <input type="number" id="new-h-{{ $a }}" name="hours" step="0.25" min="0.25" max="24" required class="form-control form-control-sm" style="width: 5.5rem;" placeholder="h">
+                                    <button class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>Ajouter</button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 @endsection

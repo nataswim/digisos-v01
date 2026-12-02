@@ -26,7 +26,7 @@ class CoachHrSummaryController extends Controller
         $coaches = User::whereIn('id', DB::table('coach_hr_coaches')->pluck('user_id'))->orderBy('last_name')->orderBy('name')->get();
         $entries = CoachTimeEntry::whereIn('user_id', $coaches->pluck('id'))
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
-            ->get(['user_id', 'date', 'minutes', 'activity', 'is_holiday', 'period']);
+            ->get(['user_id', 'date', 'minutes', 'activity', 'is_holiday', 'period', 'package_label']);
 
         // Semaines de la saison jusqu'à aujourd'hui (ou toute la saison si elle est finie), la plus récente en premier
         $lastDay = $to->lt(today()) ? $to->copy() : today();
@@ -50,7 +50,8 @@ class CoachHrSummaryController extends Controller
                 'week' => $sum($rows, $now->copy()->startOfWeek(Carbon::MONDAY), $now->copy()->endOfWeek(Carbon::SUNDAY)),
                 'month' => $sum($rows, $now->copy()->startOfMonth(), $now->copy()->endOfMonth()),
                 'season' => $rows->sum('minutes'),
-                'special' => $rows->filter(fn ($e) => $e->activity === 'competition' || $e->is_holiday)->sum('minutes'),
+                'special' => $rows->filter(fn ($e) => $e->isSpecial())->sum('minutes'),
+                'packages' => $rows->filter(fn ($e) => $e->isPackage())->sum('minutes'),
                 'vacances' => $rows->where('period', 'vacances')->sum('minutes'),
                 'weeks' => $weeks->mapWithKeys(fn ($w) => [$w->toDateString() => $sum($rows, $w, $w->copy()->addDays(6))]),
                 'months' => $months->mapWithKeys(fn ($m) => [$m->format('Y-m') => $sum($rows, $m, $m->copy()->endOfMonth())]),

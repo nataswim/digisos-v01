@@ -37,6 +37,7 @@
                     <div class="hr-kpi-value">{{ H::duration($t['minutes']) }}</div>
                     <div class="small text-muted">
                         @if ($t['specialMinutes']) dont {{ H::duration($t['specialMinutes']) }} compétition / férié · @endif
+                        @if ($t['packageMinutes']) dont {{ H::duration($t['packageMinutes']) }} en forfaits · @endif
                         {{ rtrim(rtrim(number_format($t['km'], 1, ',', ' '), '0'), ',') }} km · frais {{ H::euros($t['expensesCents']) }}
                     </div>
                 </div>
@@ -92,18 +93,28 @@
                         @foreach ($day['entries'] as $e)
                             <li class="hr-line">
                                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                                    <span class="badge bg-light text-dark border">{{ H::DAY_PARTS[$e->day_part] ?? $e->day_part }}</span>
-                                    <span class="font-monospace">{{ $e->starts_at }} – {{ $e->ends_at }}</span>
-                                    <span class="fw-semibold">{{ H::ACTIVITIES[$e->activity] ?? $e->activity }}</span>
+                                    @if ($e->isPackage())
+                                        <span class="badge hr-badge-package">Forfait</span>
+                                        <span class="fw-semibold">{{ H::ACTIVITIES[$e->activity] ?? $e->activity }}</span>
+                                        <span>{{ $e->package_label }}</span>
+                                    @else
+                                        <span class="badge bg-light text-dark border">{{ H::DAY_PARTS[$e->day_part] ?? $e->day_part }}</span>
+                                        <span class="font-monospace">{{ $e->starts_at }} – {{ $e->ends_at }}</span>
+                                        <span class="fw-semibold">{{ H::ACTIVITIES[$e->activity] ?? $e->activity }}</span>
+                                    @endif
                                     <span class="text-muted">{{ H::duration($e->minutes) }}</span>
                                     @if ($e->isSpecial())<span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">Forfait spécial @if ($e->special_rate_cents) {{ H::euros($e->special_rate_cents) }}/h @endif</span>@endif
                                     @if ($e->comment)<span class="small text-muted">· {{ $e->comment }}</span>@endif
                                     @unless ($readOnly)
                                         <details class="ms-auto">
-                                            <summary class="btn btn-sm btn-link py-0">Modifier<span class="visually-hidden"> la ligne de {{ $e->starts_at }}</span></summary>
+                                            <summary class="btn btn-sm btn-link py-0">Modifier<span class="visually-hidden"> la ligne {{ $e->isPackage() ? $e->package_label : 'de ' . $e->starts_at }}</span></summary>
                                             <form method="POST" action="{{ route('coach.hours.entries.update', $e) }}" class="hr-form mt-2">
                                                 @csrf @method('PUT')
-                                                @include('coach.hours._entry-fields', ['e' => $e, 'date' => $d, 'p' => 'e' . $e->id])
+                                                @if ($e->isPackage())
+                                                    @include('coach.hours._package-fields', ['e' => $e, 'date' => $d, 'p' => 'e' . $e->id])
+                                                @else
+                                                    @include('coach.hours._entry-fields', ['e' => $e, 'date' => $d, 'p' => 'e' . $e->id])
+                                                @endif
                                                 <div class="d-flex gap-2 mt-2">
                                                     <button class="btn btn-sm btn-primary">Enregistrer</button>
                                                     <button form="del-e{{ $e->id }}" class="btn btn-sm btn-outline-danger">Supprimer</button>
@@ -166,6 +177,14 @@
                             </form>
                         </details>
                         <details>
+                            <summary class="btn btn-sm btn-outline-purple"><i class="fas fa-box-archive me-1" aria-hidden="true"></i>Ajouter un forfait</summary>
+                            <form method="POST" action="{{ route('coach.hours.packages.store') }}" class="hr-form mt-2">
+                                @csrf
+                                @include('coach.hours._package-fields', ['e' => null, 'date' => $d, 'p' => 'np' . $key])
+                                <button class="btn btn-sm btn-primary mt-2">Ajouter</button>
+                            </form>
+                        </details>
+                        <details>
                             <summary class="btn btn-sm btn-outline-primary"><i class="fas fa-car-side me-1" aria-hidden="true"></i>Ajouter un déplacement / des frais</summary>
                             <form method="POST" action="{{ route('coach.hours.expenses.store') }}" class="hr-form mt-2">
                                 @csrf
@@ -195,7 +214,37 @@
     .hr-line { padding: .4rem 0; border-top: 1px solid #eef1f3; }
     .hr-line--expense { background: #f7fbff; }
     .hr-form { background: #f8f9fa; border: 1px solid #e3e8ec; border-radius: 8px; padding: .75rem; max-width: 46rem; }
+    .hr-badge-package { background: #6f42c1; color: #fff; }
+    .btn.btn-outline-purple { color: #6f42c1 !important; border-color: #6f42c1 !important; background: #fff !important; }
+    .btn.btn-outline-purple:hover, details[open] > .btn.btn-outline-purple { color: #fff !important; background: #6f42c1 !important; }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+// Forfaits : la liste ne montre que les forfaits du type choisi ; « Autre » affiche le libellé et les heures libres.
+document.querySelectorAll('.hr-package').forEach(function (box) {
+    var type = box.querySelector('.hr-package-activity');
+    var choice = box.querySelector('.hr-package-choice');
+    var free = box.querySelectorAll('.hr-package-free');
+    function refresh(resetChoice) {
+        Array.prototype.forEach.call(choice.options, function (o) {
+            if (!o.dataset.activity) { return; }
+            var ok = o.dataset.activity === type.value;
+            o.hidden = !ok; o.disabled = !ok;
+        });
+        if (resetChoice && choice.selectedOptions[0] && choice.selectedOptions[0].disabled) { choice.value = ''; }
+        var isFree = choice.value === 'autre';
+        free.forEach(function (el) {
+            el.classList.toggle('d-none', !isFree);
+            el.querySelectorAll('input').forEach(function (i) { i.required = isFree; });
+        });
+    }
+    type.addEventListener('change', function () { refresh(true); });
+    choice.addEventListener('change', function () { refresh(false); });
+    refresh(false);
+});
+</script>
 @endpush
