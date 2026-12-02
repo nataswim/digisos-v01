@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 /**
  * Envoyer une notification à la main (admin et coachs) : séance annulée, changement d'horaire,
- * information du club. À tous les téléphones abonnés ou aux familles de certains groupes.
+ * information du club. À tous les téléphones abonnés, aux familles de certains groupes ou à des comptes choisis dans une liste.
  */
 class PushBroadcastController extends Controller
 {
@@ -29,6 +29,10 @@ class PushBroadcastController extends Controller
             'area' => $request->user()->hasRole('admin') ? 'admin' : 'coach',
             'categories' => self::CATEGORIES,
             'groups' => PlanningGroup::active()->ordered()->get(),
+            // Comptes joignables (au moins un téléphone abonné), avec les nageurs suivis pour retrouver les familles
+            'accounts' => User::whereHas('pushSubscriptions')->with(['role:id,name', 'planningSwimmers:id,first_name'])
+                ->withCount('pushSubscriptions')->orderBy('last_name')->orderBy('first_name')->orderBy('name')
+                ->get(['id', 'name', 'first_name', 'last_name', 'role_id']),
             'history' => PushBroadcast::with('author')->latest()->limit(20)->get(),
             'stats' => [
                 'accounts' => PushSubscription::distinct('user_id')->count('user_id'),
@@ -48,19 +52,25 @@ class PushBroadcastController extends Controller
             'title' => ['required', 'string', 'max:80'],
             'body' => ['required', 'string', 'max:240'],
             'url' => ['nullable', 'string', 'max:255', 'regex:#^(/|https?://)#'],
-            'audience' => ['required', Rule::in(['all', 'groups'])],
+            'audience' => ['required', Rule::in(['all', 'groups', 'users'])],
             'groups' => ['required_if:audience,groups', 'array'],
             'groups.*' => ['integer', 'exists:planning_groups,id'],
+            'users' => ['required_if:audience,users', 'array', 'max:500'],
+            'users.*' => ['integer', 'exists:users,id'],
         ], [
             'groups.required_if' => 'Choisissez au moins un groupe.',
+            'users.required_if' => 'Cochez au moins un compte dans la liste.',
             'url.regex' => 'Le lien doit commencer par / (page du site) ou https://.',
         ]);
 
         $groupIds = $data['audience'] === 'groups' ? array_map('intval', $data['groups']) : null;
-        $users = $groupIds
-            ? User::whereHas('planningSwimmers', fn ($q) => $q->where('is_active', true)
-                ->whereHas('groups', fn ($g) => $g->whereIn('planning_groups.id', $groupIds)))->whereHas('pushSubscriptions')->get()
-            : User::whereHas('pushSubscriptions')->get();
+        $userIds = $data['audience'] === 'users' ? array_values(array_unique(array_map('intval', $data['users']))) : null;
+        $users = match ($data['audience']) {
+            'groups' => User::whereHas('planningSwimmers', fn ($q) => $q->where('is_active', true)
+                ->whereHas('groups', fn ($g) => $g->whereIn('planning_groups.id', $groupIds)))->whereHas('pushSubscriptions')->get(),
+            'users' => User::whereIn('id', $userIds)->whereHas('pushSubscriptions')->get(),
+            default => User::whereHas('pushSubscriptions')->get(),
+        };
 
         $url = $data['url'] ?? null;
         if ($url && str_starts_with($url, '/')) {
@@ -79,6 +89,7 @@ class PushBroadcastController extends Controller
             'body' => $data['body'],
             'url' => $url,
             'group_ids' => $groupIds,
+            'user_ids' => $userIds,
             'recipients' => $result['recipients'],
             'devices' => $result['sent'],
         ]);

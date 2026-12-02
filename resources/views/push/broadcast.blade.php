@@ -70,11 +70,41 @@
                             <input class="form-check-input" type="radio" name="audience" id="aud-groups" value="groups" @checked(old('audience') === 'groups')>
                             <label class="form-check-label" for="aud-groups">Les familles de certains groupes</label>
                         </div>
-                        <div class="d-flex flex-wrap gap-2 mt-2 ms-4" id="push-groups">
+                        <div class="d-flex flex-wrap gap-2 mt-2 ms-4 mb-2" id="push-groups">
                             @foreach ($groups as $g)
                                 <input type="checkbox" class="btn-check" name="groups[]" value="{{ $g->id }}" id="g-{{ $g->id }}" @checked(in_array($g->id, old('groups', [])))>
                                 <label class="btn btn-sm btn-outline-dark" for="g-{{ $g->id }}">{{ $g->name }}</label>
                             @endforeach
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="audience" id="aud-users" value="users" @checked(old('audience') === 'users')>
+                            <label class="form-check-label" for="aud-users">Des comptes choisis dans la liste</label>
+                        </div>
+                        <div class="ms-4 mt-2 push-users" id="push-users">
+                            @if ($accounts->isEmpty())
+                                <p class="small text-muted mb-0">Aucun compte n'a encore activé les notifications.</p>
+                            @else
+                                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                                    <label for="push-users-filter" class="visually-hidden">Rechercher un compte</label>
+                                    <input type="search" id="push-users-filter" class="form-control form-control-sm" style="max-width: 16rem;" placeholder="Rechercher un nom, un nageur…">
+                                    <span class="small text-muted"><strong id="push-users-count">{{ count(old('users', [])) }}</strong> coché(s)</span>
+                                    <button type="button" class="btn btn-sm btn-link p-0" id="push-users-none">Tout décocher</button>
+                                </div>
+                                <ul class="list-unstyled mb-0 push-users-list">
+                                    @foreach ($accounts as $a)
+                                        @php $nom = trim($a->first_name . ' ' . $a->last_name) ?: $a->name; $nageurs = $a->planningSwimmers->pluck('first_name')->implode(', '); @endphp
+                                        <li data-search="{{ \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($nom . ' ' . $nageurs . ' ' . $a->role?->name)) }}">
+                                            <div class="form-check mb-0">
+                                                <input class="form-check-input push-user" type="checkbox" name="users[]" value="{{ $a->id }}" id="u-{{ $a->id }}" @checked(in_array($a->id, old('users', [])))>
+                                                <label class="form-check-label" for="u-{{ $a->id }}">
+                                                    {{ $nom }}
+                                                    <span class="small text-muted">· {{ $a->role?->name ?? 'Sans rôle' }}@if ($nageurs) · nageur(s) : {{ $nageurs }}@endif · {{ $a->push_subscriptions_count }} téléphone(s)</span>
+                                                </label>
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
                         </div>
                     </fieldset>
 
@@ -98,7 +128,7 @@
                             <div class="small">{{ $h->body }}</div>
                             <div class="small text-muted">
                                 {{ $categories[$h->category] ?? $h->category }} ·
-                                {{ $h->group_ids ? $groups->whereIn('id', $h->group_ids)->pluck('name')->implode(', ') : 'Tous' }} ·
+                                {{ $h->user_ids ? count($h->user_ids) . ' compte(s) choisi(s)' : ($h->group_ids ? $groups->whereIn('id', $h->group_ids)->pluck('name')->implode(', ') : 'Tous') }} ·
                                 {{ $h->recipients }} compte(s), {{ $h->devices }} téléphone(s)
                                 @if ($h->author) · {{ $h->author->first_name ?: $h->author->name }} @endif
                             </div>
@@ -116,3 +146,38 @@
     </div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .push-users-list { max-height: 18rem; overflow-y: auto; border: 1px solid #e3e8ec; border-radius: 8px; padding: .4rem .6rem; background: #fff; }
+    .push-users-list li { padding: .2rem 0; border-bottom: 1px solid #f1f3f5; }
+    .push-users-list li:last-child { border-bottom: 0; }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+(function () {
+    var list = document.getElementById('push-users');
+    if (!list) { return; }
+    var filter = document.getElementById('push-users-filter');
+    var count = document.getElementById('push-users-count');
+    var radio = document.getElementById('aud-users');
+    function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function refresh() { if (count) { count.textContent = list.querySelectorAll('.push-user:checked').length; } }
+    if (filter) {
+        filter.addEventListener('input', function () {
+            var q = norm(filter.value.trim());
+            list.querySelectorAll('li[data-search]').forEach(function (li) { li.hidden = q !== '' && li.dataset.search.indexOf(q) === -1; });
+        });
+    }
+    list.addEventListener('change', function (e) {
+        if (e.target.classList.contains('push-user')) { radio.checked = true; refresh(); }
+    });
+    var none = document.getElementById('push-users-none');
+    if (none) { none.addEventListener('click', function () { list.querySelectorAll('.push-user:checked').forEach(function (c) { c.checked = false; }); refresh(); }); }
+    // Cocher un groupe choisit l'option « groupes »
+    document.querySelectorAll('#push-groups input').forEach(function (c) { c.addEventListener('change', function () { document.getElementById('aud-groups').checked = true; }); });
+})();
+</script>
+@endpush

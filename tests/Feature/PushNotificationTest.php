@@ -247,6 +247,32 @@ class PushNotificationTest extends TestCase
             ->assertSessionHasErrors('url');
     }
 
+    public function test_envoi_a_des_comptes_choisis(): void
+    {
+        $coach = $this->account('coach', 'Coach');
+        [$a, $b, $c] = [$this->account('user', 'Alice'), $this->account('user', 'Bruno'), $this->account('user', 'Chloe')];
+        [$pa, $pb, $pc] = [$this->phone($a), $this->phone($b), $this->phone($c)];
+        $sansTelephone = $this->account('user', 'Denis');
+        $s = PlanningSwimmer::create(['first_name' => 'Zoé', 'last_name' => 'Fictif', 'birth_year' => 2014, 'gender' => 'F', 'is_active' => true]);
+        $s->linkAccount($a, 'Mère');
+
+        // La liste ne propose que les comptes avec un téléphone abonné, avec leurs nageurs
+        $this->actingAs($coach)->get(route('push.broadcast.create'))->assertOk()
+            ->assertSee('Des comptes choisis dans la liste')->assertSee('Alice Fictif')->assertSee('nageur(s) : Zoé')
+            ->assertSee('id="u-' . $b->id . '"', false)->assertDontSee('id="u-' . $sansTelephone->id . '"', false);
+
+        $this->post(route('push.broadcast.store'), ['category' => 'club', 'title' => 'Info fictive', 'body' => 'Texte.', 'audience' => 'users',
+            'users' => [$a->id, $c->id, $sansTelephone->id]])
+            ->assertSessionHas('success', 'Notification envoyée : 2 compte(s), 2 téléphone(s) atteint(s).');
+        $this->assertEqualsCanonicalizing([$pa, $pc], array_keys($this->received()));
+        $this->assertSame([$a->id, $c->id, $sansTelephone->id], PushBroadcast::first()->user_ids);
+        $this->get(route('push.broadcast.create'))->assertSee('3 compte(s) choisi(s)');
+
+        $this->post(route('push.broadcast.store'), ['category' => 'club', 'title' => 'Info', 'body' => 'Texte', 'audience' => 'users'])
+            ->assertSessionHasErrors('users');
+        $this->assertNotNull($pb);
+    }
+
     public function test_rappels_du_soir(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-12-01 18:30:00', 'Europe/Paris')); // mardi, hors vacances
