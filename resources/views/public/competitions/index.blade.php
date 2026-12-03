@@ -144,6 +144,10 @@
                             background: linear-gradient(135deg, #2f80b8, #24679a); color: rgba(255,255,255,.55); font-size: 3rem; }
     .cal-card-state { position: absolute; top: 12px; left: 12px; font-size: .85rem; }
     .cal-card-date { color: #2f80b8; font-weight: 700; }
+    .cal-card-engages { position: relative; z-index: 2; margin-top: .75rem; padding-top: .6rem; border-top: 1px dashed #d5dde3; }
+    .cal-card-engages-title { font-size: .8rem; font-weight: 700; color: #157a5a; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .3rem; }
+    .cal-card-engages ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; font-size: .88rem; }
+    .cal-card-engages li span { color: #5a6270; }
     .cal-card.is-cancelled .cal-card-img { filter: grayscale(1); opacity: .7; }
     .cal-card.is-cancelled h3 a { text-decoration: line-through !important; }
 

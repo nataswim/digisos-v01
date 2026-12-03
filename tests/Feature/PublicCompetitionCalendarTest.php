@@ -74,4 +74,30 @@ class PublicCompetitionCalendarTest extends TestCase
         $this->get(route('competitions.index', ['vue' => 'passees', 'niveau' => 'regional']))
             ->assertRedirect(route('competitions.index', ['niveau' => 'regional']) . '#passees');
     }
+
+    public function test_prenoms_et_courses_des_engages_sur_les_cartes(): void
+    {
+        $visible = $this->competition('Meeting visible fictif', 10);
+        $visible->update(['entries_visible' => true]);
+        $cache = $this->competition('Meeting caché fictif', 12);
+        $nl = \App\Models\SwimEvent::updateOrCreate(['code' => '50-nl'], ['stroke' => 'nl', 'distance' => 50, 'is_relay' => false, 'label' => '50 NL', 'sort_order' => 1, 'is_active' => true]);
+        $dos = \App\Models\SwimEvent::updateOrCreate(['code' => '100-dos'], ['stroke' => 'dos', 'distance' => 100, 'is_relay' => false, 'label' => '100 Dos', 'sort_order' => 2, 'is_active' => true]);
+
+        $engage = function (Competition $c, string $first, string $last, string $status, array $events) {
+            $s = \App\Models\PlanningSwimmer::firstOrCreate(['first_name' => $first, 'last_name' => $last], ['birth_year' => 2014, 'gender' => 'F', 'is_active' => true]);
+            $a = \App\Models\CompetitionAttendance::create(['competition_id' => $c->id, 'planning_swimmer_id' => $s->id, 'status' => $status]);
+            foreach ($events as $e) {
+                \App\Models\CompetitionEntry::create(['competition_attendance_id' => $a->id, 'swim_event_id' => $e->id]);
+            }
+        };
+        $engage($visible, 'Zoé', 'Fictif', 'confirme', [$dos, $nl]);
+        $engage($visible, 'Léa', 'Exemple', 'convoque', [$nl]);
+        $engage($visible, 'Léa', 'Autre', 'confirme', []);
+        $engage($visible, 'Absent', 'Fictif', 'absent', [$nl]);
+        $engage($cache, 'Caché', 'Fictif', 'confirme', [$nl]);
+
+        $this->get(route('competitions.index'))->assertOk()
+            ->assertSeeInOrder(['Meeting visible fictif', '3 nageurs engagés', 'Léa A.', 'Léa E.', '50 NL', 'Zoé', '50 NL · 100 Dos', 'Meeting caché fictif'])
+            ->assertDontSee('Fictif</strong>', false)->assertDontSee('Absent')->assertDontSee('Caché');
+    }
 }

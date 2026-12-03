@@ -40,9 +40,16 @@ class PublicCompetitionController extends Controller
             ->when($level, fn ($q) => $q->where('level', $level))
             ->when($groupSlug, fn ($q) => $q->whereHas('groups', fn ($g) => $g->where('slug', $groupSlug)));
 
+        $upcoming = $base()->upcoming()->get();
+        $past = $base()->past()->when($season, fn ($q) => $q->where('season', $season), fn ($q) => $q->limit(12))->get();
+
+        // Nageurs engagés (prénoms et courses) : seulement quand l'admin a rendu les engagements visibles
+        (new \Illuminate\Database\Eloquent\Collection($upcoming->concat($past)->where('entries_visible', true)->all()))
+            ->load(['attendances' => fn ($q) => $q->expected()->with(['swimmer:id,first_name,last_name', 'entries.event'])]);
+
         return view('public.competitions.index', [
-            'upcoming' => $base()->upcoming()->get(),
-            'past' => $base()->past()->when($season, fn ($q) => $q->where('season', $season), fn ($q) => $q->limit(12))->get(),
+            'upcoming' => $upcoming,
+            'past' => $past,
             'seasons' => $seasons,
             'season' => $season,
             'level' => $level,

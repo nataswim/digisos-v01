@@ -1,5 +1,13 @@
-{{-- Carte d'une compétition dans le calendrier : image (format 1080 × 450), date, titre, lieu. --}}
-@php $annulee = in_array($competition->state, ['annulee', 'reportee'], true); @endphp
+{{-- Carte d'une compétition dans le calendrier : image (format 1080 × 450), date, titre, lieu,
+     et prénoms des nageurs engagés avec leurs courses (si l'admin a rendu les engagements visibles). --}}
+@php
+    $annulee = in_array($competition->state, ['annulee', 'reportee'], true);
+    $engages = $competition->entries_visible && $competition->relationLoaded('attendances')
+        ? $competition->attendances->filter(fn ($a) => $a->swimmer)->sortBy(fn ($a) => mb_strtolower($a->swimmer->first_name . ' ' . $a->swimmer->last_name))->values()
+        : collect();
+    // Prénom seul ; initiale du nom ajoutée si deux engagés ont le même prénom
+    $prenoms = $engages->countBy(fn ($a) => mb_strtolower($a->swimmer->first_name));
+@endphp
 <article class="card border-0 shadow-sm h-100 overflow-hidden cal-card {{ $annulee ? 'is-cancelled' : '' }}">
     <div class="cal-card-img">
         @if ($competition->image)
@@ -21,5 +29,20 @@
         <p class="text-muted mb-0">
             <i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i>{{ collect([$competition->venue, $competition->city])->filter()->implode(', ') }}
         </p>
+        @if ($engages->isNotEmpty())
+            <div class="cal-card-engages">
+                <p class="cal-card-engages-title">{{ $engages->count() }} nageur{{ $engages->count() > 1 ? 's' : '' }} engagé{{ $engages->count() > 1 ? 's' : '' }}</p>
+                <ul>
+                    @foreach ($engages as $a)
+                        <li>
+                            <strong>{{ $prenoms[mb_strtolower($a->swimmer->first_name)] > 1 ? $a->swimmer->short_name : $a->swimmer->first_name }}</strong>
+                            @if ($a->sorted_entries->isNotEmpty())
+                                <span>{{ $a->sorted_entries->map(fn ($e) => $e->event->label)->implode(' · ') }}</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </div>
 </article>
