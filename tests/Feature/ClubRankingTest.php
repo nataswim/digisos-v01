@@ -118,13 +118,19 @@ TXT;
         $this->assertSame(5, ClubRanking::count());
     }
 
-    public function test_la_page_est_reservee_aux_comptes_connectes_meme_visiteurs(): void
+    public function test_classement_public_avec_noms_abreges_et_complet_pour_les_comptes(): void
     {
         $this->actingAs($this->account('admin'))->post(route('admin.club-rankings.store'), ['text' => $this->page(), 'confirm' => '1']);
         $this->post(route('admin.club-rankings.store'), ['text' => $this->page(2014), 'confirm' => '1']);
         auth()->logout();
 
-        $this->get('/ranking-club')->assertRedirect('/login');
+        // Public : noms abrégés, pas de lien vers la fiche ; la fiche reste réservée aux comptes connectés
+        $this->get('/ranking-club?saison=2013&sexe=M&bassin=25')->assertOk()
+            ->assertSee('Léo D.')->assertSee('Jean-Marc D.')->assertDontSee('DUPONT')->assertDontSee('FONTAINE')
+            ->assertDontSee('/ranking-club/nageur', false)->assertSee('Connectez-vous')->assertSee('10:32.59')
+            ->assertSee(route('club-rankings.stats'), false);
+        $this->get(route('club-rankings.swimmer', ['nom' => 'DUPONT', 'prenom' => 'Léo', 'annee' => 1997]))->assertRedirect('/login');
+        $this->get('/')->assertSee('Ranking du club')->assertDontSee('Ranking du club (membres)');
 
         $visiteur = $this->account('visitor');
         $this->actingAs($visiteur)->get(route('visitor.dashboard'))->assertSee(route('club-rankings.index'), false);
@@ -180,5 +186,30 @@ TXT;
         // Autre membre : pas de lien vers des données privées
         $this->actingAs($this->account('visitor'))->get($fiche)->assertOk()->assertDontSee('Voir ses performances')
             ->assertSee('ses performances sont visibles par sa famille et les coachs');
+    }
+
+    public function test_statistiques_performances_et_podiums(): void
+    {
+        $this->actingAs($this->account('admin'))->post(route('admin.club-rankings.store'), ['text' => $this->page(), 'confirm' => '1']);
+        $this->post(route('admin.club-rankings.store'), ['text' => $this->page(2014), 'confirm' => '1']);
+        $this->post(route('admin.club-rankings.store'), ['text' => $this->page(2014, 'Dames'), 'confirm' => '1']);
+        auth()->logout();
+
+        // 3 imports × 5 performances = 15 ; nageurs : 3 messieurs + 3 dames (mêmes noms fictifs, autre sexe = même clé)
+        // Podiums : DUPONT 1er ×2 (50 NL, 100 4N) par import ; MARTIN 1er (800) + 3e (50) ; DE LA FONTAINE 2e
+        $this->get(route('club-rankings.stats'))->assertOk()
+            ->assertSeeInOrder(['Performances classées', '15', 'Nageurs classés', '3', 'Places sur le podium', '15', 'Épreuves · saisons', '3 · 2'])
+            ->assertSeeInOrder(['Les plus présents au ranking', 'Léo D.', '6', 'Hugo M.', '6', 'Jean-Marc D.', '3'])
+            ->assertSeeInOrder(['Les podiums du ranking', 'Léo D.', '6', '–', '–', '6', 'Hugo M.', '3', '–', '3', '6', 'Jean-Marc D.', '–', '3', '–', '3'])
+            ->assertDontSee('DUPONT')->assertSee('noindex', false);
+
+        // Filtres
+        $this->get(route('club-rankings.stats', ['saison' => 2013]))->assertSeeInOrder(['Performances classées', '5']);
+        $this->get(route('club-rankings.stats', ['sexe' => 'F', 'bassin' => 25]))->assertSeeInOrder(['Performances classées', '5']);
+        $this->get(route('club-rankings.stats', ['bassin' => 50]))->assertSee('Aucune performance pour ce choix.');
+
+        // Connecté : noms complets et lien vers la fiche
+        $this->actingAs($this->account('visitor'))->get(route('club-rankings.stats'))->assertSee('DUPONT Léo')
+            ->assertSee('/ranking-club/nageur?', false);
     }
 }

@@ -23,3 +23,9 @@
     .rk-bars-value { font-size: .85rem; font-weight: 600; }
     .rk-best { background: #fff6e0; }
 </style>
+<style>
+    .rk-tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .rk-tab { padding: .55rem 1.3rem; border-radius: 12px; font-weight: 700; text-decoration: none; color: #24679a; background: #fff; border: 2px solid #2f80b8; }
+    .rk-tab:hover, .rk-tab:focus-visible { background: #e6f1fb; color: #24679a; }
+    .rk-tab.is-active { background: #2f80b8; color: #fff; }
+</style>

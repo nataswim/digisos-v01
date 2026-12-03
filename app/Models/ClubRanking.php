@@ -72,6 +72,24 @@ class ClubRanking extends Model
         return mb_strtoupper($this->last_name) . ' ' . $this->first_name;
     }
 
+    /** Nom affiché aux visiteurs non connectés : « Prénom N. » (nageurs souvent mineurs). */
+    public function getPublicNameAttribute(): string
+    {
+        return trim($this->first_name . ' ' . mb_strtoupper(mb_substr((string) $this->last_name, 0, 1)) . '.');
+    }
+
+    /** Nom complet pour un compte connecté, « Prénom N. » sinon. */
+    public function displayName(bool $full): string
+    {
+        return $full ? $this->full_name : $this->public_name;
+    }
+
+    /** Clé d'un nageur (même nom, prénom et année de naissance, sans accents ni casse). */
+    public function getSwimmerKeyAttribute(): string
+    {
+        return self::normalize($this->last_name) . '|' . self::normalize($this->first_name) . '|' . $this->birth_year;
+    }
+
     public function getTimeLabelAttribute(): string
     {
         return self::formatTime($this->time_cs);

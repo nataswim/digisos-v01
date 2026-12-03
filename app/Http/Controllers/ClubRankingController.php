@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Ranking du club — consultation, réservée aux comptes connectés (tous les rôles).
+ * Ranking du club — consultation publique des classements et des statistiques.
+ * Les visiteurs non connectés voient les nageurs en « Prénom N. » (souvent mineurs) et n'ont pas accès aux fiches ;
+ * les comptes connectés voient les noms complets et les fiches.
  * Données importées d'extraNat par les administrateurs ; nageurs masqués exclus ; points FFN non affichés.
  */
 class ClubRankingController extends Controller
@@ -63,6 +65,65 @@ class ClubRankingController extends Controller
             'seasons' => $seasons, 'season' => $season, 'view' => $view, 'sex' => $sex, 'pool' => $pool,
             'events' => $events, 'event' => $event, 'tables' => $tables, 'perSeason' => $perSeason,
             'top' => self::TOP, 'performanceLinks' => $this->performanceLinks($request->user(), $rows->pluck('planning_swimmer_id')),
+            'full' => (bool) $request->user(),
+        ]);
+    }
+
+    /** Nombre de nageurs dans les classements « top » de la page statistiques. */
+    private const STATS_TOP = 10;
+
+    /**
+     * Statistiques : nombre de performances, nageurs ayant le plus de performances,
+     * nageurs le plus souvent sur le podium (rangs 1, 2 et 3 du classement du club).
+     * Filtres : saison (ou toutes), nageuses / nageurs (ou tous), bassin (ou tous).
+     */
+    public function stats(Request $request): View
+    {
+        $seasons = ClubRanking::visible()->distinct()->orderByDesc('season')->pluck('season');
+        $season = $seasons->contains((int) $request->query('saison')) ? (int) $request->query('saison') : null;
+        $sex = array_key_exists((string) $request->query('sexe'), ClubRanking::SEXES) ? $request->query('sexe') : null;
+        $pool = in_array((int) $request->query('bassin'), [25, 50], true) ? (int) $request->query('bassin') : null;
+
+        $rows = ClubRanking::visible()
+            ->when($season, fn ($q) => $q->where('season', $season))
+            ->when($sex, fn ($q) => $q->where('sex', $sex))
+            ->when($pool, fn ($q) => $q->where('pool', $pool))
+            ->get(['id', 'season', 'sex', 'pool', 'event', 'rank', 'last_name', 'first_name', 'birth_year', 'planning_swimmer_id']);
+
+        $bySwimmer = $rows->groupBy('swimmer_key');
+        $swimmer = fn (Collection $g) => [
+            'row' => $g->first(),
+            'performances' => $g->count(),
+            'seasons' => $g->pluck('season')->unique()->count(),
+            'events' => $g->pluck('event')->unique()->count(),
+            'gold' => $g->where('rank', 1)->count(),
+            'silver' => $g->where('rank', 2)->count(),
+            'bronze' => $g->where('rank', 3)->count(),
+        ];
+        $all = $bySwimmer->map($swimmer)->values();
+
+        $mostPerformances = $all->sort(fn ($a, $b) => [$b['performances'], $b['seasons']] <=> [$a['performances'], $a['seasons']])
+            ->take(self::STATS_TOP)->values();
+        $podiums = $all->filter(fn ($s) => $s['gold'] + $s['silver'] + $s['bronze'] > 0)
+            ->sort(fn ($a, $b) => [$b['gold'], $b['silver'], $b['bronze']] <=> [$a['gold'], $a['silver'], $a['bronze']])
+            ->take(self::STATS_TOP)->values();
+
+        return view('club-rankings.stats', [
+            'seasons' => $seasons, 'season' => $season, 'sex' => $sex, 'pool' => $pool,
+            'totals' => [
+                'performances' => $rows->count(),
+                'swimmers' => $bySwimmer->count(),
+                'events' => $rows->pluck('event')->unique()->count(),
+                'seasons' => $rows->pluck('season')->unique()->count(),
+                'podiums' => $rows->whereIn('rank', [1, 2, 3])->count(),
+                'bySex' => collect(ClubRanking::SEXES)->map(fn ($l, $k) => $rows->where('sex', $k)->count()),
+                'byPool' => collect(ClubRanking::POOLS)->map(fn ($l, $k) => $rows->where('pool', $k)->count()),
+            ],
+            'perSeason' => $rows->countBy('season')->sortKeysDesc(),
+            'mostPerformances' => $mostPerformances,
+            'podiums' => $podiums,
+            'top' => self::STATS_TOP,
+            'full' => (bool) $request->user(),
         ]);
     }
 

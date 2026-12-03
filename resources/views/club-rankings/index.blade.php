@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Ranking du club')
-@section('meta_description', 'Ranking du Cercle des Nageurs du Bocage Bressuirais, réservé aux membres connectés.')
+@section('meta_description', 'Ranking du Cercle des Nageurs du Bocage Bressuirais : classements du club saison par saison et meilleurs temps.')
 
 @section('content')
 @php
@@ -15,7 +15,7 @@
 
 <x-public.hero
     title="Ranking du club"
-    eyebrow="Compétition · espace membres"
+    eyebrow="Compétition"
     icon="fa-ranking-star"
     :video="false"
     lead="Les classements du club saison par saison, et les meilleurs temps de l'histoire du CNBB.">
@@ -23,6 +23,7 @@
 
 <section class="py-5 bg-light">
     <div class="container-lg">
+        @include('club-rankings._tabs', ['current' => 'index'])
 
         @if ($seasons->isEmpty())
             <div class="alert alert-info" role="status">
@@ -139,7 +140,11 @@
                                             <span class="rk-rank {{ $loop->iteration <= 3 ? 'rk-rank--' . $loop->iteration : '' }}">{{ $loop->iteration }}</span>
                                         </td>
                                         <td>
-                                            <a href="{{ route('club-rankings.swimmer', $row->swimmer_params) }}" class="fw-semibold text-decoration-none">{{ $row->full_name }}</a>
+                                            @if ($full)
+                                                <a href="{{ route('club-rankings.swimmer', $row->swimmer_params) }}" class="fw-semibold text-decoration-none">{{ $row->full_name }}</a>
+                                            @else
+                                                <span class="fw-semibold">{{ $row->public_name }}</span>
+                                            @endif
                                             @if ($row->planning_swimmer_id && isset($performanceLinks[$row->planning_swimmer_id]))
                                                 <a href="{{ $performanceLinks[$row->planning_swimmer_id] }}" class="ms-1 small text-success text-decoration-none" title="Voir ses performances">
                                                     <i class="fas fa-stopwatch" aria-hidden="true"></i><span class="visually-hidden">Voir les performances de {{ $row->full_name }}</span>
@@ -182,7 +187,10 @@
         @endif
 
         <p class="small text-muted mt-4 mb-0">
-            <i class="fas fa-lock me-1" aria-hidden="true"></i>Page réservée aux membres connectés. Données issues des classements de la
+            @guest
+                Les nageurs sont affichés en « Prénom N. ». <a href="{{ route('login') }}">Connectez-vous</a> pour voir les noms complets et la fiche de chaque nageur.<br>
+            @endguest
+            Données issues des classements de la
             <a href="https://ffn.extranat.fr/webffn/nat_rankings.php" target="_blank" rel="noopener">FFN – extraNat<span class="visually-hidden"> (nouvel onglet)</span></a>,
             © FFN. Pour ne plus apparaître dans ce classement, <a href="{{ route('contact') }}">contactez le club</a>.
         </p>

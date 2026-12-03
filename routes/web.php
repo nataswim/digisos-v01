@@ -450,12 +450,14 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
 });
 
 // =============================================================================
-// RANKING DU CLUB (tous les comptes connectés, y compris les visiteurs)
+// RANKING DU CLUB : classements et statistiques publics (noms abrégés pour les
+// visiteurs non connectés) ; fiche d'un nageur réservée aux comptes connectés
 // =============================================================================
 
-Route::middleware(['auth', 'verified'])->prefix('ranking-club')->name('club-rankings.')->controller(\App\Http\Controllers\ClubRankingController::class)->group(function () {
+Route::prefix('ranking-club')->name('club-rankings.')->controller(\App\Http\Controllers\ClubRankingController::class)->group(function () {
     Route::get('/', 'index')->name('index');
-    Route::get('/nageur', 'swimmer')->name('swimmer');
+    Route::get('/statistiques', 'stats')->name('stats');
+    Route::get('/nageur', 'swimmer')->middleware(['auth', 'verified'])->name('swimmer');
 });
 
 // =============================================================================
