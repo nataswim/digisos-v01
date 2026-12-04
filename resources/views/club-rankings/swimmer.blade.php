@@ -4,10 +4,12 @@
     use App\Models\ClubRanking as R;
     $nom = $first->display_full_name;
     $nageur = $first->sex === 'F' ? 'nageuse' : 'nageur';
-    $saisons = $rows->pluck('season')->unique()->count();
-    $meilleurs = $bests->take(3)->map(fn ($r) => $r->event . ' ' . $r->time_label . ' (' . $r->pool . ' m)')->implode(', ');
-    $description = \Illuminate\Support\Str::limit('Meilleurs temps de ' . $nom . ($first->birth_year ? ' (' . $first->birth_year . ')' : '') . ', ' . $nageur
-        . ' du CNBB Bressuire : ' . $meilleurs . '. Classement du club saison par saison, bassins 25 m et 50 m.', 158, '…');
+    // Fiche affichée : prénom et initiale du nom ; titre et description pour les moteurs : nom complet
+    $court = trim($first->first_name . ' ' . mb_strtoupper(mb_substr((string) $first->last_name, 0, 1)) . '.');
+    $titre = $nom . ' : Fiche des performances club de natation';
+    $description = \Illuminate\Support\Str::limit($nom . ', ' . $nageur . ' du CNBB Bressuire'
+        . ($first->birth_year ? ', né' . ($first->sex === 'F' ? 'e' : '') . ' en ' . $first->birth_year : '')
+        . ' : ses meilleures performances, son ranking au club et sa participation en compétition.', 158, '…');
     $image = $profile?->photo_url;
     $jsonLd = [
         '@context' => 'https://schema.org',
@@ -36,15 +38,15 @@
     ];
 @endphp
 
-@section('title', 'Fiche des performances natation de ' . $nom)
+@section('title', $titre)
 @section('meta_description', $description)
 @section('meta_keywords', $nom . ', natation, ' . $nageur . ', CNBB, Bressuire, ranking, meilleurs temps, ' . $bests->take(6)->pluck('event')->unique()->implode(', '))
 @section('canonical', $first->profile_url)
 @section('og_type', 'profile')
-@section('og_title', 'Fiche des performances natation de ' . $nom)
+@section('og_title', $titre)
 @section('og_description', $description)
 @section('og_url', $first->profile_url)
-@section('twitter_title', 'Fiche des performances natation de ' . $nom)
+@section('twitter_title', $titre)
 @section('twitter_description', $description)
 @if ($image)
     @section('og_image', $image)
@@ -60,7 +62,7 @@
             <ol class="breadcrumb mb-0 small">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">Accueil</a></li>
                 <li class="breadcrumb-item"><a href="{{ route('club-rankings.index') }}">Ranking du club</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ $nom }}</li>
+                <li class="breadcrumb-item active" aria-current="page">{{ $court }}</li>
             </ol>
         </nav>
         <div class="rk-profile-row">
@@ -73,14 +75,7 @@
             </div>
             <div>
                 <p class="rk-profile-eyebrow mb-1">Fiche des performances natation</p>
-                <h1 class="rk-profile-name mb-2">{{ $nom }}</h1>
-                <p class="mb-3 rk-profile-meta">
-                    {{ ucfirst($nageur) }} du CNBB
-                    @if ($first->birth_year) · né{{ $first->sex === 'F' ? 'e' : '' }} en {{ $first->birth_year }} @endif
-                    · classé{{ $first->sex === 'F' ? 'e' : '' }} sur {{ $saisons }} saison{{ $saisons > 1 ? 's' : '' }}
-                    · {{ $rows->count() }} performance{{ $rows->count() > 1 ? 's' : '' }}
-                    @if ($podiums) · {{ $podiums }} podium{{ $podiums > 1 ? 's' : '' }} du club @endif
-                </p>
+                <h1 class="rk-profile-name mb-3">{{ $court }}</h1>
                 <div class="d-flex flex-wrap gap-2">
                     @if ($link)
                         <a href="{{ $link['url'] }}" class="btn rk-btn-more" target="_blank" rel="noopener">

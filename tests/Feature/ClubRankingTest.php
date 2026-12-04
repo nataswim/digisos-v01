@@ -148,14 +148,17 @@ TXT;
 
         // Fiche publique : titre et description pour les moteurs de recherche, données structurées
         $this->get('/ranking-club/nageur/leo-dupont-1997')->assertOk()
-            ->assertSee('<title>Fiche des performances natation de Léo DUPONT', false)
-            ->assertSee('<meta name="description" content="Meilleurs temps de Léo DUPONT (1997), nageur du CNBB Bressuire : 50 NL 26.47 (25 m)', false)
+            ->assertSee('<title>Léo DUPONT : Fiche des performances club de natation', false)
+            ->assertSee('<meta name="description" content="Léo DUPONT, nageur du CNBB Bressuire, né en 1997 : ses meilleures performances, son ranking au club et sa participation en compétition."', false)
+            ->assertSee('<h1 class="rk-profile-name mb-3">Léo D.</h1>', false)->assertSee('aria-current="page">Léo D.</li>', false)
+            ->assertDontSee('classé sur')->assertDontSee('podiums du club')
             ->assertSee('<link rel="canonical" href="' . url('/ranking-club/nageur/leo-dupont-1997') . '"', false)
             ->assertSee('"@type":"Person"', false)->assertSee('"name":"Léo DUPONT"', false)->assertSee('BreadcrumbList', false)
             ->assertSee('Fiche des performances natation')->assertSee('26.47')->assertSee('1:12.02')->assertSee('2013-2014')
             ->assertDontSee('noindex', false)->assertDontSee('En savoir plus');
         // Nom composé
-        $this->get('/ranking-club/nageur/jean-marc-de-la-fontaine-1986')->assertOk()->assertSee('Jean-Marc DE LA FONTAINE');
+        $this->get('/ranking-club/nageur/jean-marc-de-la-fontaine-1986')->assertOk()->assertSee('<h1 class="rk-profile-name mb-3">Jean-Marc D.</h1>', false)
+            ->assertSee('<title>Jean-Marc DE LA FONTAINE : Fiche', false);
     }
 
     public function test_photo_et_lien_ajoutes_par_l_admin_et_lien_general(): void
