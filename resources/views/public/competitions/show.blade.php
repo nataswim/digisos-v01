@@ -256,24 +256,10 @@
                             </dl>
                         @endif
 
-                        @if ($carpool)
+                        @if ($travel)
                             <div class="border rounded p-3 mt-3 competition-carpool">
-                                <h3 class="h6 fw-bold mb-2"><i class="fas fa-car text-primary me-2" aria-hidden="true"></i>Covoiturage</h3>
-                                <p class="mb-2">
-                                    <strong>{{ $carpool['offered'] }}</strong> place{{ $carpool['offered'] > 1 ? 's' : '' }} proposée{{ $carpool['offered'] > 1 ? 's' : '' }}
-                                    · <strong>{{ $carpool['needed'] }}</strong> nageur{{ $carpool['needed'] > 1 ? 's' : '' }} cherche{{ $carpool['needed'] > 1 ? 'nt' : '' }} une place
-                                </p>
-                                @if ($carpool['offers']->isNotEmpty())
-                                    <p class="small mb-1"><span class="text-muted">Places proposées par les familles de :</span>
-                                        @foreach ($carpool['offers'] as [$nom, $places])
-                                            {{ $nom }} ({{ $places }}){{ $loop->last ? '' : ', ' }}
-                                        @endforeach
-                                    </p>
-                                @endif
-                                @if ($carpool['seekers']->isNotEmpty())
-                                    <p class="small mb-1"><span class="text-muted">Cherchent une place :</span> {{ $carpool['seekers']->implode(', ') }}</p>
-                                @endif
-                                <p class="small text-muted mb-0">L'encadrement organise la répartition ; indiquez vos besoins dans <a href="{{ route('user.competitions.index') }}">Mes compétitions</a>.</p>
+                                @include('competitions._travel-recap', ['summary' => $travel, 'full' => $travelFull, 'mine' => $mine, 'actions' => null])
+                                <p class="small mt-2 mb-0"><a href="{{ route('user.competitions.index') }}#deplacement-{{ $competition->id }}">Indiquer mon déplacement ou proposer des places</a> dans « Mes compétitions ».</p>
                             </div>
                         @endif
 

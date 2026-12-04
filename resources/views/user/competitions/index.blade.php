@@ -7,7 +7,7 @@
 <x-member.header
     title="Mes compétitions"
     icon="fa-trophy"
-    lead="Convocations de vos nageurs : confirmez la présence, indiquez vos besoins de transport et proposez des places en voiture.">
+    lead="Convocations de vos nageurs : confirmez la présence, organisez le déplacement et le covoiturage.">
     <a href="{{ route('competitions.index') }}" class="btn btn-outline-light">
         <i class="fas fa-calendar-alt me-2" aria-hidden="true"></i>Calendrier des compétitions
     </a>
@@ -125,22 +125,9 @@
                                         </div>
                                     </fieldset>
 
-                                    <div class="row g-3 mb-3" data-transport>
-                                        <div class="col-sm-6">
-                                            <div class="form-check">
-                                                <input type="hidden" name="needs_seat" value="0">
-                                                <input class="form-check-input" type="checkbox" name="needs_seat" value="1" id="place-{{ $id }}"
-                                                       @checked($estCetteFiche ? old('needs_seat') : $convocation->needs_seat)>
-                                                <label class="form-check-label" for="place-{{ $id }}">Nous cherchons une place en voiture</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <label for="places-{{ $id }}" class="form-label small mb-1">Places que nous pouvons proposer</label>
-                                            <input type="number" class="form-control form-control-sm" style="max-width: 110px;" min="0" max="8"
-                                                   name="seats_offered" id="places-{{ $id }}"
-                                                   value="{{ $estCetteFiche ? old('seats_offered') : $convocation->seats_offered }}">
-                                        </div>
-                                    </div>
+                                    @include('user.competitions._travel-fields', [
+                                        'others' => isset($travel[$competition->id]) ? $travel[$competition->id]['attendances']->where('id', '!=', $id)->values() : collect(),
+                                    ])
 
                                     <div class="mb-3">
                                         <label for="commentaire-{{ $id }}" class="form-label small mb-1">Commentaire pour l'entraîneur <span class="text-muted">(facultatif)</span></label>
@@ -160,17 +147,26 @@
                                     @else
                                         Les réponses en ligne sont closes : pour tout changement, contactez l'entraîneur.
                                     @endif
-                                    @if ($convocation->needs_seat)
-                                        <br><i class="fas fa-car me-1" aria-hidden="true"></i>Place en voiture demandée.
-                                    @endif
-                                    @if ($convocation->seats_offered)
-                                        <br><i class="fas fa-car-side me-1" aria-hidden="true"></i>{{ $convocation->seats_offered }} place(s) proposée(s).
+                                    @if ($convocation->travel_mode)
+                                        <br><i class="fas fa-car me-1" aria-hidden="true"></i>{{ \App\Models\CompetitionAttendance::TRAVEL_SHORT[$convocation->travel_mode] }}
+                                        @if ($convocation->travel_mode === 'covoiturage') : {{ $convocation->seats_offered }} place(s) à l'aller, {{ $convocation->seats_return }} au retour @endif
                                     @endif
                                 </p>
                             @endif
                         </div>
                     @endforeach
                 </div>
+
+                @if (isset($travel[$competition->id]))
+                    <div class="card-footer p-3 p-md-4 border-top member-travel-recap" id="deplacement-{{ $competition->id }}">
+                        @include('competitions._travel-recap', [
+                            'summary' => $travel[$competition->id],
+                            'full' => \App\Services\CompetitionTravel::isStaff(auth()->user()),
+                            'mine' => $myAttendanceIds,
+                            'actions' => 'family',
+                        ])
+                    </div>
+                @endif
             </article>
         @endforeach
 
@@ -220,7 +216,21 @@
     .competitions-btn i { background-color: transparent; }
     .member-competitions .member-choice { min-width: 140px; }
     .member-competitions [data-transport].is-hidden { display: none; }
-    .member-competitions .member-convocation { scroll-margin-top: 110px; }
+    .member-competitions .member-convocation, .member-competitions [id^="deplacement-"] { scroll-margin-top: 110px; }
+    /* « Notre déplacement » : carte bleu clair */
+    .member-travel { background: #e8f3fc; border: 1px solid #b9d9f2; border-left: 6px solid #2f80b8; border-radius: 14px; padding: 1rem 1rem .75rem; }
+    .member-travel-legend { font-size: 1.05rem; font-weight: 800; color: #1d5f8f; margin-bottom: .5rem; padding: 0; }
+    .member-travel-with { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .25rem .75rem; }
+    .member-travel-with .form-check-input { width: 1.2em; height: 1.2em; cursor: pointer; }
+    .member-travel-with .form-check-label { cursor: pointer; }
+    /* « Déplacement et covoiturage » : carte vert clair */
+    .member-travel-recap .travel-recap { background: #e9f7ef; border: 1px solid #b7e2c8; border-left: 6px solid #157a3c; border-radius: 14px; padding: 1rem; }
+    .member-travel-recap .travel-recap > h3 { font-size: 1.05rem !important; font-weight: 800; color: #125f30; }
+    .member-travel-recap { background: #fff; }
+    .member-travel-option { border: 1px solid #e3e8ec; border-radius: 10px; padding: .55rem .75rem; margin-bottom: .4rem; background: #fff; }
+    .member-travel-option:has(input[data-mode]:checked) { border-color: #2f80b8; background: #f2f8fd; }
+    .member-travel-detail { margin: .4rem 0 .1rem 1.6rem; }
+    .member-travel-detail.is-hidden { display: none; }
 </style>
 @endpush
 
@@ -236,6 +246,15 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         form.querySelectorAll('input[name="status"]').forEach(function (r) { r.addEventListener('change', maj); });
         maj();
+        // N'afficher que les précisions du déplacement choisi
+        var details = function () {
+            var choisi = form.querySelector('input[data-mode]:checked');
+            form.querySelectorAll('[data-detail]').forEach(function (d) {
+                d.classList.toggle('is-hidden', !choisi || d.dataset.detail !== choisi.value);
+            });
+        };
+        form.querySelectorAll('input[data-mode]').forEach(function (r) { r.addEventListener('change', details); });
+        details();
     });
 });
 </script>

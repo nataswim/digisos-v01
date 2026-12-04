@@ -36,7 +36,7 @@ class MessagingTest extends TestCase
         Storage::fake('local');
     }
 
-    private function account(string $role, string $first = null): User
+    private function account(string $role, ?string $first = null): User
     {
         $r = Role::firstOrCreate(['slug' => $role], ['name' => ucfirst($role), 'display_name' => $role, 'level' => 0]);
         $this->n++;

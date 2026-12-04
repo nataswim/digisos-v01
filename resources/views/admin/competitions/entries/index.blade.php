@@ -19,6 +19,9 @@
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route($area . '.competitions.travel.show', $competition) }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-car me-1" aria-hidden="true"></i>Déplacement et covoiturage
+            </a>
             <a href="{{ route($area . '.competitions.edit', $competition) }}" class="btn btn-outline-secondary btn-sm">
                 <i class="fas fa-edit me-1" aria-hidden="true"></i>Fiche compétition
             </a>
@@ -179,11 +182,8 @@
                                         @else
                                             <span class="text-muted fst-italic">Pas de réponse</span>
                                         @endif
-                                        @if ($attendance->needs_seat)
-                                            <span class="badge bg-info text-dark d-inline-block mt-1"><i class="fas fa-car me-1" aria-hidden="true"></i>cherche une place</span>
-                                        @endif
-                                        @if ($attendance->seats_offered)
-                                            <span class="badge bg-light text-dark border d-inline-block mt-1"><i class="fas fa-car-side me-1" aria-hidden="true"></i>{{ $attendance->seats_offered }} place{{ $attendance->seats_offered > 1 ? 's' : '' }} offerte{{ $attendance->seats_offered > 1 ? 's' : '' }}</span>
+                                        @if ($attendance->travel_mode)
+                                            <span class="badge bg-light text-dark border d-inline-block mt-1"><i class="fas fa-car me-1" aria-hidden="true"></i>{{ \App\Models\CompetitionAttendance::TRAVEL_SHORT[$attendance->travel_mode] }}@if ($attendance->travel_mode === 'covoiturage') · {{ $attendance->seats_offered }}/{{ $attendance->seats_return }} pl.@endif</span>
                                         @endif
                                         @if ($attendance->family_comment)
                                             <div class="mt-1"><i class="fas fa-comment text-muted me-1" aria-hidden="true"></i>{{ $attendance->family_comment }}</div>

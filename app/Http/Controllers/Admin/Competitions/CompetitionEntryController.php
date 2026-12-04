@@ -140,6 +140,8 @@ class CompetitionEntryController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(CompetitionAttendance::STATUSES))],
             'seats_offered' => ['nullable', 'integer', 'between:0,8'],
+            'seats_return' => ['nullable', 'integer', 'between:0,8'],
+            'travel_mode' => ['nullable', Rule::in(array_keys(CompetitionAttendance::TRAVEL_MODES))],
             'family_comment' => ['nullable', 'string', 'max:500'],
             'staff_note' => ['nullable', 'string', 'max:500'],
             'events' => ['nullable', 'array'],
@@ -166,13 +168,19 @@ class CompetitionEntryController extends Controller
         }
 
         DB::transaction(function () use ($request, $attendance, $data, $engagements) {
+            $mode = $data['travel_mode'] ?? null;
             $attendance->update([
                 'status' => $data['status'],
-                'needs_seat' => $request->boolean('needs_seat'),
-                'seats_offered' => (int) ($data['seats_offered'] ?? 0),
+                'travel_mode' => $mode,
+                'needs_seat' => $mode === 'cherche_place' && $request->boolean('needs_seat'),
+                'needs_seat_return' => $mode === 'cherche_place' && $request->boolean('needs_seat_return'),
+                'seats_offered' => $mode === 'covoiturage' ? (int) ($data['seats_offered'] ?? 0) : 0,
+                'seats_return' => $mode === 'covoiturage' ? (int) ($data['seats_return'] ?? 0) : 0,
                 'family_comment' => $data['family_comment'] ?? null,
                 'staff_note' => $data['staff_note'] ?? null,
             ]);
+
+            app(\App\Services\CompetitionTravel::class)->cleanup($attendance->fresh());
 
             $attendance->entries()->whereNotIn('swim_event_id', array_keys($engagements) ?: [0])->delete();
             foreach ($engagements as $eventId => $temps) {
@@ -269,7 +277,7 @@ class CompetitionEntryController extends Controller
 
         $lignes = [[
             'Nom', 'Prénom', 'Année', 'Sexe', 'Licence', 'Groupe(s)', 'Statut', 'Épreuves (temps d\'engagement)',
-            'Cherche une place', 'Places offertes', 'Commentaire de la famille', 'Note interne', 'Réponse le',
+            'Déplacement', 'Cherche une place (aller / retour)', 'Places offertes (aller / retour)', 'Adultes', 'Commentaire de la famille', 'Note interne', 'Réponse le',
         ]];
         foreach ($attendances as $a) {
             $s = $a->swimmer;
@@ -278,7 +286,10 @@ class CompetitionEntryController extends Controller
                 $s->groups->pluck('name')->implode(', '),
                 $a->status_label,
                 $a->sorted_entries->map(fn ($e) => $e->event->label . ' (' . ($e->entry_time ?? 'NT') . ')')->implode(' ; '),
-                $a->needs_seat ? 'oui' : '', $a->seats_offered ?: '',
+                $a->travel_mode ? \App\Models\CompetitionAttendance::TRAVEL_SHORT[$a->travel_mode] : '',
+                $a->travel_mode === 'cherche_place' ? ($a->needs_seat ? 'aller' : '') . ($a->needs_seat && $a->needs_seat_return ? ' / ' : '') . ($a->needs_seat_return ? 'retour' : '') : '',
+                $a->travel_mode === 'covoiturage' ? $a->seats_offered . ' / ' . $a->seats_return : '',
+                $a->adults_count ?: '',
                 $a->family_comment, $a->staff_note,
                 optional($a->responded_at)->format('d/m/Y H:i'),
             ];
@@ -313,8 +324,8 @@ class CompetitionEntryController extends Controller
             'absent' => $parStatut['absent'] ?? 0,
             'forfait' => $parStatut['forfait'] ?? 0,
             'entries' => $attendus->sum(fn ($a) => $a->entries->count()),
-            'seats_needed' => $attendus->where('needs_seat', true)->count(),
-            'seats_offered' => $attendus->sum('seats_offered'),
+            'seats_needed' => $attendus->filter(fn ($a) => $a->needsFor('aller'))->count(),
+            'seats_offered' => $attendus->sum(fn ($a) => $a->seatsFor('aller')),
         ];
     }
 

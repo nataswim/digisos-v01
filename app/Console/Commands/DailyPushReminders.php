@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Notifications automatiques de fin de journée (lancée chaque soir par le planificateur) :
  * - rappel des séances du lendemain aux familles (sauf nageur déjà annoncé absent) ;
- * - rappel des convocations sans réponse dont la date limite est le lendemain.
+ * - rappel des convocations sans réponse dont la date limite est le lendemain ;
+ * - déplacement : trois jours avant une compétition, les familles qui ont une voiture sont prévenues s'il manque
+ *   des places ; la veille, chaque famille reçoit l'heure et le lieu de rendez-vous et sa voiture.
  */
 class DailyPushReminders extends Command
 {
@@ -39,8 +41,10 @@ class DailyPushReminders extends Command
         $tomorrow = now('Europe/Paris')->addDay()->startOfDay();
         [$seances, $phones] = $this->sessions($webPush, $tomorrow);
         [$convocations, $phones2] = $this->convocations($webPush, $tomorrow);
+        [$deplacements, $phones3] = $this->travel($webPush, $tomorrow);
 
-        $this->info("Séances : {$seances} compte(s), convocations : {$convocations} compte(s), " . ($phones + $phones2) . ' téléphone(s) atteint(s).');
+        $this->info("Séances : {$seances} compte(s), convocations : {$convocations} compte(s), déplacements : {$deplacements} compte(s), "
+            . ($phones + $phones2 + $phones3) . ' téléphone(s) atteint(s).');
 
         return self::SUCCESS;
     }
@@ -106,5 +110,66 @@ class DailyPushReminders extends Command
         }
 
         return [collect($parCompte)->pluck('user.id')->unique()->count(), $phones];
+    }
+
+    /** @return array{0: int, 1: int} [comptes, téléphones] */
+    private function travel(WebPush $webPush, $tomorrow): array
+    {
+        $service = app(\App\Services\CompetitionTravel::class);
+        $comptes = [];
+        $phones = 0;
+
+        // J-3 : il manque des places → familles qui ont une voiture (covoiturage, par leurs moyens, directement sur place)
+        $inThreeDays = $tomorrow->copy()->addDays(2)->toDateString();
+        foreach (\App\Models\Competition::where('is_published', true)->whereDate('starts_on', $inThreeDays)->get() as $c) {
+            $s = $service->summary($c);
+            $manque = collect(\App\Models\CompetitionRide::LEGS)->map(fn ($l, $leg) => $s['legs'][$leg]['waiting']->count())->filter();
+            if ($manque->isEmpty()) {
+                continue;
+            }
+            $texte = $manque->map(fn ($n, $leg) => $n . ' à l\'' . ($leg === 'aller' ? 'aller' : 'retour'))->implode(' et ');
+            foreach ($s['attendances']->whereIn('travel_mode', ['covoiturage', 'seul', 'direct']) as $a) {
+                $users = $a->swimmer->users;
+                $phones += $webPush->toUsers($users, 'convocations', [
+                    'title' => 'Covoiturage — ' . $c->title,
+                    'body' => "Des nageurs cherchent encore une place ({$texte}). Pouvez-vous en emmener ? Touchez pour voir le récapitulatif.",
+                    'url' => route('user.competitions.index') . '#deplacement-' . $c->id,
+                    'tag' => 'covoiturage-' . $c->id,
+                ])['sent'];
+                foreach ($users as $u) { $comptes[$u->id] = true; }
+            }
+        }
+
+        // Veille : rendez-vous et voiture de chaque nageur confirmé
+        foreach (\App\Models\Competition::where('is_published', true)->whereDate('starts_on', $tomorrow->toDateString())->get() as $c) {
+            $s = $service->summary($c);
+            $parCompte = [];
+            foreach ($s['attendances']->where('status', 'confirme') as $a) {
+                $ligne = match ($a->travel_mode) {
+                    'covoiturage' => $a->swimmer->first_name . ' : vous conduisez',
+                    'cherche_place' => $a->swimmer->first_name . ' : ' . (($d = \App\Services\CompetitionTravel::carOf($s, $a, 'aller'))
+                        ? 'voiture de la famille de ' . $d->swimmer->first_name : 'pas encore de place à l\'aller, contactez l\'encadrement'),
+                    'seul' => $a->swimmer->first_name . ' : départ par vos moyens',
+                    'direct' => $a->swimmer->first_name . ' : rendez-vous sur place',
+                    default => $a->swimmer->first_name . ' : déplacement non précisé',
+                };
+                foreach ($a->swimmer->users as $u) {
+                    $parCompte[$u->id]['user'] = $u;
+                    $parCompte[$u->id]['lines'][] = $ligne;
+                }
+            }
+            $rdv = $c->meeting_point ? 'RDV ' . $c->meeting_point . ($c->departure_at ? ' à ' . $c->departure_at->format('H\hi') : '') . '. ' : '';
+            foreach ($parCompte as $id => $row) {
+                $phones += $webPush->toUsers($row['user'], 'convocations', [
+                    'title' => 'Demain : ' . $c->title,
+                    'body' => $rdv . implode(' · ', array_unique($row['lines'])) . '.',
+                    'url' => route('user.competitions.index') . '#deplacement-' . $c->id,
+                    'tag' => 'veille-' . $c->id,
+                ])['sent'];
+                $comptes[$id] = true;
+            }
+        }
+
+        return [count($comptes), $phones];
     }
 }

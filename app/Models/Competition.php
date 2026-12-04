@@ -130,6 +130,12 @@ class Competition extends Model
         return $this->hasMany(CompetitionAttendance::class);
     }
 
+    /** Voitures formées pour le covoiturage. */
+    public function rides(): HasMany
+    {
+        return $this->hasMany(CompetitionRide::class);
+    }
+
     // ------------------------------------------------------------------ scopes
 
     public function scopePublished($query)

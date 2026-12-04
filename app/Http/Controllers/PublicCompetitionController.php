@@ -85,12 +85,11 @@ class PublicCompetitionController extends Controller
             'competition' => $competition,
             'isMember' => $isMember,
             'engaged' => $competition->entries_visible ? $attendus : collect(),
-            'carpool' => $isMember && $attendus->isNotEmpty() ? [
-                'needed' => $attendus->where('needs_seat', true)->count(),
-                'offered' => $attendus->sum('seats_offered'),
-                'offers' => $attendus->filter(fn ($a) => $a->seats_offered > 0)->map(fn ($a) => [$a->swimmer->full_name, $a->seats_offered])->values(),
-                'seekers' => $attendus->where('needs_seat', true)->map(fn ($a) => $a->swimmer->full_name)->values(),
-            ] : null,
+            // Déplacement et covoiturage : familles d'un nageur attendu et encadrement
+            'travel' => \App\Services\CompetitionTravel::canSee($request->user(), $competition)
+                ? app(\App\Services\CompetitionTravel::class)->summary($competition) : null,
+            'travelFull' => \App\Services\CompetitionTravel::isStaff($request->user()),
+            'mine' => $mesConvocations->pluck('id')->all(),
             'myAttendances' => $mesConvocations,
             'documents' => $competition->documents->filter(fn ($d) => $isMember || $d->isPublic()),
             'hiddenDocuments' => $isMember ? 0 : $competition->documents->reject->isPublic()->count(),

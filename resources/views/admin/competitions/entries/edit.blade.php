@@ -70,16 +70,36 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h2 class="h6 fw-bold mb-3"><i class="fas fa-car text-primary me-2" aria-hidden="true"></i>Covoiturage et remarques</h2>
-                        <div class="form-check mb-2">
-                            <input type="hidden" name="needs_seat" value="0">
-                            <input class="form-check-input" type="checkbox" id="needs_seat" name="needs_seat" value="1"
-                                   @checked(old('needs_seat', $attendance->needs_seat))>
-                            <label class="form-check-label" for="needs_seat">Cherche une place en voiture</label>
+                        <label for="travel_mode" class="form-label">Déplacement</label>
+                        <select id="travel_mode" name="travel_mode" class="form-select mb-2">
+                            <option value="">Non précisé</option>
+                            @foreach (\App\Models\CompetitionAttendance::TRAVEL_SHORT as $code => $libelle)
+                                <option value="{{ $code }}" @selected(old('travel_mode', $attendance->travel_mode) === $code)>{{ $libelle }}</option>
+                            @endforeach
+                        </select>
+                        <div class="d-flex flex-wrap gap-3 mb-2">
+                            <div class="form-check">
+                                <input type="hidden" name="needs_seat" value="0">
+                                <input class="form-check-input" type="checkbox" id="needs_seat" name="needs_seat" value="1" @checked(old('needs_seat', $attendance->needs_seat))>
+                                <label class="form-check-label" for="needs_seat">Cherche une place à l'aller</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="hidden" name="needs_seat_return" value="0">
+                                <input class="form-check-input" type="checkbox" id="needs_seat_return" name="needs_seat_return" value="1" @checked(old('needs_seat_return', $attendance->needs_seat_return))>
+                                <label class="form-check-label" for="needs_seat_return">au retour</label>
+                            </div>
                         </div>
-                        <label for="seats_offered" class="form-label">Places offertes par la famille</label>
-                        <input type="number" id="seats_offered" name="seats_offered" min="0" max="8"
-                               class="form-control mb-3 @error('seats_offered') is-invalid @enderror" style="max-width: 120px;"
-                               value="{{ old('seats_offered', $attendance->seats_offered) }}">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="seats_offered" class="form-label small">Places proposées à l'aller</label>
+                                <input type="number" id="seats_offered" name="seats_offered" min="0" max="8" class="form-control @error('seats_offered') is-invalid @enderror" value="{{ old('seats_offered', $attendance->seats_offered) }}">
+                            </div>
+                            <div class="col-6">
+                                <label for="seats_return" class="form-label small">Places au retour</label>
+                                <input type="number" id="seats_return" name="seats_return" min="0" max="8" class="form-control" value="{{ old('seats_return', $attendance->seats_return) }}">
+                            </div>
+                        </div>
+                        <p class="small text-muted">Les voitures se forment sur la page <a href="{{ route($area . '.competitions.travel.show', $competition) }}">Déplacement et covoiturage</a>.</p>
 
                         <label for="family_comment" class="form-label">Commentaire de la famille</label>
                         <textarea id="family_comment" name="family_comment" rows="2" maxlength="500"

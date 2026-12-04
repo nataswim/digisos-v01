@@ -27,11 +27,33 @@ class CompetitionAttendance extends Model
 
     protected $fillable = [
         'competition_id', 'planning_swimmer_id', 'status', 'needs_seat', 'seats_offered',
+        'travel_mode', 'needs_seat_return', 'seats_return', 'travel_with', 'adults_count', 'driver_phone', 'share_phone',
         'family_comment', 'staff_note', 'notified_at', 'responded_at', 'responded_by',
+    ];
+
+    /** Déplacement : une seule réponse par nageur. */
+    public const TRAVEL_MODES = [
+        'cherche_place' => 'Nous cherchons une place en voiture',
+        'covoiturage' => 'Nous participons au covoiturage au lieu de rendez-vous',
+        'seul' => 'Nous partons à la compétition seuls ou avec d\'autres nageurs',
+        'direct' => 'Nous nous rendons directement au lieu de la compétition',
+    ];
+
+    /** Libellés courts (récapitulatifs, admin). */
+    public const TRAVEL_SHORT = [
+        'cherche_place' => 'Cherche une place',
+        'covoiturage' => 'Covoiturage (conducteur)',
+        'seul' => 'Part par ses moyens',
+        'direct' => 'Directement sur place',
     ];
 
     protected $casts = [
         'needs_seat' => 'boolean',
+        'needs_seat_return' => 'boolean',
+        'seats_return' => 'integer',
+        'travel_with' => 'array',
+        'adults_count' => 'integer',
+        'share_phone' => 'boolean',
         'seats_offered' => 'integer',
         'notified_at' => 'datetime',
         'responded_at' => 'datetime',
@@ -45,6 +67,34 @@ class CompetitionAttendance extends Model
     public function swimmer(): BelongsTo
     {
         return $this->belongsTo(PlanningSwimmer::class, 'planning_swimmer_id');
+    }
+
+    /** Voitures où ce nageur est passager (aller et / ou retour). */
+    public function ridesAsPassenger(): HasMany
+    {
+        return $this->hasMany(CompetitionRide::class, 'passenger_attendance_id');
+    }
+
+    /** Nageurs emmenés par cette famille (quand elle conduit). */
+    public function ridesAsDriver(): HasMany
+    {
+        return $this->hasMany(CompetitionRide::class, 'driver_attendance_id');
+    }
+
+    /** Places proposées pour un trajet (conducteur en covoiturage seulement). */
+    public function seatsFor(string $leg): int
+    {
+        if ($this->travel_mode !== 'covoiturage') {
+            return 0;
+        }
+
+        return (int) ($leg === 'retour' ? $this->seats_return : $this->seats_offered);
+    }
+
+    /** Ce nageur cherche-t-il une place pour ce trajet ? */
+    public function needsFor(string $leg): bool
+    {
+        return $this->travel_mode === 'cherche_place' && (bool) ($leg === 'retour' ? $this->needs_seat_return : $this->needs_seat);
     }
 
     public function entries(): HasMany

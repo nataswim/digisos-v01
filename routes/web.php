@@ -252,6 +252,11 @@ Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(fu
     Route::get('/entrainements/{training}', [\App\Http\Controllers\User\MemberTrainingController::class, 'show'])->whereNumber('training')->name('training.show');
     Route::put('/mes-competitions/{attendance}', [MemberCompetitionController::class, 'respond'])
         ->whereNumber('attendance')->middleware('throttle:30,1')->name('competitions.respond');
+    // Covoiturage : « Je l'emmène » (famille du conducteur) et retrait d'une voiture
+    Route::post('/mes-competitions/{attendance}/covoiturage', [MemberCompetitionController::class, 'storeRide'])
+        ->whereNumber('attendance')->middleware('throttle:30,1')->name('competitions.rides.store');
+    Route::delete('/mes-competitions/covoiturage/{ride}', [MemberCompetitionController::class, 'destroyRide'])
+        ->whereNumber('ride')->name('competitions.rides.destroy');
 
     // Mes messages : conversations privées avec l'équipe du club (module Messagerie)
     Route::controller(\App\Http\Controllers\Messages\MemberMessageController::class)->prefix('messages')->name('messages.')->group(function () {

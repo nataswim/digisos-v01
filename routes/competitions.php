@@ -11,6 +11,7 @@
 use App\Http\Controllers\Admin\Competitions\CompetitionController;
 use App\Http\Controllers\Admin\Competitions\CompetitionEntryController;
 use App\Http\Controllers\Admin\Competitions\CompetitionProgramController;
+use App\Http\Controllers\Admin\Competitions\CompetitionTravelController;
 use App\Http\Controllers\Admin\Competitions\SwimEventController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +52,17 @@ Route::controller(CompetitionEntryController::class)
         Route::get('/{attendance}', 'edit')->whereNumber('attendance')->name('edit');
         Route::put('/{attendance}', 'update')->whereNumber('attendance')->name('update');
         Route::delete('/{attendance}', 'destroy')->whereNumber('attendance')->name('destroy');
+    });
+
+// Déplacement et covoiturage : récapitulatif, placement dans les voitures, PDF du jour J
+Route::controller(CompetitionTravelController::class)
+    ->prefix('competitions/{competition}/deplacement')
+    ->name('competitions.travel.')
+    ->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::get('/pdf', 'pdf')->name('pdf');
+        Route::post('/voitures', 'storeRide')->name('rides.store');
+        Route::delete('/voitures/{ride}', 'destroyRide')->whereNumber('ride')->name('rides.destroy');
     });
 
 Route::resource('competitions', CompetitionController::class)->except(['show']);
