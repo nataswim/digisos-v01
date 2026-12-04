@@ -3,17 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClubRanking;
+use App\Models\ClubRankingProfile;
 use App\Models\PlanningSwimmer;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Ranking du club — consultation publique des classements et des statistiques.
- * Les visiteurs non connectés voient les nageurs en « Prénom N. » (souvent mineurs) et n'ont pas accès aux fiches ;
- * les comptes connectés voient les noms complets et les fiches.
+ * Ranking du club — consultation publique : classements, statistiques et fiche de chaque nageur
+ * (noms complets pour tous, choix du club qui a les droits à l'image ; fiches référencées par les moteurs de recherche).
+ * Fiche : /ranking-club/nageur/{prenom-nom-annee}, avec photo et lien « En savoir plus » ajoutés par l'admin.
  * Données importées d'extraNat par les administrateurs ; nageurs masqués exclus ; points FFN non affichés.
  */
 class ClubRankingController extends Controller
@@ -65,7 +67,7 @@ class ClubRankingController extends Controller
             'seasons' => $seasons, 'season' => $season, 'view' => $view, 'sex' => $sex, 'pool' => $pool,
             'events' => $events, 'event' => $event, 'tables' => $tables, 'perSeason' => $perSeason,
             'top' => self::TOP, 'performanceLinks' => $this->performanceLinks($request->user(), $rows->pluck('planning_swimmer_id')),
-            'full' => (bool) $request->user(),
+            'full' => true,
         ]);
     }
 
@@ -123,22 +125,37 @@ class ClubRankingController extends Controller
             'mostPerformances' => $mostPerformances,
             'podiums' => $podiums,
             'top' => self::STATS_TOP,
-            'full' => (bool) $request->user(),
+            'full' => true,
         ]);
     }
 
     /** Fiche d'un nageur : ses temps saison par saison, ses meilleurs temps et le lien vers ses performances. */
-    public function swimmer(Request $request): View
+    /** Ancienne adresse ?nom=&prenom=&annee= : redirection permanente vers l'adresse lisible. */
+    public function swimmer(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'nom' => ['required', 'string', 'max:100'],
             'prenom' => ['nullable', 'string', 'max:100'],
             'annee' => ['nullable', 'integer'],
         ]);
+        $row = ClubRanking::visible()->ofSwimmer($data['nom'], (string) ($data['prenom'] ?? ''), $data['annee'] ?? null)->first();
+        abort_unless($row, 404);
 
-        $rows = ClubRanking::visible()->ofSwimmer($data['nom'], (string) ($data['prenom'] ?? ''), $data['annee'] ?? null)
+        return redirect()->to($row->profile_url, 301);
+    }
+
+    /** Fiche des performances d'un nageur : /ranking-club/nageur/lilou-bechy-2009 */
+    public function profile(Request $request, string $slug): View
+    {
+        $year = preg_match('/-(\d{4})$/', $slug, $m) ? (int) $m[1] : null;
+        $identity = ClubRanking::visible()
+            ->when($year, fn ($q) => $q->where('birth_year', $year), fn ($q) => $q->whereNull('birth_year'))
+            ->select('last_name', 'first_name', 'birth_year')->distinct()->get()
+            ->first(fn ($r) => $r->slug === $slug);
+        abort_unless($identity, 404);
+
+        $rows = ClubRanking::visible()->ofSwimmer($identity->last_name, $identity->first_name, $identity->birth_year)
             ->orderBy('season')->get();
-        abort_if($rows->isEmpty(), 404);
 
         // Par bassin : une ligne par épreuve, une colonne par saison
         $pools = $rows->groupBy('pool')->sortKeys()->map(fn ($poolRows) => [
@@ -150,11 +167,20 @@ class ClubRankingController extends Controller
         $first = $rows->first();
         $links = $this->performanceLinks($request->user(), $rows->pluck('planning_swimmer_id'));
         $swimmerId = $rows->pluck('planning_swimmer_id')->filter()->first();
+        $profile = ClubRankingProfile::findFor($first->last_name, $first->first_name, $first->birth_year);
+
+        // Meilleurs temps (toutes saisons) pour la description des moteurs de recherche : les 4 premières épreuves
+        $bests = $rows->groupBy(fn ($r) => $r->event . '|' . $r->pool)->map(fn ($g) => $g->sortBy('time_cs')->first())
+            ->sortBy(fn ($r) => [ClubRanking::eventOrder($r->event), $r->pool])->values();
 
         return view('club-rankings.swimmer', [
             'first' => $first, 'pools' => $pools, 'rows' => $rows,
             'performanceUrl' => $swimmerId ? ($links[$swimmerId] ?? null) : null,
             'hasSheet' => (bool) $swimmerId,
+            'profile' => $profile,
+            'link' => ClubRankingProfile::linkFor($profile),
+            'bests' => $bests,
+            'podiums' => $rows->whereIn('rank', [1, 2, 3])->count(),
         ]);
     }
 

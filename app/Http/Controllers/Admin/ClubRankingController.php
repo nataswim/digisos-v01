@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClubRanking;
+use App\Models\ClubRankingProfile;
+use App\Models\Setting;
 use App\Services\ClubRankingImporter;
 use App\Services\FfnClubRankingParser;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +15,8 @@ use Illuminate\View\View;
 
 /**
  * Ranking du club — gestion (administrateurs uniquement) :
- * saisons importées, import par copier-coller d'extraNat, nageurs masqués, suppression d'une saison.
+ * saisons importées, import par copier-coller d'extraNat, nageurs masqués, suppression d'une saison,
+ * fiche publique d'un nageur (photo, lien « En savoir plus ») et lien général des fiches.
  */
 class ClubRankingController extends Controller
 {
@@ -36,7 +39,11 @@ class ClubRankingController extends Controller
             ->selectRaw('last_name, first_name, birth_year, count(*) as total')
             ->groupBy('last_name', 'first_name', 'birth_year')->orderBy('last_name')->limit(30)->get();
 
-        return view('admin.club-rankings.index', compact('scopes', 'hidden', 'search', 'found'));
+        return view('admin.club-rankings.index', compact('scopes', 'hidden', 'search', 'found') + [
+            'withProfile' => ClubRankingProfile::where(fn ($q) => $q->whereNotNull('photo_path')->orWhereNotNull('link_url'))
+                ->orderBy('last_name')->orderBy('first_name')->get(),
+            'globalLink' => ['url' => Setting::get('ranking_link_url'), 'label' => Setting::get('ranking_link_label')],
+        ]);
     }
 
     public function create(): View
@@ -102,5 +109,81 @@ class ClubRankingController extends Controller
         $nom = mb_strtoupper($data['last_name']) . ' ' . $data['first_name'];
 
         return back()->with('success', $data['hidden'] ? "{$nom} est masqué du ranking ({$n} ligne(s))." : "{$nom} apparaît de nouveau dans le ranking.");
+    }
+
+    // ---------------------------------------------------------------- fiche publique d'un nageur
+
+    public function editProfile(Request $request): View
+    {
+        [$row, $profile] = $this->identity($request->query('nom'), $request->query('prenom'), $request->query('annee'));
+
+        return view('admin.club-rankings.profile', [
+            'row' => $row,
+            'profile' => $profile,
+            'globalLink' => ['url' => Setting::get('ranking_link_url'), 'label' => Setting::get('ranking_link_label')],
+        ]);
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'last_name' => ['required', 'string', 'max:100'],
+            'first_name' => ['present', 'nullable', 'string', 'max:100'],
+            'birth_year' => ['nullable', 'integer'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'remove_photo' => ['nullable', 'boolean'],
+            'link_url' => ['nullable', 'url:https', 'max:500'],
+            'link_label' => ['nullable', 'string', 'max:60'],
+        ], [
+            'link_url.url' => "L'adresse doit commencer par https://.",
+            'photo.image' => 'Le fichier doit être une image (JPG, PNG ou WebP).',
+        ]);
+        [$row, $profile] = $this->identity($data['last_name'], (string) $data['first_name'], $data['birth_year'] ?? null);
+
+        $profile ??= new ClubRankingProfile([
+            'swimmer_key' => ClubRankingProfile::keyFor($row->last_name, $row->first_name, $row->birth_year),
+            'last_name' => $row->last_name, 'first_name' => $row->first_name, 'birth_year' => $row->birth_year,
+        ]);
+
+        if ($request->boolean('remove_photo') || $request->hasFile('photo')) {
+            $profile->deletePhoto();
+        }
+        if ($request->hasFile('photo')) {
+            // Recadrée en carré 600 × 600, en JPEG : légère et nette sur la fiche et dans les partages
+            $image = \Intervention\Image\Laravel\Facades\Image::read($request->file('photo'))->cover(600, 600)->toJpeg(85);
+            $path = 'ranking/' . $row->slug . '-' . \Illuminate\Support\Str::random(6) . '.jpg';
+            \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string) $image);
+            $profile->photo_path = $path;
+        }
+        $profile->link_url = $data['link_url'] ?? null;
+        $profile->link_label = isset($data['link_label']) ? trim($data['link_label']) ?: null : null;
+        $profile->save();
+
+        return redirect()->route('admin.club-rankings.profile.edit', ['nom' => $row->last_name, 'prenom' => $row->first_name, 'annee' => $row->birth_year])
+            ->with('success', 'Fiche de ' . $row->display_full_name . ' enregistrée.');
+    }
+
+    /** Lien affiché sur les fiches des nageurs qui n'ont pas de lien à eux. */
+    public function updateLink(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'url' => ['nullable', 'url:https', 'max:500'],
+            'label' => ['nullable', 'string', 'max:60'],
+        ], ['url.url' => "L'adresse doit commencer par https://."]);
+        Setting::set('ranking_link_url', $data['url'] ?? '', 'string', 'ranking');
+        Setting::set('ranking_link_label', trim((string) ($data['label'] ?? '')), 'string', 'ranking');
+
+        return redirect()->to(route('admin.club-rankings.index') . '#lien-general')->with('success', 'Lien général des fiches enregistré.');
+    }
+
+    /** @return array{0: ClubRanking, 1: ?ClubRankingProfile} */
+    private function identity(?string $last, ?string $first, $year): array
+    {
+        abort_if(! $last, 404);
+        $year = $year !== null && $year !== '' ? (int) $year : null;
+        $row = ClubRanking::ofSwimmer($last, (string) $first, $year)->first();
+        abort_unless($row, 404);
+
+        return [$row, ClubRankingProfile::findFor($row->last_name, $row->first_name, $row->birth_year)];
     }
 }

@@ -455,14 +455,14 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
 });
 
 // =============================================================================
-// RANKING DU CLUB : classements et statistiques publics (noms abrégés pour les
-// visiteurs non connectés) ; fiche d'un nageur réservée aux comptes connectés
+// RANKING DU CLUB : classements, statistiques et fiches des nageurs, publics
 // =============================================================================
 
 Route::prefix('ranking-club')->name('club-rankings.')->controller(\App\Http\Controllers\ClubRankingController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/statistiques', 'stats')->name('stats');
-    Route::get('/nageur', 'swimmer')->middleware(['auth', 'verified'])->name('swimmer');
+    Route::get('/nageur', 'swimmer')->name('swimmer'); // ancienne adresse → redirection
+    Route::get('/nageur/{slug}', 'profile')->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('profile');
 });
 
 // =============================================================================
@@ -684,6 +684,9 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
         Route::post('importer', 'store')->middleware('throttle:30,1')->name('store');
         Route::delete('saison', 'destroy')->name('destroy');
         Route::patch('nageur', 'visibility')->name('visibility');
+        Route::get('fiche', 'editProfile')->name('profile.edit');
+        Route::post('fiche', 'updateProfile')->middleware('throttle:30,1')->name('profile.update');
+        Route::put('lien-general', 'updateLink')->name('link');
     });
 });
 

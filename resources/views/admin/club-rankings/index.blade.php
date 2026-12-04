@@ -68,8 +68,9 @@
         <div class="col-lg-5">
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
-                    <h2 class="h5 fw-bold mb-1">Masquer un nageur</h2>
-                    <p class="small text-muted">À la demande d'un nageur ou de sa famille : il disparaît de toutes les saisons, même après un nouvel import.</p>
+                    <h2 class="h5 fw-bold mb-1">Fiche d'un nageur</h2>
+                    <p class="small text-muted">Recherchez un nageur pour ajouter sa <strong>photo</strong> et son <strong>lien « En savoir plus »</strong> sur sa fiche publique,
+                        ou pour le <strong>masquer</strong> à sa demande (il disparaît de toutes les saisons, même après un nouvel import).</p>
 
                     <form method="GET" action="{{ route('admin.club-rankings.index') }}" class="input-group mb-3" role="search">
                         <label for="q" class="visually-hidden">Nom ou prénom</label>
@@ -81,6 +82,7 @@
                         @forelse ($found as $f)
                             <div class="d-flex align-items-center justify-content-between border-bottom py-2">
                                 <span>{{ mb_strtoupper($f->last_name) }} {{ $f->first_name }} <span class="text-muted small">({{ $f->birth_year }}) · {{ $f->total }} ligne(s)</span></span>
+                                <a href="{{ route('admin.club-rankings.profile.edit', ['nom' => $f->last_name, 'prenom' => $f->first_name, 'annee' => $f->birth_year]) }}" class="btn btn-sm btn-primary ms-auto me-1"><i class="fas fa-id-card me-1" aria-hidden="true"></i>Fiche</a>
                                 <form method="POST" action="{{ route('admin.club-rankings.visibility') }}">
                                     @csrf @method('PATCH')
                                     <input type="hidden" name="last_name" value="{{ $f->last_name }}">
@@ -93,6 +95,16 @@
                         @empty
                             <p class="small text-muted">Aucun nageur trouvé.</p>
                         @endforelse
+                    @endif
+
+                    @if ($withProfile->isNotEmpty())
+                        <h3 class="h6 fw-bold mt-4">Fiches avec photo ou lien ({{ $withProfile->count() }})</h3>
+                        @foreach ($withProfile as $pf)
+                            <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+                                <span>{{ mb_strtoupper($pf->last_name) }} {{ $pf->first_name }} <span class="text-muted small">({{ $pf->birth_year }}){{ $pf->photo_path ? ' · photo' : '' }}{{ $pf->link_url ? ' · lien' : '' }}</span></span>
+                                <a href="{{ route('admin.club-rankings.profile.edit', ['nom' => $pf->last_name, 'prenom' => $pf->first_name, 'annee' => $pf->birth_year]) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            </div>
+                        @endforeach
                     @endif
 
                     <h3 class="h6 fw-bold mt-4">Nageurs masqués ({{ $hidden->count() }})</h3>
@@ -111,6 +123,23 @@
                     @empty
                         <p class="small text-muted mb-0">Aucun.</p>
                     @endforelse
+                </div>
+            </div>
+
+            {{-- Lien général des fiches --}}
+            <div class="card border-0 shadow-sm mt-4" id="lien-general">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-1">Lien général des fiches</h2>
+                    <p class="small text-muted">Affiché sur la fiche des nageurs qui n'ont pas de lien à eux (par exemple la page « Nous rejoindre » ou le site de la FFN). Laisser vide pour ne rien afficher.</p>
+                    <form method="POST" action="{{ route('admin.club-rankings.link') }}">
+                        @csrf @method('PUT')
+                        <label for="ranking_link_url" class="form-label small fw-semibold">Adresse</label>
+                        <input type="url" id="ranking_link_url" name="url" class="form-control mb-2 @error('url') is-invalid @enderror" maxlength="500" value="{{ old('url', $globalLink['url']) }}" placeholder="https://…">
+                        @error('url')<div class="invalid-feedback d-block mb-2">{{ $message }}</div>@enderror
+                        <label for="ranking_link_label" class="form-label small fw-semibold">Texte du bouton</label>
+                        <input type="text" id="ranking_link_label" name="label" class="form-control mb-3" maxlength="60" value="{{ old('label', $globalLink['label']) }}" placeholder="{{ \App\Models\ClubRankingProfile::DEFAULT_LABEL }}">
+                        <button class="btn btn-primary btn-sm">Enregistrer</button>
+                    </form>
                 </div>
             </div>
         </div>

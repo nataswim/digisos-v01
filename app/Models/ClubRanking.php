@@ -96,6 +96,28 @@ class ClubRanking extends Model
     }
 
     /** Paramètres d'URL de la fiche du nageur. */
+    /** Adresse lisible de la fiche : « lilou-bechy-2009 ». */
+    public static function slugFor(string $first, string $last, ?int $year): string
+    {
+        return Str::slug(trim($first . ' ' . $last . ' ' . $year));
+    }
+
+    public function getSlugAttribute(): string
+    {
+        return self::slugFor((string) $this->first_name, (string) $this->last_name, $this->birth_year);
+    }
+
+    public function getProfileUrlAttribute(): string
+    {
+        return route('club-rankings.profile', $this->slug);
+    }
+
+    /** Nom affiché sur la fiche publique : « Lilou BECHY ». */
+    public function getDisplayFullNameAttribute(): string
+    {
+        return trim($this->first_name . ' ' . mb_strtoupper((string) $this->last_name));
+    }
+
     public function getSwimmerParamsAttribute(): array
     {
         return ['nom' => $this->last_name, 'prenom' => $this->first_name, 'annee' => $this->birth_year];

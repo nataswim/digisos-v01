@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Ranking du club : lecture du copier-coller extraNat, import (admins), page réservée aux comptes connectés,
+ * Ranking du club : lecture du copier-coller extraNat, import (admins), pages et fiches publiques,
  * nageurs masqués, lien « voir ses performances ». Données fictives.
  * Lancer : php artisan test --filter=ClubRankingTest
  */
@@ -118,35 +118,90 @@ TXT;
         $this->assertSame(5, ClubRanking::count());
     }
 
-    public function test_classement_public_avec_noms_abreges_et_complet_pour_les_comptes(): void
+    public function test_classement_et_fiches_publics_avec_noms_complets(): void
     {
         $this->actingAs($this->account('admin'))->post(route('admin.club-rankings.store'), ['text' => $this->page(), 'confirm' => '1']);
         $this->post(route('admin.club-rankings.store'), ['text' => $this->page(2014), 'confirm' => '1']);
         auth()->logout();
 
-        // Public : noms abrégés, pas de lien vers la fiche ; la fiche reste réservée aux comptes connectés
-        $this->get('/ranking-club?saison=2013&sexe=M&bassin=25')->assertOk()
-            ->assertSee('Léo D.')->assertSee('Jean-Marc D.')->assertDontSee('DUPONT')->assertDontSee('FONTAINE')
-            ->assertDontSee('/ranking-club/nageur', false)->assertSee('Connectez-vous')->assertSee('10:32.59')
-            ->assertSee(route('club-rankings.stats'), false);
-        $this->get(route('club-rankings.swimmer', ['nom' => 'DUPONT', 'prenom' => 'Léo', 'annee' => 1997]))->assertRedirect('/login');
+        // Public : noms complets, chaque nom ouvre la fiche, pages référencées
+        $html = $this->get('/ranking-club?saison=2013&sexe=M&bassin=25')->assertOk()
+            ->assertSee('Saison 2012-2013')->assertSee('DUPONT Léo')->assertSee('DE LA FONTAINE Jean-Marc')->assertSee('10:32.59')->assertSee('Châtellerault')
+            ->assertSee(url('/ranking-club/nageur/leo-dupont-1997'), false)->assertDontSee('noindex', false)->assertDontSee('Connectez-vous')
+            ->assertDontSee('pts')->assertDontSee('1028')->assertSee(route('club-rankings.stats'), false)->getContent();
+        $this->assertLessThan(strpos($html, '800 NL'), strpos($html, '50 NL'));
         $this->get('/')->assertSee('Ranking du club')->assertDontSee('Ranking du club (membres)');
 
         $visiteur = $this->account('visitor');
         $this->actingAs($visiteur)->get(route('visitor.dashboard'))->assertSee(route('club-rankings.index'), false);
-        $html = $this->actingAs($visiteur)->get('/ranking-club?saison=2013&sexe=M&bassin=25')->assertOk()
-            ->assertSee('Saison 2012-2013')->assertSee('DUPONT Léo')->assertSee('10:32.59')->assertSee('Châtellerault')
-            ->assertSee('noindex', false)->assertDontSee('pts')->assertDontSee('1028')->getContent();
-        $this->assertLessThan(strpos($html, '800 NL'), strpos($html, '50 NL'));
+        auth()->logout();
 
         // Tous les temps : chaque nageur une seule fois par épreuve
         $hist = $this->get('/ranking-club?vue=historique&sexe=M&bassin=25&epreuve=50+NL')->assertOk()->getContent();
         $this->assertSame(1, substr_count($hist, 'DUPONT Léo'));
 
-        // Fiche du nageur
-        $this->get(route('club-rankings.swimmer', ['nom' => 'DUPONT', 'prenom' => 'Léo', 'annee' => 1997]))->assertOk()
-            ->assertSee('26.47')->assertSee('1:12.02')->assertSee('2013-2014');
+        // Ancienne adresse : redirection permanente vers l'adresse lisible
+        $this->get(route('club-rankings.swimmer', ['nom' => 'DUPONT', 'prenom' => 'Léo', 'annee' => 1997]))
+            ->assertStatus(301)->assertRedirect(url('/ranking-club/nageur/leo-dupont-1997'));
         $this->get(route('club-rankings.swimmer', ['nom' => 'INCONNU', 'prenom' => 'X', 'annee' => 1990]))->assertNotFound();
+        $this->get('/ranking-club/nageur/inconnu-x-1990')->assertNotFound();
+
+        // Fiche publique : titre et description pour les moteurs de recherche, données structurées
+        $this->get('/ranking-club/nageur/leo-dupont-1997')->assertOk()
+            ->assertSee('<title>Fiche des performances natation de Léo DUPONT', false)
+            ->assertSee('<meta name="description" content="Meilleurs temps de Léo DUPONT (1997), nageur du CNBB Bressuire : 50 NL 26.47 (25 m)', false)
+            ->assertSee('<link rel="canonical" href="' . url('/ranking-club/nageur/leo-dupont-1997') . '"', false)
+            ->assertSee('"@type":"Person"', false)->assertSee('"name":"Léo DUPONT"', false)->assertSee('BreadcrumbList', false)
+            ->assertSee('Fiche des performances natation')->assertSee('26.47')->assertSee('1:12.02')->assertSee('2013-2014')
+            ->assertDontSee('noindex', false)->assertDontSee('En savoir plus');
+        // Nom composé
+        $this->get('/ranking-club/nageur/jean-marc-de-la-fontaine-1986')->assertOk()->assertSee('Jean-Marc DE LA FONTAINE');
+    }
+
+    public function test_photo_et_lien_ajoutes_par_l_admin_et_lien_general(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $admin = $this->account('admin');
+        $this->actingAs($admin)->post(route('admin.club-rankings.store'), ['text' => $this->page(), 'confirm' => '1']);
+        $params = ['nom' => 'DUPONT', 'prenom' => 'Léo', 'annee' => 1997];
+
+        $this->get(route('admin.club-rankings.index', ['q' => 'dupont']))->assertSee(e(route('admin.club-rankings.profile.edit', $params)), false);
+        $this->get(route('admin.club-rankings.profile.edit', $params))->assertOk()->assertSee('Fiche publique de Léo DUPONT');
+
+        // Lien général : affiché sur les fiches sans lien
+        $this->put(route('admin.club-rankings.link'), ['url' => 'https://example.test/nous-rejoindre', 'label' => 'Plus d\'infos'])->assertSessionHas('success');
+        $this->put(route('admin.club-rankings.link'), ['url' => 'http://example.test'])->assertSessionHasErrors('url');
+        $this->get('/ranking-club/nageur/leo-dupont-1997')->assertSee('https://example.test/nous-rejoindre', false)->assertSee('Plus d&#039;infos', false);
+
+        // Photo (recadrée en carré) et lien propre au nageur, libellé choisi
+        $photo = \Illuminate\Http\UploadedFile::fake()->image('leo.png', 900, 500);
+        $this->post(route('admin.club-rankings.profile.update'), ['last_name' => 'DUPONT', 'first_name' => 'Léo', 'birth_year' => 1997,
+            'photo' => $photo, 'link_url' => 'https://example.test/leo', 'link_label' => 'Son site'])->assertSessionHas('success');
+        $profile = \App\Models\ClubRankingProfile::firstOrFail();
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($profile->photo_path);
+        $this->assertSame([600, 600], array_slice(getimagesizefromstring(\Illuminate\Support\Facades\Storage::disk('public')->get($profile->photo_path)), 0, 2));
+
+        auth()->logout();
+        $this->get('/ranking-club/nageur/leo-dupont-1997')->assertOk()
+            ->assertSee($profile->photo_url, false)->assertSee('alt="Photo de Léo DUPONT', false)
+            ->assertSee('<meta property="og:image" content="' . $profile->photo_url . '"', false)->assertSee('"sameAs":["https://example.test/leo"]', false)
+            ->assertSee('Son site')->assertSee('https://example.test/leo', false)->assertDontSee('https://example.test/nous-rejoindre', false);
+
+        // Sans libellé : libellé du lien général ; suppression de la photo
+        $this->actingAs($admin)->post(route('admin.club-rankings.profile.update'), ['last_name' => 'DUPONT', 'first_name' => 'Léo', 'birth_year' => 1997,
+            'remove_photo' => 1, 'link_url' => 'https://example.test/leo']);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($profile->photo_path);
+        $this->get('/ranking-club/nageur/leo-dupont-1997')->assertSee('Plus d&#039;infos', false)->assertSee('https://example.test/leo', false);
+        $this->post(route('admin.club-rankings.profile.update'), ['last_name' => 'DUPONT', 'first_name' => 'Léo', 'birth_year' => 1997, 'link_url' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors('link_url');
+
+        // Réservé à l'admin
+        $this->actingAs($this->account('coach'))->get(route('admin.club-rankings.profile.edit', $params))->assertForbidden();
+
+        // Sitemap : les fiches sont proposées (à approuver dans l'admin)
+        $urls = app(\App\Services\SitemapService::class)->discoverUrls();
+        $this->assertTrue(\App\Models\SitemapUrl::where('url', url('/ranking-club/nageur/leo-dupont-1997'))->exists());
+        $this->assertNotNull($urls);
     }
 
     public function test_un_nageur_masque_disparait_meme_apres_reimport(): void
@@ -162,6 +217,7 @@ TXT;
 
         $this->get('/ranking-club?saison=2013&sexe=M&bassin=25')->assertOk()->assertDontSee('DUPONT')->assertSee('DE LA FONTAINE');
         $this->get(route('club-rankings.swimmer', ['nom' => 'DUPONT', 'prenom' => 'Léo', 'annee' => 1997]))->assertNotFound();
+        $this->get('/ranking-club/nageur/leo-dupont-1997')->assertNotFound();
 
         $this->patch(route('admin.club-rankings.visibility'), ['last_name' => 'DUPONT', 'first_name' => 'Léo', 'birth_year' => 1997, 'hidden' => '0']);
         $this->get('/ranking-club?saison=2013&sexe=M&bassin=25')->assertSee('DUPONT Léo');
@@ -171,7 +227,7 @@ TXT;
     {
         $hugo = PlanningSwimmer::create(['first_name' => 'Hugo', 'last_name' => 'Martin', 'birth_year' => 2000, 'gender' => 'M', 'is_active' => true]);
         $this->actingAs($this->account('admin'))->post(route('admin.club-rankings.store'), ['text' => $this->page(), 'confirm' => '1']);
-        $fiche = route('club-rankings.swimmer', ['nom' => 'MARTIN', 'prenom' => 'Hugo', 'annee' => 2000]);
+        $fiche = url('/ranking-club/nageur/hugo-martin-2000');
 
         // Coach : fiche de l'espace coachs
         $this->actingAs($this->account('coach'))->get($fiche)->assertSee('Voir ses performances')
@@ -199,17 +255,15 @@ TXT;
         // Podiums : DUPONT 1er ×2 (50 NL, 100 4N) par import ; MARTIN 1er (800) + 3e (50) ; DE LA FONTAINE 2e
         $this->get(route('club-rankings.stats'))->assertOk()
             ->assertSeeInOrder(['Performances classées', '15', 'Nageurs classés', '3', 'Places sur le podium', '15', 'Épreuves · saisons', '3 · 2'])
-            ->assertSeeInOrder(['Les plus présents au ranking', 'Léo D.', '6', 'Hugo M.', '6', 'Jean-Marc D.', '3'])
-            ->assertSeeInOrder(['Les podiums du ranking', 'Léo D.', '6', '–', '–', '6', 'Hugo M.', '3', '–', '3', '6', 'Jean-Marc D.', '–', '3', '–', '3'])
-            ->assertDontSee('DUPONT')->assertSee('noindex', false);
+            ->assertSeeInOrder(['Les plus présents au ranking', 'DUPONT Léo', '6', 'MARTIN Hugo', '6', 'DE LA FONTAINE Jean-Marc', '3'])
+            ->assertSeeInOrder(['Les podiums du ranking', 'DUPONT Léo', '6', '–', '–', '6', 'MARTIN Hugo', '3', '–', '3', '6', 'DE LA FONTAINE Jean-Marc', '–', '3', '–', '3'])
+            ->assertSee(url('/ranking-club/nageur/leo-dupont-1997'), false)->assertDontSee('noindex', false);
 
         // Filtres
         $this->get(route('club-rankings.stats', ['saison' => 2013]))->assertSeeInOrder(['Performances classées', '5']);
         $this->get(route('club-rankings.stats', ['sexe' => 'F', 'bassin' => 25]))->assertSeeInOrder(['Performances classées', '5']);
         $this->get(route('club-rankings.stats', ['bassin' => 50]))->assertSee('Aucune performance pour ce choix.');
 
-        // Connecté : noms complets et lien vers la fiche
-        $this->actingAs($this->account('visitor'))->get(route('club-rankings.stats'))->assertSee('DUPONT Léo')
-            ->assertSee('/ranking-club/nageur?', false);
+
     }
 }

@@ -92,7 +92,7 @@
                                                 <tr>
                                                     <td class="text-center"><span class="rk-rank {{ $loop->iteration <= 3 ? 'rk-rank--' . $loop->iteration : '' }}">{{ $loop->iteration }}</span></td>
                                                     <td>
-                                                        @if ($full)<a href="{{ route('club-rankings.swimmer', $s['row']->swimmer_params) }}" class="fw-semibold text-decoration-none">{{ $name($s['row']) }}</a>
+                                                        @if ($full)<a href="{{ $s['row']->profile_url }}" class="fw-semibold text-decoration-none">{{ $name($s['row']) }}</a>
                                                         @else<span class="fw-semibold">{{ $name($s['row']) }}</span>@endif
                                                         <span class="small text-muted">{{ $s['row']->birth_year }}</span>
                                                     </td>
@@ -134,7 +134,7 @@
                                                 <tr>
                                                     <td class="text-center"><span class="rk-rank {{ $loop->iteration <= 3 ? 'rk-rank--' . $loop->iteration : '' }}">{{ $loop->iteration }}</span></td>
                                                     <td>
-                                                        @if ($full)<a href="{{ route('club-rankings.swimmer', $s['row']->swimmer_params) }}" class="fw-semibold text-decoration-none">{{ $name($s['row']) }}</a>
+                                                        @if ($full)<a href="{{ $s['row']->profile_url }}" class="fw-semibold text-decoration-none">{{ $name($s['row']) }}</a>
                                                         @else<span class="fw-semibold">{{ $name($s['row']) }}</span>@endif
                                                         <span class="small text-muted">{{ $s['row']->birth_year }}</span>
                                                     </td>
@@ -174,9 +174,6 @@
         @endif
 
         <p class="small text-muted mt-4 mb-0">
-            @guest
-                Les nageurs sont affichés en « Prénom N. ». <a href="{{ route('login') }}">Connectez-vous</a> pour voir les noms complets et la fiche de chaque nageur.<br>
-            @endguest
             Données issues des classements de la
             <a href="https://ffn.extranat.fr/webffn/nat_rankings.php" target="_blank" rel="noopener">FFN – extraNat<span class="visually-hidden"> (nouvel onglet)</span></a>,
             © FFN. Pour ne plus apparaître dans ce classement, <a href="{{ route('contact') }}">contactez le club</a>.
@@ -186,7 +183,6 @@
 @endsection
 
 @push('styles')
-<meta name="robots" content="noindex, nofollow">
 @include('club-rankings._styles')
 <style>
     .rk-kpi { --k: #2f80b8; background: #fff; border-radius: 12px; padding: .9rem 1rem; height: 100%; border-left: 5px solid var(--k); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }

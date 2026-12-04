@@ -141,7 +141,7 @@
                                         </td>
                                         <td>
                                             @if ($full)
-                                                <a href="{{ route('club-rankings.swimmer', $row->swimmer_params) }}" class="fw-semibold text-decoration-none">{{ $row->full_name }}</a>
+                                                <a href="{{ $row->profile_url }}" class="fw-semibold text-decoration-none">{{ $row->full_name }}</a>
                                             @else
                                                 <span class="fw-semibold">{{ $row->public_name }}</span>
                                             @endif
@@ -187,9 +187,6 @@
         @endif
 
         <p class="small text-muted mt-4 mb-0">
-            @guest
-                Les nageurs sont affichés en « Prénom N. ». <a href="{{ route('login') }}">Connectez-vous</a> pour voir les noms complets et la fiche de chaque nageur.<br>
-            @endguest
             Données issues des classements de la
             <a href="https://ffn.extranat.fr/webffn/nat_rankings.php" target="_blank" rel="noopener">FFN – extraNat<span class="visually-hidden"> (nouvel onglet)</span></a>,
             © FFN. Pour ne plus apparaître dans ce classement, <a href="{{ route('contact') }}">contactez le club</a>.
@@ -199,6 +196,5 @@
 @endsection
 
 @push('styles')
-<meta name="robots" content="noindex, nofollow">
 @include('club-rankings._styles')
 @endpush

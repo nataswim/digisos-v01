@@ -43,6 +43,7 @@ class SitemapService
         'downloadables'       => 'Documents',
         'download_categories' => 'Catégories de documents',
         'competitions'        => 'Compétitions',
+        'club_rankings'       => 'Fiches du ranking',
         'partners'            => 'Partenaires',
         'shop_categories'     => 'Catégories de la boutique',
         'shop_products'       => 'Produits de la boutique',
@@ -55,6 +56,8 @@ class SitemapService
         'posts.public.index'         => [0.9, 'daily'],
         'competitions.index'         => [0.9, 'weekly'],
         'records.index'              => [0.7, 'monthly'],
+        'club-rankings.index'        => [0.7, 'monthly'],
+        'club-rankings.stats'        => [0.6, 'monthly'],
         'qualifications.index'       => [0.7, 'monthly'],
         'schedule'                   => [0.9, 'monthly'],
         'parcours'                   => [0.8, 'monthly'],
@@ -132,6 +135,7 @@ class SitemapService
             'galleries' => fn () => $this->galleries(),
             'downloadables' => fn () => $this->downloadables(),
             'competitions' => fn () => $this->competitions(),
+            'club_rankings' => fn () => $this->clubRankings(),
             'partners' => fn () => $this->partners(),
             'shop' => fn () => $this->shop(),
             'installations' => fn () => $this->installations(),
@@ -266,6 +270,20 @@ class SitemapService
             $this->put(route('competitions.show', $competition), 'dynamic', 'competitions', $competition->id,
                 0.7, 'weekly', $competition->updated_at);
         });
+    }
+
+    /** Fiches des nageurs du ranking (nageurs masqués exclus). */
+    private function clubRankings(): void
+    {
+        if (! Route::has('club-rankings.profile')) {
+            return;
+        }
+
+        Models\ClubRanking::visible()->select('last_name', 'first_name', 'birth_year')->selectRaw('max(updated_at) as updated_at')
+            ->groupBy('last_name', 'first_name', 'birth_year')->get()
+            ->each(function ($row) {
+                $this->put($row->profile_url, 'dynamic', 'club_rankings', null, 0.5, 'monthly', $row->updated_at);
+            });
     }
 
     private function partners(): void
