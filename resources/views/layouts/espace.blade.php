@@ -191,6 +191,7 @@
         <script src="{{ asset('js/quill-advanced.js').'?v='.filemtime(public_path('js/quill-advanced.js')) }}"></script>
         <script src="{{ asset('js/media-selector.js').'?v='.filemtime(public_path('js/media-selector.js')) }}"></script>
     @endif
+    @include('layouts.partials.pwa-install-banner')
     @stack('scripts')
     @if (in_array($espaceArea, ['admin', 'editor', 'coach'], true))
         <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>

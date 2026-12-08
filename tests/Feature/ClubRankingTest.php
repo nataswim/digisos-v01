@@ -155,7 +155,7 @@ TXT;
             ->assertSee('<link rel="canonical" href="' . url('/ranking-club/nageur/leo-dupont-1997') . '"', false)
             ->assertSee('"@type":"Person"', false)->assertSee('"name":"Léo DUPONT"', false)->assertSee('BreadcrumbList', false)
             ->assertSee('Fiche des performances natation')->assertSee('26.47')->assertSee('1:12.02')->assertSee('2013-2014')
-            ->assertDontSee('noindex', false)->assertDontSee('En savoir plus');
+            ->assertDontSee('noindex', false)->assertDontSee('class="btn rk-btn-more"', false);
         // Nom composé
         $this->get('/ranking-club/nageur/jean-marc-de-la-fontaine-1986')->assertOk()->assertSee('<h1 class="rk-profile-name mb-3">Jean-Marc D.</h1>', false)
             ->assertSee('<title>Jean-Marc DE LA FONTAINE : Fiche', false);

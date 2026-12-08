@@ -321,4 +321,15 @@ class PushNotificationTest extends TestCase
         $this->actingAs($this->account('user', 'Parent'))->get(route('user.dashboard'))->assertOk()
             ->assertSee(route('app.install'), false)->assertDontSee(route('push.broadcast.create'), false);
     }
+
+    public function test_bandeau_d_installation_sur_le_site_et_les_espaces(): void
+    {
+        // Site public et espaces : bandeau présent (affiché par le script sur téléphone seulement)
+        $this->get(route('home'))->assertOk()->assertSee('id="pwaBanner"', false)->assertSee('js/pwa-install.js', false)
+            ->assertSee('Installez l\'application CNBB', false)->assertSee('Sur l\'écran d\'accueil', false);
+        $this->actingAs($this->account('user', 'Parent'))->get(route('user.dashboard'))->assertOk()->assertSee('id="pwaBanner"', false);
+        // Pas sur la page /application, qui explique déjà l'installation
+        $this->get(route('app.install'))->assertOk()->assertDontSee('id="pwaBanner"', false);
+        $this->assertFileExists(public_path('js/pwa-install.js'));
+    }
 }

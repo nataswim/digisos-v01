@@ -120,6 +120,7 @@
     @include('layouts.partials.social-share')
     <script src="{{ asset('js/social-share.js') }}"></script>
 
+    @include('layouts.partials.pwa-install-banner')
     @stack('scripts')
 
     {{-- Mesure d'audience : chargée uniquement si un identifiant est configuré ET si le visiteur a accepté --}}
