@@ -94,6 +94,34 @@
     }
     .public-navbar .nav-item .dropdown-item:hover i,
     .public-navbar .nav-item .dropdown-item:focus-visible i { color: #fff; }
+
+    /* Téléphone : boutons Connexion / Inscription à côté du menu (classes propres : le site met les .d-flex en colonne sur téléphone) */
+    .pm-mobile-account { display: flex; flex-direction: row; align-items: center; gap: .4rem; margin-left: auto; margin-right: .5rem; }
+    .pm-round { flex: none; }
+    .pm-round { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 54px; height: 48px; padding: 0 .4rem; border-radius: 12px; text-decoration: none; font-size: 1.05rem; box-shadow: 0 2px 6px rgb(0 0 0 / 12%); }
+    .pm-round span { font-size: .62rem; font-weight: 700; line-height: 1; }
+    .pm-round--login { background: #000; color: #fff; }
+    .pm-round--login:hover, .pm-round--login:focus-visible { background: #2f80b8; color: #fff; }
+    .pm-round--register { background: #efa525; color: #1c2111; }
+    .pm-round--register:hover, .pm-round--register:focus-visible { background: #d98e10; color: #1c2111; }
+    .pm-round--user { min-width: 46px; width: 46px; height: 46px; border-radius: 50%; background: #2f80b8; color: #fff; font-weight: 700; }
+    .pm-round--user:hover, .pm-round--user:focus-visible { background: #24679a; color: #fff; }
+    @media (max-width: 419.98px) {
+        .public-navbar .navbar-brand { margin-right: .25rem; }
+        .public-navbar .navbar-brand img { height: 50px !important; max-width: 128px !important; }
+        .pm-round { min-width: 50px; height: 44px; padding: 0 .3rem; }
+        .pm-round span { font-size: .58rem; }
+        .pm-mobile-account { gap: .3rem; margin-right: .35rem; }
+        .public-navbar .navbar-toggler { padding: .3rem .45rem; }
+        .pm-round--user { min-width: 44px; width: 44px; height: 44px; }
+    }
+    @media (max-width: 359.98px) {
+        .public-navbar .container-lg { padding-left: .5rem; padding-right: .5rem; }
+        .public-navbar .navbar-brand img { max-width: 100px !important; height: 44px !important; padding: 3px !important; }
+        .pm-round { min-width: 46px; height: 42px; }
+        .public-navbar .navbar-toggler { padding: .25rem .35rem; }
+        .public-navbar .navbar-toggler-icon { width: 1.3em; height: 1.3em; }
+    }
 </style>
 
 <nav class="navbar navbar-expand-xl public-navbar" aria-label="Menu principal">
@@ -104,6 +132,24 @@
                  alt="CNBB — accueil du site"
                  class="img-fluid" style=" background: #f0f1f0; padding: 5px; border-radius: 20px; ">
         </a>
+
+        {{-- Téléphone et tablette : accès au compte à côté du menu ☰ --}}
+        <div class="pm-mobile-account d-xl-none">
+            @auth
+                <a href="{{ get_dashboard_route() }}" class="pm-round pm-round--user" aria-label="Mon espace" title="Mon espace">
+                    {{ mb_strtoupper(mb_substr(auth()->user()->first_name ?: auth()->user()->name, 0, 1)) }}
+                </a>
+            @else
+                <a href="{{ route('login') }}" class="pm-round pm-round--login" title="Connexion">
+                    <i class="fas fa-right-to-bracket" aria-hidden="true"></i><span>Connexion</span>
+                </a>
+                @if (Route::has('register'))
+                    <a href="{{ route('register') }}" class="pm-round pm-round--register" title="Créer un compte">
+                        <i class="fas fa-user-plus" aria-hidden="true"></i><span>Inscription</span>
+                    </a>
+                @endif
+            @endauth
+        </div>
 
         <!-- Bouton du menu sur mobile -->
         <button class="navbar-toggler" type="button"

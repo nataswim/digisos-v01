@@ -332,4 +332,21 @@ class PushNotificationTest extends TestCase
         $this->get(route('app.install'))->assertOk()->assertDontSee('id="pwaBanner"', false);
         $this->assertFileExists(public_path('js/pwa-install.js'));
     }
+
+    public function test_boutons_connexion_et_inscription_sur_telephone(): void
+    {
+        // Visiteur : Connexion et Inscription à côté du menu (masqués sur grand écran)
+        $html = $this->get(route('home'))->assertOk()->assertSee('pm-mobile-account d-xl-none', false)->getContent();
+        $bloc = substr($html, strpos($html, 'pm-mobile-account d-xl-none'), 900);
+        $this->assertStringContainsString(route('login'), $bloc);
+        $this->assertStringContainsString(route('register'), $bloc);
+        $this->assertStringContainsString('Inscription', $bloc);
+
+        // Connecté : pastille vers son espace, plus de Connexion ni d'Inscription
+        $user = $this->account('user', 'Parent');
+        $html = $this->actingAs($user)->get(route('home'))->assertOk()->getContent();
+        $bloc = substr($html, strpos($html, 'pm-mobile-account d-xl-none'), 600);
+        $this->assertStringContainsString('pm-round--user', $bloc);
+        $this->assertStringNotContainsString(route('register'), $bloc);
+    }
 }
