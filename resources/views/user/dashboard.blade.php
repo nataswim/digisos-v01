@@ -17,6 +17,8 @@
         </a>
     </div>
 
+    @include('user.partials.app-block')
+
     <x-member.styles />
     @push('styles')
     <style>

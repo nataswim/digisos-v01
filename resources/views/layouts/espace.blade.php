@@ -16,6 +16,7 @@
     $displayName = $me?->first_name ? trim($me->first_name . ' ' . $me->last_name) : $me?->name;
     $initials = collect(preg_split('/\s+/', (string) $displayName))->filter()->take(2)->map(fn ($m) => mb_strtoupper(mb_substr($m, 0, 1)))->implode('') ?: '?';
     $unread = rescue(fn () => \App\Models\Conversation::unreadCountFor($me), 0, false);
+    $unreadNotifications = rescue(fn () => \App\Models\AppNotification::unreadCountFor($me), 0, false);
     $messagesArea = $espaceArea === 'committee' ? match ($me?->role?->slug) { 'admin' => 'admin', 'editor' => 'editor', 'coach' => 'coach', default => 'member' } : $espaceArea;
     $messagesRoute = match ($messagesArea) { 'admin' => 'admin.messages.index', 'editor' => 'editor.messages.index', 'coach' => 'coach.messages.index', default => 'user.messages.index' };
     $profileRoute = in_array($espaceArea, ['member']) && Route::has('user.profile.edit') ? 'user.profile.edit' : 'profile.edit';
@@ -124,6 +125,13 @@
                 <span class="esp-area-chip"><i class="fas {{ $espace['icon'] }} me-2" aria-hidden="true"></i>{{ $espace['label'] }}</span>
 
                 <div class="esp-topbar-right">
+                    {{-- Cloche : « Mes notifications » non lues --}}
+                    @if (Route::has('notifications.inbox'))
+                        <a href="{{ route('notifications.inbox') }}" class="esp-icon-btn" aria-label="Mes notifications{{ $unreadNotifications ? ' : ' . $unreadNotifications . ' non lue(s)' : '' }}" title="Mes notifications">
+                            <i class="fas fa-bell" aria-hidden="true"></i>
+                            @if ($unreadNotifications)<span class="esp-icon-badge" aria-hidden="true">{{ $unreadNotifications > 9 ? '9+' : $unreadNotifications }}</span>@endif
+                        </a>
+                    @endif
                     @if (Route::has($messagesRoute))
                         <a href="{{ route($messagesRoute) }}" class="esp-icon-btn" aria-label="Messages{{ $unread ? ' : ' . $unread . ' non lu(s)' : '' }}">
                             <i class="fas fa-envelope" aria-hidden="true"></i>

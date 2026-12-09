@@ -81,6 +81,22 @@ class PushNotificationTest extends TestCase
         return $endpoint;
     }
 
+    /** Abonne un téléphone fictif sans compte (visiteur non connecté). */
+    private function guestPhone(): string
+    {
+        [$pub, $priv] = WebPushCrypto::newKeyPair();
+        $auth = random_bytes(16);
+        $endpoint = 'https://push.example.test/send/invite-' . bin2hex(random_bytes(4));
+        $this->browserKeys[$endpoint] = [WebPushCrypto::b64($priv), WebPushCrypto::b64($pub), WebPushCrypto::b64($auth)];
+        auth()->logout();
+        $this->postJson(route('push.subscribe'), [
+            'endpoint' => $endpoint,
+            'keys' => ['p256dh' => WebPushCrypto::b64($pub), 'auth' => WebPushCrypto::b64($auth)],
+        ])->assertOk()->assertJson(['account' => false]);
+
+        return $endpoint;
+    }
+
     /** Notifications reçues (déchiffrées) par téléphone : [endpoint => [payload, …]]. */
     private function received(): array
     {
@@ -165,7 +181,7 @@ class PushNotificationTest extends TestCase
 
         $this->post(route('push.subscribe'), [])->assertSessionHasErrors('endpoint');
         auth()->logout();
-        $this->postJson(route('push.subscribe'), [])->assertUnauthorized();
+        $this->postJson(route('push.test'))->assertUnauthorized();
     }
 
     public function test_nouveau_message_sans_le_contenu(): void
@@ -230,15 +246,20 @@ class PushNotificationTest extends TestCase
         }
 
         $this->actingAs($parentA)->get(route('push.broadcast.create'))->assertForbidden();
-        $this->actingAs($coach)->get(route('push.broadcast.create'))->assertOk()->assertSee('3</strong> compte(s) abonné(s)', false)->assertSee('Avenirs');
+        $this->actingAs($coach)->get(route('push.broadcast.create'))->assertOk()->assertSee('3</strong> compte(s) avec l\'application', false)->assertSee('Avenirs');
 
         $this->post(route('push.broadcast.store'), ['category' => 'horaires', 'title' => 'Séance annulée ce soir',
             'body' => 'Piscine fermée.', 'audience' => 'groups', 'groups' => [$avenirs->id], 'url' => '/groupes-et-horaires'])
-            ->assertSessionHas('success', 'Notification envoyée : 1 compte(s), 1 téléphone(s) atteint(s).');
+            ->assertSessionHas('success', 'Notification envoyée : 1 téléphone(s) atteint(s), ajoutée dans « Mes notifications » de 2 compte(s).');
         $received = $this->received();
         $this->assertSame([$a], array_keys($received)); // B : autre groupe ; C : a refusé ce type
         $this->assertSame(url('/groupes-et-horaires'), $received[$a][0]['url']);
         $this->assertSame(1, PushBroadcast::count());
+        $this->assertSame(['recipients' => 2, 'devices' => 1, 'sent' => 1, 'failed' => 0],
+            PushBroadcast::first()->only(['recipients', 'devices', 'sent', 'failed']));
+        // C a refusé ce type sur son téléphone mais la retrouve dans « Mes notifications » ; B non
+        $this->assertSame(1, \App\Models\AppNotification::where('user_id', $parentC->id)->count());
+        $this->assertSame(0, \App\Models\AppNotification::where('user_id', $parentB->id)->count());
 
         $this->get(route('push.broadcast.create'))->assertSee('Séance annulée ce soir')->assertSee('Coach');
         $this->post(route('push.broadcast.store'), ['category' => 'club', 'title' => 'Info', 'body' => 'Texte', 'audience' => 'groups'])
@@ -256,14 +277,16 @@ class PushNotificationTest extends TestCase
         $s = PlanningSwimmer::create(['first_name' => 'Zoé', 'last_name' => 'Fictif', 'birth_year' => 2014, 'gender' => 'F', 'is_active' => true]);
         $s->linkAccount($a, 'Mère');
 
-        // La liste ne propose que les comptes avec un téléphone abonné, avec leurs nageurs
-        $this->actingAs($coach)->get(route('push.broadcast.create'))->assertOk()
-            ->assertSee('Des comptes choisis dans la liste')->assertSee('Alice Fictif')->assertSee('nageur(s) : Zoé')
-            ->assertSee('id="u-' . $b->id . '"', false)->assertDontSee('id="u-' . $sansTelephone->id . '"', false);
+        // Liste : membres ayant l'application (les autres sont masqués, affichables avec l'interrupteur), avec leurs nageurs
+        $html = $this->actingAs($coach)->get(route('push.broadcast.create'))->assertOk()
+            ->assertSee('3</strong> membre(s) ont l\'application', false)->assertSee('Alice Fictif')->assertSee('nageur(s) : Zoé')
+            ->assertSee('id="u-' . $b->id . '"', false)->assertSee('sans l\'appli', false)->getContent();
+        $avant = substr($html, 0, strpos($html, 'id="u-' . $sansTelephone->id . '"'));
+        $this->assertMatchesRegularExpression('/data-app="0"\s+hidden\s*>/', substr($avant, strrpos($avant, '<li')));
 
         $this->post(route('push.broadcast.store'), ['category' => 'club', 'title' => 'Info fictive', 'body' => 'Texte.', 'audience' => 'users',
             'users' => [$a->id, $c->id, $sansTelephone->id]])
-            ->assertSessionHas('success', 'Notification envoyée : 2 compte(s), 2 téléphone(s) atteint(s).');
+            ->assertSessionHas('success', 'Notification envoyée : 2 téléphone(s) atteint(s), ajoutée dans « Mes notifications » de 3 compte(s).');
         $this->assertEqualsCanonicalizing([$pa, $pc], array_keys($this->received()));
         $this->assertSame([$a->id, $c->id, $sansTelephone->id], PushBroadcast::first()->user_ids);
         $this->get(route('push.broadcast.create'))->assertSee('3 compte(s) choisi(s)');
@@ -348,5 +371,113 @@ class PushNotificationTest extends TestCase
         $bloc = substr($html, strpos($html, 'pm-mobile-account d-xl-none'), 600);
         $this->assertStringContainsString('pm-round--user', $bloc);
         $this->assertStringNotContainsString(route('register'), $bloc);
+    }
+
+    public function test_telephones_sans_compte_recoivent_seulement_les_infos_du_club(): void
+    {
+        $admin = $this->account('admin', 'Admin');
+        $parent = $this->account('user', 'Parent');
+        $guest = $this->guestPhone();
+        $this->assertNull(PushSubscription::first()->user_id);
+
+        // Page /application : bouton Activer aussi pour les visiteurs, sans essai ni réglages
+        $this->get(route('app.install'))->assertOk()->assertSee('id="push-box"', false)->assertSee('informations du club')
+            ->assertDontSee('id="push-test"', false)->assertDontSee('Je veux recevoir');
+
+        // Le même téléphone se connecte : rattaché au compte ; simple déconnexion : il le reste
+        $keys = $this->browserKeys[$guest];
+        $payload = ['endpoint' => $guest, 'keys' => ['p256dh' => $keys[1], 'auth' => $keys[2]]];
+        $this->actingAs($parent)->postJson(route('push.subscribe'), $payload)->assertJson(['account' => true]);
+        auth()->logout();
+        $this->postJson(route('push.subscribe'), $payload)->assertJson(['account' => true]);
+        $this->assertSame($parent->id, PushSubscription::first()->user_id);
+        PushSubscription::query()->update(['user_id' => null]);
+
+        // Info du club à tous : reçue ; changement d'horaire à tous ou info à un groupe : non
+        $this->actingAs($admin)->post(route('push.broadcast.store'), ['category' => 'horaires', 'title' => 'Horaires', 'body' => 'Texte', 'audience' => 'all'])
+            ->assertSessionHas('success');
+        $this->assertSame([], $this->received());
+        $this->post(route('push.broadcast.store'), ['category' => 'club', 'title' => 'Fête du club', 'body' => 'Samedi', 'audience' => 'all'])
+            ->assertSessionHas('success');
+        $this->assertSame('Fête du club', $this->received()[$guest][0]['title']);
+        $this->assertSame(1, PushBroadcast::latest('id')->first()->guests);
+        $this->get(route('push.broadcast.create'))->assertSee('1 sans compte');
+
+        // Désabonnement par le téléphone lui-même
+        auth()->logout();
+        $this->deleteJson(route('push.unsubscribe'), ['endpoint' => $guest])->assertOk();
+        $this->assertSame(0, PushSubscription::count());
+    }
+
+    public function test_cloche_et_mes_notifications(): void
+    {
+        $admin = $this->account('admin', 'Admin');
+        $parent = $this->account('user', 'Parent');
+        $inactif = $this->account('user', 'Ancien');
+        $inactif->forceFill(['status' => 'inactive'])->save();
+
+        // Envoi à tous : dans « Mes notifications » de chaque compte actif, même sans téléphone
+        $this->actingAs($admin)->post(route('push.broadcast.store'), ['category' => 'club', 'title' => 'Assemblée générale',
+            'body' => 'Vendredi à 19 h.', 'audience' => 'all', 'url' => '/groupes-et-horaires'])->assertSessionHas('success');
+        $this->assertSame(0, \App\Models\AppNotification::where('user_id', $inactif->id)->count());
+        // Les nouveaux messages ne sont pas copiés (la messagerie a sa propre pastille)
+        app(MessageService::class)->startFromMember($parent, $admin, 'Sujet', 'Texte');
+        $this->assertSame(1, \App\Models\AppNotification::where('user_id', $admin->id)->count());
+
+        // Cloche avec le nombre de non lues, menu « Mes notifications »
+        $this->actingAs($parent)->get(route('user.dashboard'))->assertOk()
+            ->assertSee('aria-label="Mes notifications : 1 non lue(s)"', false)->assertSee(route('notifications.inbox'), false)
+            ->assertSee('id="app-block"', false)->assertSee('Installez l\'application CNBB', false)->assertSee('data-push-hide-when-on', false);
+
+        $this->get(route('notifications.inbox'))->assertOk()->assertSee('Mes notifications')->assertSee('Assemblée générale')
+            ->assertSee('Vendredi à 19 h.')->assertSee('Nouveau')->assertSee(url('/groupes-et-horaires'), false)->assertSee('data-push-panel', false);
+        // Ouverte : tout est lu
+        $this->get(route('user.dashboard'))->assertSee('aria-label="Mes notifications"', false);
+        $this->get(route('notifications.inbox'))->assertDontSee('badge bg-danger me-1">Nouveau', false);
+
+        // Chaque compte ne voit que les siennes ; il faut être connecté
+        $this->actingAs($admin)->get(route('notifications.inbox'))->assertOk()->assertSee('Assemblée générale');
+        auth()->logout();
+        $this->get(route('notifications.inbox'))->assertRedirect(route('login'));
+
+        // Le script des notifications est chargé partout quand les clés existent
+        $this->get(route('home'))->assertSee('name="cnbb-push-key"', false)->assertSee('js/push.js', false)->assertSee('data-user="guest"', false);
+        $this->assertFileExists(public_path('js/push.js'));
+    }
+
+    public function test_essai_apercu_liens_rapides_et_bouton_notifier(): void
+    {
+        $admin = $this->account('admin', 'Admin');
+        $parent = $this->account('user', 'Parent');
+        $this->phone($parent);
+
+        // Bouton « Notifier » de la liste des comptes : page d'envoi avec le compte coché
+        $this->actingAs($admin)->get(route('admin.users.index'))->assertOk()
+            ->assertSee(e(route('push.broadcast.create', ['users' => [$parent->id]])), false);
+        $html = $this->get(route('push.broadcast.create', ['users' => [$parent->id]]))->assertOk()
+            ->assertSee('Aperçu sur le téléphone')->assertSee('Tester sur mes téléphones (0)')
+            ->assertSee('data-url="/groupes-et-horaires"', false)->assertSee('Liens rapides')->getContent();
+        $this->assertMatchesRegularExpression('/id="aud-users" value="users"\s+checked/', $html);
+        $this->assertMatchesRegularExpression('/id="u-' . $parent->id . '"\s+checked/', $html);
+
+        // Essai sans téléphone : message d'aide ; avec téléphone : seulement les siens, sans historique ni « Mes notifications »
+        $data = ['category' => 'club', 'title' => 'Info', 'body' => 'Texte'];
+        $this->post(route('push.broadcast.test'), $data)->assertSessionHas('error');
+        $mine = $this->phone($admin);
+        $this->actingAs($admin)->post(route('push.broadcast.test'), $data)->assertSessionHas('success', 'Essai envoyé sur vos téléphones : 1 reçu(s) sur 1.');
+        $received = $this->received();
+        $this->assertSame([$mine], array_keys($received));
+        $this->assertSame('[Essai] Info', $received[$mine][0]['title']);
+        $this->assertSame(0, PushBroadcast::count());
+        $this->assertSame(0, \App\Models\AppNotification::count());
+
+        // Échecs comptés dans l'historique
+        $this->pushStatus = 500;
+        $this->post(route('push.broadcast.store'), $data + ['audience' => 'users', 'users' => [$parent->id]])
+            ->assertSessionHas('success', fn ($m) => str_contains($m, '0 téléphone(s) atteint(s), 1 échec(s)'));
+        $this->assertSame(1, PushBroadcast::first()->failed);
+        $this->get(route('push.broadcast.create'))->assertSee('1 échec(s)');
+
+        $this->actingAs($parent)->post(route('push.broadcast.test'), $data)->assertForbidden();
     }
 }

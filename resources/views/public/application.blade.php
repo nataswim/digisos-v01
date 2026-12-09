@@ -60,33 +60,39 @@
     <div class="container-lg">
         <h2 class="title-aqua-secondary mb-2"><i class="fas fa-bell me-2" aria-hidden="true"></i>Notifications</h2>
 
-        @guest
-            <div class="card-aqua p-4">
-                <p class="mb-3">Les notifications sont liées à votre compte du club (messages, convocations de vos nageurs, rappels de séance).</p>
-                <a href="{{ route('login') }}" class="btn btn-dark"><i class="fas fa-circle-user me-2" aria-hidden="true"></i>Me connecter</a>
-            </div>
+        @if (! $publicKey)
+            <div class="alert alert-info">Les notifications seront bientôt disponibles.</div>
         @else
-            @if (! $publicKey)
-                <div class="alert alert-info">Les notifications seront bientôt disponibles.</div>
-            @else
-                <div class="card-aqua p-4 mb-4" id="push-box" data-key="{{ $publicKey }}"
-                     data-subscribe="{{ route('push.subscribe') }}" data-unsubscribe="{{ route('push.unsubscribe') }}" data-test="{{ route('push.test') }}">
-                    <h3 class="h5 fw-bold mb-3">Sur ce téléphone</h3>
-                    <p class="mb-3" id="push-status" role="status">Vérification…</p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-dark btn-lg d-none" id="push-on">
-                            <i class="fas fa-bell me-2" aria-hidden="true"></i>Activer les notifications
-                        </button>
+            <div class="card-aqua p-4 mb-4" id="push-box" data-key="{{ $publicKey }}"
+                 data-subscribe="{{ route('push.subscribe') }}" data-unsubscribe="{{ route('push.unsubscribe') }}" @auth data-test="{{ route('push.test') }}" @endauth>
+                <h3 class="h5 fw-bold mb-3">Sur ce téléphone</h3>
+                @guest
+                    <p class="small text-muted mb-3">
+                        Sans compte, vous recevez les <strong>informations du club</strong>.
+                        Connectez-vous pour recevoir aussi vos messages, les convocations de vos nageurs et les rappels de séance.
+                    </p>
+                @endguest
+                <p class="mb-3" id="push-status" role="status">Vérification…</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-dark btn-lg d-none" id="push-on">
+                        <i class="fas fa-bell me-2" aria-hidden="true"></i>Activer les notifications
+                    </button>
+                    @auth
                         <button type="button" class="btn btn-outline-dark d-none" id="push-test">
                             <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>Envoyer un essai
                         </button>
-                        <button type="button" class="btn btn-outline-danger d-none" id="push-off">
-                            <i class="fas fa-bell-slash me-2" aria-hidden="true"></i>Désactiver sur ce téléphone
-                        </button>
-                    </div>
+                    @endauth
+                    <button type="button" class="btn btn-outline-danger d-none" id="push-off">
+                        <i class="fas fa-bell-slash me-2" aria-hidden="true"></i>Désactiver sur ce téléphone
+                    </button>
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-outline-dark"><i class="fas fa-circle-user me-2" aria-hidden="true"></i>Me connecter</a>
+                    @endguest
                 </div>
-            @endif
+            </div>
+        @endif
 
+        @auth
             <div class="row g-4">
                 <div class="col-lg-7">
                     <form method="POST" action="{{ route('push.preferences') }}" class="card-aqua p-4 h-100">
@@ -122,7 +128,7 @@
                     </div>
                 </div>
             </div>
-        @endguest
+        @endauth
 
         <p class="small text-muted mt-4 mb-0">
             <i class="fas fa-lock me-1" aria-hidden="true"></i>
@@ -167,7 +173,7 @@
 
     function show(text, buttons) {
         status.innerHTML = text;
-        [on, off, test].forEach(function (b) { b.classList.toggle('d-none', buttons.indexOf(b) === -1); });
+        [on, off, test].forEach(function (b) { if (b) { b.classList.toggle('d-none', buttons.indexOf(b) === -1); } });
     }
     function key(b64) {
         var p = '='.repeat((4 - b64.length % 4) % 4), raw = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/'));
@@ -205,6 +211,7 @@
 
         on.addEventListener('click', function () {
             on.disabled = true;
+            try { localStorage.removeItem('cnbb_push_off'); } catch (e) {}
             Notification.requestPermission().then(function (perm) {
                 if (perm !== 'granted') { throw new Error('refus'); }
                 return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(box.dataset.key) });
@@ -219,13 +226,14 @@
         });
 
         off.addEventListener('click', function () {
+            try { localStorage.setItem('cnbb_push_off', '1'); } catch (e) {}
             reg.pushManager.getSubscription().then(function (sub) {
                 if (!sub) { return; }
                 return send(box.dataset.unsubscribe, 'DELETE', { endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); });
             }).then(function () { show("Les notifications sont désactivées sur ce téléphone.", [on]); });
         });
 
-        test.addEventListener('click', function () {
+        if (test) test.addEventListener('click', function () {
             test.disabled = true;
             send(box.dataset.test, 'POST').then(function (r) { return r.json(); }).then(function (d) {
                 status.innerHTML = d.sent > 0

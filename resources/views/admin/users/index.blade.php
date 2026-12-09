@@ -212,6 +212,13 @@
                                                 <i class="fas fa-edit me-2"></i>Modifier
                                             </a>
                                         </li>
+                                        @if (Route::has('push.broadcast.create'))
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('push.broadcast.create', ['users' => [$user->id]]) }}">
+                                                    <i class="fas fa-bell me-2"></i>Notifier
+                                                </a>
+                                            </li>
+                                        @endif
                                         @if($user->id !== auth()->id())
                                             <li><hr class="dropdown-divider"></li>
                                             <li>

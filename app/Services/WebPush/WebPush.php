@@ -2,6 +2,7 @@
 
 namespace App\Services\WebPush;
 
+use App\Models\AppNotification;
 use App\Models\PushSubscription;
 use App\Models\User;
 use Illuminate\Http\Client\Pool;
@@ -34,25 +35,49 @@ class WebPush
         return config('services.webpush.public_key');
     }
 
+    /** Types que les téléphones sans compte peuvent recevoir (envois « à tous ») */
+    public const GUEST_TYPES = ['club'];
+
     /**
-     * Envoie à des comptes, en respectant leur choix pour ce type.
+     * Envoie à des comptes, en respectant leur choix pour ce type. La notification est aussi copiée dans
+     * « Mes notifications » de chaque compte actif visé (types AppNotification::INBOX_TYPES), même sans téléphone abonné.
      *
      * @param  iterable<User>|User  $users
      * @param  array{title: string, body?: string, url?: string, tag?: string}  $message
-     * @return array{recipients: int, devices: int, sent: int}
+     * @param  bool  $guests  envoyer aussi aux téléphones sans compte (types GUEST_TYPES seulement)
+     * @return array{recipients: int, devices: int, sent: int, failed: int, inbox: int, guests: int}
      */
-    public function toUsers(iterable|User $users, string $type, array $message): array
+    public function toUsers(iterable|User $users, string $type, array $message, bool $guests = false, ?int $broadcastId = null): array
     {
-        $users = collect($users instanceof User ? [$users] : $users)
-            ->filter(fn ($u) => $u instanceof User && $u->status === 'active' && $u->wantsPush($type))
+        $active = collect($users instanceof User ? [$users] : $users)
+            ->filter(fn ($u) => $u instanceof User && $u->status === 'active')
             ->unique('id');
 
-        $subscriptions = PushSubscription::whereIn('user_id', $users->pluck('id'))->get();
+        $inbox = 0;
+        try {
+            $inbox = AppNotification::record($active, $type, $message, $broadcastId);
+        } catch (\Throwable $e) {
+            Log::warning('Notification : copie dans « Mes notifications » impossible', ['error' => $e->getMessage()]);
+        }
+
+        $wanted = $active->filter(fn (User $u) => $u->wantsPush($type));
+        $subscriptions = PushSubscription::whereIn('user_id', $wanted->pluck('id'))->get();
+        $guestCount = 0;
+        if ($guests && in_array($type, self::GUEST_TYPES, true)) {
+            $guestSubs = PushSubscription::whereNull('user_id')->get();
+            $guestCount = $guestSubs->count();
+            $subscriptions = $subscriptions->concat($guestSubs);
+        }
+
+        $sent = $this->send($subscriptions, $message);
 
         return [
-            'recipients' => $subscriptions->pluck('user_id')->unique()->count(),
+            'recipients' => $subscriptions->pluck('user_id')->filter()->unique()->count(),
             'devices' => $subscriptions->count(),
-            'sent' => $this->send($subscriptions, $message),
+            'sent' => $sent,
+            'failed' => max(0, $subscriptions->count() - $sent),
+            'inbox' => $inbox,
+            'guests' => $guestCount,
         ];
     }
 

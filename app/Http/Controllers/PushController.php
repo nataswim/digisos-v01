@@ -27,7 +27,12 @@ class PushController extends Controller
         ]);
     }
 
-    /** Enregistre le téléphone (abonnement envoyé par le navigateur). */
+    /**
+     * Enregistre le téléphone (abonnement envoyé par le navigateur).
+     * Compte connecté : le téléphone lui est rattaché (le dernier compte connecté dessus).
+     * Visiteur sans compte : téléphone anonyme, qui ne reçoit que les infos du club envoyées à tous ;
+     * un téléphone déjà rattaché à un compte le reste (simple déconnexion).
+     */
     public function subscribe(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -36,28 +41,33 @@ class PushController extends Controller
             'keys.auth' => ['required', 'string', 'max:60'],
         ]);
 
-        // Un même téléphone ne reçoit que pour le dernier compte connecté dessus
-        PushSubscription::updateOrCreate(
-            ['endpoint_hash' => PushSubscription::hashFor($data['endpoint'])],
-            [
-                'user_id' => $request->user()->id,
-                'endpoint' => $data['endpoint'],
-                'public_key' => $data['keys']['p256dh'],
-                'auth_token' => $data['keys']['auth'],
-                'device' => PushSubscription::deviceFrom($request->userAgent()),
-            ]
-        );
+        $sub = PushSubscription::firstOrNew(['endpoint_hash' => PushSubscription::hashFor($data['endpoint'])]);
+        $sub->fill([
+            'endpoint' => $data['endpoint'],
+            'public_key' => $data['keys']['p256dh'],
+            'auth_token' => $data['keys']['auth'],
+            'device' => PushSubscription::deviceFrom($request->userAgent()),
+        ]);
+        if ($request->user()) {
+            $sub->user_id = $request->user()->id;
+        }
+        $sub->save();
 
-        return response()->json(['ok' => true]);
+        return response()->json(['ok' => true, 'account' => (bool) $sub->user_id]);
     }
 
+    /** Retire un téléphone : celui du navigateur (adresse d'abonnement) ou un téléphone du compte (liste « Mes téléphones »). */
     public function unsubscribe(Request $request): JsonResponse|RedirectResponse
     {
         $request->validate(['endpoint' => ['nullable', 'string', 'max:1000'], 'id' => ['nullable', 'integer']]);
-        $query = $request->user()->pushSubscriptions();
-        $request->filled('id')
-            ? $query->whereKey($request->integer('id'))->delete()
-            : $query->where('endpoint_hash', PushSubscription::hashFor((string) $request->input('endpoint')))->delete();
+
+        if ($request->filled('id')) {
+            abort_unless($request->user(), 403);
+            $request->user()->pushSubscriptions()->whereKey($request->integer('id'))->delete();
+        } elseif ($request->filled('endpoint')) {
+            // Seul le navigateur abonné connaît cette adresse : il peut toujours se désabonner
+            PushSubscription::where('endpoint_hash', PushSubscription::hashFor((string) $request->input('endpoint')))->delete();
+        }
 
         return $request->expectsJson()
             ? response()->json(['ok' => true])

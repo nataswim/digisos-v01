@@ -89,8 +89,12 @@ class EspaceMenu
         }
 
         // Application installable et réglage des notifications, dans tous les espaces
-        if ($link = self::link(['Application et notifications', 'fa-mobile-screen', 'app.install', ['app.install']])) {
-            $groups[] = ['heading' => 'Sur mon téléphone', 'items' => [$link]];
+        $phone = array_values(array_filter([
+            self::link(['Mes notifications', 'fa-bell', 'notifications.inbox', ['notifications.inbox']]),
+            self::link(['Application et notifications', 'fa-mobile-screen', 'app.install', ['app.install']]),
+        ]));
+        if ($phone) {
+            $groups[] = ['heading' => 'Sur mon téléphone', 'items' => $phone];
         }
 
         return $groups;
