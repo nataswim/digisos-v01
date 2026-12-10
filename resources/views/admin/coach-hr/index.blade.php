@@ -10,7 +10,10 @@
             <h1 class="h3 fw-bold mb-1"><i class="fas fa-user-clock text-primary me-2" aria-hidden="true"></i>RH coachs</h1>
             <p class="text-muted mb-0 small">Les coachs de cette liste saisissent leurs heures et leurs frais (espace coach → Mes heures et frais). Pas de validation : chacun gère ses saisies.</p>
         </div>
-        <a href="{{ route('committee.hr.index') }}" class="btn btn-outline-primary"><i class="fas fa-table me-1" aria-hidden="true"></i>Synthèse des heures</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.coach-hr.simulations.index') }}" class="btn btn-primary"><i class="fas fa-calculator me-1" aria-hidden="true"></i>Simulations de saison</a>
+            <a href="{{ route('committee.hr.index') }}" class="btn btn-outline-primary"><i class="fas fa-table me-1" aria-hidden="true"></i>Synthèse des heures</a>
+        </div>
     </div>
 
     @if ($errors->any())

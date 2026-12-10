@@ -6,7 +6,7 @@
 @php use App\Support\CoachHr as H; $fmt = fn ($m) => $m ? H::duration($m) : '–'; @endphp
 @include('committee.work._head', ['title' => 'Heures des coachs — saison ' . $season, 'icon' => 'fa-user-clock', 'lead' => 'Synthèse des heures saisies par les coachs : semaine, mois et total de la saison.'])
 
-<form method="GET" class="d-flex gap-2 align-items-end mb-4 cd-noprint">
+<form method="GET" class="d-flex flex-wrap gap-2 align-items-end mb-4 cd-noprint">
     <div>
         <label for="saison" class="form-label small fw-semibold mb-1">Saison</label>
         <select id="saison" name="saison" class="form-select form-select-sm" onchange="this.form.submit()">
@@ -14,6 +14,7 @@
         </select>
     </div>
     <noscript><button class="btn btn-sm btn-outline-primary">Afficher</button></noscript>
+    <a href="{{ route('committee.hr.simulations.index') }}" class="btn btn-sm btn-primary ms-auto"><i class="fas fa-calculator me-1" aria-hidden="true"></i>Simulations de saison</a>
 </form>
 
 @if ($coaches->isEmpty())

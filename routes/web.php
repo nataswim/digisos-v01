@@ -398,6 +398,13 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
     // Heures des coachs : admin et membres « Accès RH coachs »
     Route::middleware('can:view-coach-hr')->prefix('heures-coachs')->name('hr.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Committee\CoachHrSummaryController::class, 'index'])->name('index');
+        // Simulations de saison (lecture seule ; créées par l'admin)
+        Route::controller(\App\Http\Controllers\Committee\CoachHrSimulationController::class)->prefix('simulations')->name('simulations.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{simulation}', 'show')->whereNumber('simulation')->name('show');
+            Route::get('/{simulation}/pdf', 'pdf')->whereNumber('simulation')->name('pdf');
+            Route::get('/{simulation}/export.csv', 'csv')->whereNumber('simulation')->name('csv');
+        });
         Route::get('/{coach}', [\App\Http\Controllers\Coach\CoachHoursController::class, 'showCoach'])->name('show');
         Route::get('/{coach}/pdf', [\App\Http\Controllers\Coach\CoachHoursController::class, 'pdfCoach'])->name('pdf');
     });
@@ -682,6 +689,19 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
         Route::post('/forfaits', 'storePackage')->name('packages.store');
         Route::put('/forfaits/{package}', 'updatePackage')->name('packages.update');
         Route::delete('/forfaits/{package}', 'destroyPackage')->name('packages.destroy');
+    });
+
+    // RH coachs : simulations de saison des heures d'un coach (administrateurs ; lues par le comité « Accès RH »)
+    Route::prefix('rh-coachs/simulations')->name('coach-hr.simulations.')->controller(\App\Http\Controllers\Admin\CoachHrSimulationController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouvelle', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{simulation}', 'show')->whereNumber('simulation')->name('show');
+        Route::get('/{simulation}/modifier', 'edit')->whereNumber('simulation')->name('edit');
+        Route::put('/{simulation}', 'update')->whereNumber('simulation')->name('update');
+        Route::put('/{simulation}/semaines', 'weeks')->whereNumber('simulation')->name('weeks');
+        Route::post('/{simulation}/dupliquer', 'duplicate')->whereNumber('simulation')->name('duplicate');
+        Route::delete('/{simulation}', 'destroy')->whereNumber('simulation')->name('destroy');
     });
 
     // Comité directeur : accès aux bilans (administrateurs uniquement)
