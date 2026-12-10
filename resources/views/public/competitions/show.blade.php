@@ -286,11 +286,15 @@
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4">
                         <h2 class="h6 fw-bold mb-3"><i class="fas fa-user-tie text-primary me-2" aria-hidden="true"></i>Encadrement du club</h2>
-                        @if ($competition->staff->isEmpty())
+                        @php
+                            // Parents accompagnateurs : visibles seulement par les familles des nageurs engagés et l'encadrement
+                            $encadrement = $competition->staff->reject(fn ($p) => $p->role === 'parent' && ! $concerned);
+                        @endphp
+                        @if ($encadrement->isEmpty())
                             <p class="text-muted small mb-0">À venir.</p>
                         @else
                             <ul class="list-unstyled mb-0">
-                                @foreach ($competition->staff as $personne)
+                                @foreach ($encadrement as $personne)
                                     <li class="mb-2">
                                         <strong>{{ $personne->name }}</strong>
                                         <span class="text-muted small d-block">{{ $personne->role_label }}</span>
@@ -300,7 +304,7 @@
                                     </li>
                                 @endforeach
                             </ul>
-                            @if (! $concerned && $competition->staff->contains(fn ($p) => $p->phone))
+                            @if (! $concerned && $encadrement->contains(fn ($p) => $p->phone))
                                 <p class="small text-muted mt-2 mb-0"><i class="fas fa-lock me-1" aria-hidden="true"></i>Téléphones visibles par les familles des nageurs engagés.</p>
                             @endif
                         @endif

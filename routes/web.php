@@ -325,6 +325,8 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::get('/adherents', 'members')->name('members');
         Route::get('/sportif', 'sport')->name('sport');
         Route::get('/nageurs-par-competition', 'swimmers')->name('swimmers');
+        Route::get('/nageurs-par-competition/export.csv', 'swimmersCsv')->name('swimmers.csv');
+        Route::get('/nageurs-par-competition/{competition}/bilan.pdf', 'swimmersPdf')->name('swimmers.pdf');
         Route::get('/assiduite', 'attendance')->name('attendance');
         Route::get('/vie-du-club', 'club')->name('club');
     });
@@ -632,6 +634,11 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
 
     // ========== COMPÉTITIONS (routes admin.competitions.*) ==========
     require __DIR__.'/competitions.php';
+    // Frais et bilan d'une compétition (administrateurs seulement ; lu par le comité directeur)
+    Route::get('competitions/{competition}/frais-et-bilan', [\App\Http\Controllers\Admin\Competitions\CompetitionFeeController::class, 'edit'])
+        ->name('competitions.fees.edit');
+    Route::put('competitions/{competition}/frais-et-bilan', [\App\Http\Controllers\Admin\Competitions\CompetitionFeeController::class, 'update'])
+        ->name('competitions.fees.update');
 
     // ========== GRILLES DE QUALIFICATION (admin uniquement, routes admin.qualifications.*) ==========
     Route::controller(\App\Http\Controllers\Admin\Qualifications\QualificationGridController::class)

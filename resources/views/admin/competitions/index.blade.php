@@ -118,6 +118,11 @@
                                 <a href="{{ route($area . '.competitions.program.edit', $competition) }}" class="btn btn-sm btn-outline-primary" title="Grille des épreuves">
                                     <i class="fas fa-list-ol" aria-hidden="true"></i><span class="visually-hidden">Grille des épreuves</span>
                                 </a>
+                                @if ($area === 'admin')
+                                    <a href="{{ route('admin.competitions.fees.edit', $competition) }}" class="btn btn-sm btn-outline-success" title="Frais et bilan">
+                                        <i class="fas fa-euro-sign" aria-hidden="true"></i><span class="visually-hidden">Frais et bilan</span>
+                                    </a>
+                                @endif
                                 <a href="{{ route($area . '.competitions.edit', $competition) }}" class="btn btn-sm btn-outline-primary" title="Modifier">
                                     <i class="fas fa-edit" aria-hidden="true"></i><span class="visually-hidden">Modifier</span>
                                 </a>

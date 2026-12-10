@@ -83,6 +83,45 @@ class CommitteeController extends Controller
         return $this->page($request, 'swimmers', fn ($s) => ['data' => $this->report->swimmers($s)]);
     }
 
+    /** Bilan d'une compétition en PDF (trésorier). */
+    public function swimmersPdf(\App\Models\Competition $competition, \App\Services\CompetitionFees $fees)
+    {
+        \App\Services\CompetitionFees::load(new \Illuminate\Database\Eloquent\Collection([$competition]));
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('committee.competition-pdf', ['r' => $fees->report($competition)])
+            ->setPaper('a4')
+            ->download('bilan-' . $competition->slug . '.pdf');
+    }
+
+    /** Bilans de la saison en CSV (une ligne par compétition). */
+    public function swimmersCsv(Request $request)
+    {
+        $season = CommitteeReport::isValid($request->query('saison')) ? $request->query('saison') : Membership::currentSeason();
+        $data = $this->report->swimmers($season);
+        $e = fn ($c) => $c === null ? '' : number_format($c / 100, 2, ',', '');
+
+        $rows = [['Date', 'Compétition', 'Ville', 'Catégorie', 'Réunions', 'Nageurs présents', 'Épreuves', 'Tarif épreuve',
+            'Frais nageurs', 'Équipes relais', 'Tarif relais', 'Frais relais', 'Total', 'Facturé', 'Payé le', 'Officiels', 'Parents accompagnateurs']];
+        foreach ($data['reports'] as $r) {
+            $c = $r['competition'];
+            $rows[] = [$c->starts_on->format('d/m/Y'), $c->title, $c->city, $c->category_label, $r['sessions'], $r['swimmers']->count(), $r['entries'],
+                $e($r['fee']), $e($r['swimmersTotal']), $r['teams'], $e($r['relayFee']), $e($r['relaysTotal']), $e($r['total']),
+                $e($r['invoiced']), $r['paidOn']?->format('d/m/Y') ?? '', $r['officials']->implode(', '), $r['parents']->implode(', ')];
+        }
+
+        $out = fopen('php://temp', 'r+');
+        fwrite($out, "\xEF\xBB\xBF");
+        foreach ($rows as $row) {
+            fputcsv($out, $row, ';');
+        }
+        rewind($out);
+
+        return response(stream_get_contents($out), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="bilans-competitions-' . $season . '.csv"',
+        ]);
+    }
+
     public function attendance(Request $request): View
     {
         return $this->page($request, 'attendance', fn ($s) => ['data' => $this->report->attendance($s)]);

@@ -4,15 +4,42 @@
 
 @section('content')
 @include('committee._head')
+@php
+    $sum = $data['summary'];
+    $m = fn ($c) => \App\Services\CompetitionFees::money($c);
+@endphp
 
 @if ($data['competitions']->isEmpty())
     <div class="cd-card"><p class="text-muted small mb-0">Aucune compétition pour cette saison.</p></div>
-@endif
+@else
+    {{-- Récapitulatif de la saison --}}
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Frais de la saison', 'value' => $m($sum['total']), 'color' => '#0d47a1', 'icon' => 'fa-euro-sign'])</div>
+        <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Dont nageurs · relais', 'value' => $m($sum['swimmersTotal']), 'color' => '#157a5a'])
+            <div class="small text-muted mt-1">Relais : {{ $m($sum['relaysTotal']) }}</div></div>
+        <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Épreuves engagées · équipes de relais', 'value' => $sum['entries'] . ' · ' . $sum['teams'], 'color' => '#b84d0e'])</div>
+        <div class="col-sm-6 col-xl-3">@include('committee._kpi', ['label' => 'Coût moyen par nageur', 'value' => $m($sum['average']), 'color' => '#7b1fa2'])
+            <div class="small text-muted mt-1">{{ $sum['swimmers'] }} nageur(s) présent(s) au moins une fois</div></div>
+    </div>
+    <div class="cd-card mb-4" style="height: auto;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <strong class="me-1">Par catégorie :</strong>
+                @foreach ($sum['byCategory'] as $cat)
+                    <span class="badge rounded-pill" style="background: {{ $cat['color'] }};">{{ $cat['label'] }} · {{ $cat['count'] }} · {{ $m($cat['total']) }}</span>
+                @endforeach
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="small">Facturé : <strong>{{ $m($sum['invoiced']) }}</strong> · Reste à payer : <strong class="text-danger">{{ $m($sum['toPay']) }}</strong></span>
+                <a href="{{ route('committee.swimmers.csv', ['saison' => $season]) }}" class="btn btn-sm btn-outline-dark cd-noprint"><i class="fas fa-file-csv me-1" aria-hidden="true"></i>Export CSV</a>
+            </div>
+        </div>
+    </div>
 
-{{-- Nageurs de chaque compétition : présents, absents, sans réponse (prénom + initiale du nom) --}}
-@if ($data['competitions']->isNotEmpty())
+    {{-- Une fiche par compétition --}}
     @foreach ($data['competitions'] as $c)
         @php
+            $r = $data['reports'][$c->id];
             $nom = fn ($a) => $a->swimmer?->short_name ?? 'Nageur supprimé';
             $groupes = [
                 ['Présents', '#157a5a', 'fa-user-check', $c->attendances->where('status', 'confirme')->map($nom)],
@@ -20,14 +47,24 @@
                 ['Sans réponse', '#8a5a00', 'fa-user-clock', $c->attendances->where('status', 'convoque')->map($nom)],
             ];
         @endphp
-        <div class="cd-card mb-3" style="height: auto;">
-            <h3 class="h6 fw-bold mb-3">
-                {{ $c->title }} <span class="text-muted fw-normal">· {{ $c->date_range }} · {{ $c->city }}</span>
-            </h3>
+        <article class="cd-card mb-3 comp-fiche" id="competition-{{ $c->id }}" style="height: auto;">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <h3 class="h6 fw-bold mb-0">
+                    {{ $c->title }} <span class="badge" style="background: {{ $c->category_color }};">{{ $c->category_label }}</span>
+                    <span class="text-muted fw-normal d-block small mt-1">{{ $c->date_range }} · {{ $c->city }} · {{ $r['sessions'] }} réunion(s) · total des frais <strong class="text-body">{{ $m($r['total']) }}</strong></span>
+                </h3>
+                <div class="d-flex gap-2 cd-noprint">
+                    <a href="{{ route('committee.swimmers.pdf', $c) }}" class="btn btn-sm btn-outline-danger"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>PDF du bilan</a>
+                    @if (auth()->user()->hasRole('admin'))
+                        <a href="{{ route('admin.competitions.fees.edit', $c) }}" class="btn btn-sm btn-outline-success"><i class="fas fa-pen me-1" aria-hidden="true"></i>Modifier les frais</a>
+                    @endif
+                </div>
+            </div>
+
             @if ($c->attendances->isEmpty())
-                <p class="small text-muted mb-0">Aucun nageur convoqué.</p>
+                <p class="small text-muted">Aucun nageur convoqué.</p>
             @else
-                <div class="row g-3">
+                <div class="row g-3 mb-2">
                     @foreach ($groupes as [$titre, $couleur, $icone, $noms])
                         <div class="col-md-4">
                             <h4 class="fw-bold text-uppercase mb-2" style="font-size: .82rem; color: {{ $couleur }};">
@@ -44,8 +81,20 @@
                     @endforeach
                 </div>
             @endif
-        </div>
+
+            <details class="comp-bilan" @if ($r['total'] > 0 || $r['invoiced'] || $r['notes']) open @endif>
+                <summary class="fw-bold">Frais et bilan détaillés @if (! $r['total'])<span class="fw-normal text-muted small">(aucun frais saisi)</span>@endif</summary>
+                <div class="pt-2">@include('competitions._fees-report', ['r' => $r])</div>
+            </details>
+        </article>
     @endforeach
-    <p class="small text-muted"><i class="fas fa-lock me-1" aria-hidden="true"></i>Liste réservée au comité directeur : prénom et initiale du nom uniquement.</p>
+    <p class="small text-muted"><i class="fas fa-lock me-1" aria-hidden="true"></i>Page réservée aux administrateurs et au comité directeur. Les frais sont saisis par l'administrateur dans « Compétitions › Frais et bilan ».</p>
 @endif
 @endsection
+
+@push('styles')
+<style>
+    .comp-bilan > summary { cursor: pointer; color: #0d47a1; margin: .5rem 0; }
+    @media print { .comp-fiche { break-inside: avoid; } }
+</style>
+@endpush

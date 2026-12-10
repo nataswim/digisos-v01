@@ -16,6 +16,7 @@ class CompetitionStaff extends Model
         'entraineur'     => 'Entraîneur',
         'officiel'       => 'Officiel',
         'accompagnateur' => 'Accompagnateur',
+        'parent'         => 'Parent accompagnateur',
         'chauffeur'      => 'Chauffeur',
         'responsable'    => 'Responsable de déplacement',
     ];

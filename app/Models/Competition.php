@@ -66,13 +66,18 @@ class Competition extends Model
     ];
 
     protected $fillable = [
-        'title', 'slug', 'season', 'level', 'kind', 'category', 'starts_on', 'ends_on', 'venue', 'city', 'address',
+        'title', 'slug', 'season', 'level', 'kind', 'category',
+        'fee_event_cents', 'fee_relay_cents', 'report_notes', 'invoiced_cents', 'fees_paid_on', 'starts_on', 'ends_on', 'venue', 'city', 'address',
         'pool_length', 'lanes', 'organizer', 'description', 'image', 'extranat_url', 'live_url', 'state_override',
         'meeting_point', 'departure_at', 'return_at', 'transport', 'accommodation', 'meals', 'logistics_notes',
         'response_deadline', 'entries_visible', 'is_published', 'created_by', 'updated_by',
     ];
 
     protected $casts = [
+        'fees_paid_on' => 'date',
+        'fee_event_cents' => 'integer',
+        'fee_relay_cents' => 'integer',
+        'invoiced_cents' => 'integer',
         'starts_on' => 'date',
         'ends_on' => 'date',
         'departure_at' => 'datetime',
@@ -111,6 +116,11 @@ class Competition extends Model
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(PlanningGroup::class, 'competition_planning_group')->orderBy('sort_order');
+    }
+
+    public function relayTeams()
+    {
+        return $this->hasMany(CompetitionRelayTeam::class);
     }
 
     public function staff(): HasMany

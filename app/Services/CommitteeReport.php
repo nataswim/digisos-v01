@@ -194,12 +194,18 @@ class CommitteeReport
     }
 
     /** Nageurs convoqués à chaque compétition de la saison (page « Nageurs par compétition », prénom + initiale du nom). */
+    /** Nageurs par compétition, avec le bilan de chacune (frais, relais, réunions, officiels, parents, notes). */
     public function swimmers(string $season): array
     {
+        $competitions = Competition::where('season', $season)->orderBy('starts_on')->get();
+        \App\Services\CompetitionFees::load($competitions);
+        $fees = app(\App\Services\CompetitionFees::class);
+        $reports = $competitions->mapWithKeys(fn ($c) => [$c->id => $fees->report($c)]);
+
         return [
-            'competitions' => Competition::where('season', $season)->orderBy('starts_on')
-                ->with(['attendances' => fn ($q) => $q->with('swimmer:id,first_name,last_name')])
-                ->get(),
+            'competitions' => $competitions,
+            'reports' => $reports,
+            'summary' => $fees->summary($reports->values()),
         ];
     }
 
