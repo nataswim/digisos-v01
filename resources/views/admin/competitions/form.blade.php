@@ -101,6 +101,19 @@
                                value="{{ old('title', $competition->title) }}" placeholder="ex. Meeting départemental de Niort">
                     </div>
 
+                    <div class="col-12">
+                        <span class="form-label fw-semibold d-block">Catégorie</span>
+                        <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Catégorie">
+                            @foreach (\App\Models\Competition::CATEGORIES as $cle => [$libelle, $couleur])
+                                <input type="radio" class="btn-check" name="category" id="category-{{ $cle }}" value="{{ $cle }}" autocomplete="off"
+                                       @checked(old('category', $competition->category ?: 'club') === $cle)>
+                                <label class="btn btn-sm comp-cat-choice" for="category-{{ $cle }}" style="--cat: {{ $couleur }}">{{ $libelle }}</label>
+                            @endforeach
+                        </div>
+                        <div class="form-text">« Club » s'affiche sur la page Calendrier et événements ; les autres catégories ont chacune leur page, accessible par les boutons du calendrier.</div>
+                        @error('category')<div class="text-danger small">{{ $message }}</div>@enderror
+                    </div>
+
                     <div class="col-sm-6 col-lg-3">
                         <label for="starts_on" class="form-label fw-semibold">Du</label>
                         <input type="date" id="starts_on" name="starts_on" required
@@ -508,3 +521,12 @@
     })();
 </script>
 @endpush
+
+@push('styles')
+<style>
+    .comp-cat-choice { border: 2px solid var(--cat); color: var(--cat); font-weight: 700; border-radius: 999px; padding: .3rem .9rem; }
+    .btn-check:checked + .comp-cat-choice { background: var(--cat); color: #fff; }
+    .btn-check:focus-visible + .comp-cat-choice { outline: 3px solid #ffbf47; outline-offset: 2px; }
+</style>
+@endpush
+

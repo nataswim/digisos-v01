@@ -24,6 +24,15 @@ class Competition extends Model
         'meeting'       => 'Meeting',
     ];
 
+    /** Catégories : Club sur /competitions, les autres sur /competitions/categorie/{clé}. [libellé, couleur] */
+    public const CATEGORIES = [
+        'club'       => ['Club', '#0d47a1'],
+        'extra'      => ['Extra', '#7b1fa2'],
+        'speciale'   => ['Spéciale', '#c62828'],
+        'decouverte' => ['Découverte', '#2e7d32'],
+        'animation'  => ['Animation', '#ef6c00'],
+    ];
+
     public const KINDS = [
         'individuel' => 'Individuel',
         'interclubs' => 'Interclubs',
@@ -57,7 +66,7 @@ class Competition extends Model
     ];
 
     protected $fillable = [
-        'title', 'slug', 'season', 'level', 'kind', 'starts_on', 'ends_on', 'venue', 'city', 'address',
+        'title', 'slug', 'season', 'level', 'kind', 'category', 'starts_on', 'ends_on', 'venue', 'city', 'address',
         'pool_length', 'lanes', 'organizer', 'description', 'image', 'extranat_url', 'live_url', 'state_override',
         'meeting_point', 'departure_at', 'return_at', 'transport', 'accommodation', 'meals', 'logistics_notes',
         'response_deadline', 'entries_visible', 'is_published', 'created_by', 'updated_by',
@@ -198,6 +207,22 @@ class Competition extends Model
     public function getLevelLabelAttribute(): string
     {
         return self::LEVELS[$this->level] ?? $this->level;
+    }
+
+    public function getCategoryLabelAttribute(): string
+    {
+        return self::CATEGORIES[$this->category ?: 'club'][0] ?? ucfirst((string) $this->category);
+    }
+
+    public function getCategoryColorAttribute(): string
+    {
+        return self::CATEGORIES[$this->category ?: 'club'][1] ?? '#6c757d';
+    }
+
+    /** Page publique de la catégorie (Club : /competitions) */
+    public static function categoryUrl(string $category): string
+    {
+        return $category === 'club' ? route('competitions.index') : route('competitions.category', $category);
     }
 
     public function getKindLabelAttribute(): string

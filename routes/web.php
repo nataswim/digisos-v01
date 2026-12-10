@@ -131,6 +131,8 @@ Route::get('/grilles-de-qualification/{slug}', [\App\Http\Controllers\PublicQual
 Route::get('/records', [\App\Http\Controllers\PublicRecordController::class, 'index'])->name('records.index');
 Route::get('/competitions',                                        [PublicCompetitionController::class, 'index'])->name('competitions.index');
 Route::get('/competitions.ics',                                    [PublicCompetitionController::class, 'calendar'])->name('competitions.calendar');
+Route::get('/competitions/categorie/{categorie}',                  [PublicCompetitionController::class, 'index'])
+    ->where('categorie', 'club|extra|speciale|decouverte|animation')->name('competitions.category');
 Route::get('/competitions/{competition}',                          [PublicCompetitionController::class, 'show'])->name('competitions.show');
 Route::get('/competitions/{competition}/agenda.ics',               [PublicCompetitionController::class, 'calendarOne'])->name('competitions.calendar.one');
 Route::get('/competitions/{competition}/documents/{document}',     [PublicCompetitionController::class, 'document'])->name('competitions.document');

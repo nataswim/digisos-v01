@@ -25,18 +25,25 @@ class PublicCompetitionController extends Controller
      * (les 12 plus récentes, ou toute la saison choisie). Filtres : niveau, groupe, saison.
      * L'ancien lien « ?vue=passees » mène directement à la liste des passées.
      */
-    public function index(Request $request)
+    public function index(Request $request, string $categorie = 'club')
     {
+        // « Club » a pour adresse /competitions
+        if ($categorie === 'club' && $request->route('categorie')) {
+            return redirect()->to(route('competitions.index', $request->query()), 301);
+        }
+        $category = $categorie;
+        $pageUrl = Competition::categoryUrl($category);
+
         if ($request->query('vue') === 'passees') {
-            return redirect()->to(route('competitions.index', $request->except('vue')) . '#passees');
+            return redirect()->to($pageUrl . (($q = http_build_query($request->except('vue'))) ? '?' . $q : '') . '#passees');
         }
 
-        $seasons = Competition::published()->distinct()->orderByDesc('season')->pluck('season');
+        $seasons = Competition::published()->where('category', $category)->distinct()->orderByDesc('season')->pluck('season');
         $season = $seasons->contains($request->query('saison')) ? $request->query('saison') : null;
         $level = array_key_exists((string) $request->query('niveau'), Competition::LEVELS) ? $request->query('niveau') : null;
         $groupSlug = $request->query('groupe') ?: null;
 
-        $base = fn () => Competition::published()
+        $base = fn () => Competition::published()->where('category', $category)
             ->when($level, fn ($q) => $q->where('level', $level))
             ->when($groupSlug, fn ($q) => $q->whereHas('groups', fn ($g) => $g->where('slug', $groupSlug)));
 
@@ -50,13 +57,15 @@ class PublicCompetitionController extends Controller
             ->load(['attendances' => fn ($q) => $q->expected()->with(['swimmer:id,first_name,last_name', 'entries.event'])]);
 
         return view('public.competitions.index', [
+            'category' => $category,
+            'pageUrl' => $pageUrl,
             'upcoming' => $upcoming,
             'past' => $past,
             'seasons' => $seasons,
             'season' => $season,
             'level' => $level,
             'groupSlug' => $groupSlug,
-            'groups' => PlanningGroup::active()->ordered()->whereHas('competitions')->get(),
+            'groups' => PlanningGroup::active()->ordered()->whereHas('competitions', fn ($q) => $q->where('category', $category))->get(),
         ]);
     }
 

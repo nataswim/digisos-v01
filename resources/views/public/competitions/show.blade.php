@@ -22,7 +22,7 @@
     <a href="{{ route('competitions.calendar.one', $competition) }}" class="btn btn-primary btn-lg competitions-btn">
         <i class="fas fa-calendar-plus me-2" aria-hidden="true"></i>Ajouter à mon agenda
     </a>
-    <a href="{{ route('competitions.index') }}" class="btn btn-outline-light btn-lg">
+    <a href="{{ \App\Models\Competition::categoryUrl($competition->category ?: 'club') }}" class="btn btn-outline-light btn-lg">
         <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Tout le calendrier
     </a>
 </x-public.hero>
@@ -70,6 +70,7 @@
                         <div class="d-flex flex-wrap gap-1 mb-3">
                             <span class="badge {{ $competition->state_badge }}">{{ $competition->state_label }}</span>
                             <span class="badge bg-light text-dark border">{{ $competition->level_label }}</span>
+                            <a href="{{ \App\Models\Competition::categoryUrl($competition->category ?: 'club') }}" class="badge text-decoration-none" style="background: {{ $competition->category_color }};">{{ $competition->category_label }}</a>
                             <span class="badge bg-light text-dark border">{{ $competition->kind_label }}</span>
                             @foreach ($competition->groups as $groupe)
                                 <span class="badge" style="background: {{ $groupe->background_color }}; color: {{ $groupe->text_color }};">{{ $groupe->name }}</span>

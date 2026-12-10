@@ -27,6 +27,7 @@ class CompetitionController extends Controller
     {
         $filter = in_array($request->query('vue'), ['a-venir', 'passees', 'brouillons'], true) ? $request->query('vue') : 'a-venir';
         $season = $request->query('saison');
+        $category = array_key_exists((string) $request->query('categorie'), Competition::CATEGORIES) ? $request->query('categorie') : null;
 
         $competitions = Competition::withCount([
                 'documents', 'staff', 'sessions',
@@ -39,6 +40,7 @@ class CompetitionController extends Controller
             ->when($filter === 'passees', fn ($q) => $q->past())
             ->when($filter === 'brouillons', fn ($q) => $q->where('is_published', false)->orderBy('starts_on'))
             ->when($season, fn ($q) => $q->where('season', $season))
+            ->when($category, fn ($q) => $q->where('category', $category))
             ->paginate(25)
             ->withQueryString();
 
@@ -46,6 +48,7 @@ class CompetitionController extends Controller
             'competitions' => $competitions,
             'filter' => $filter,
             'season' => $season,
+            'category' => $category,
             'seasons' => Competition::query()->distinct()->orderByDesc('season')->pluck('season'),
         ]);
     }
@@ -56,6 +59,7 @@ class CompetitionController extends Controller
             'competition' => new Competition([
                 'level' => 'departemental',
                 'kind' => 'individuel',
+                'category' => 'club',
                 'pool_length' => 25,
                 'is_published' => false,
             ]),
@@ -152,6 +156,7 @@ class CompetitionController extends Controller
             'title' => ['required', 'string', 'max:150'],
             'level' => ['required', Rule::in(array_keys(Competition::LEVELS))],
             'kind' => ['required', Rule::in(array_keys(Competition::KINDS))],
+            'category' => ['required', Rule::in(array_keys(Competition::CATEGORIES))],
             'starts_on' => ['required', 'date'],
             'ends_on' => ['required', 'date', 'after_or_equal:starts_on'],
             'venue' => ['required', 'string', 'max:150'],

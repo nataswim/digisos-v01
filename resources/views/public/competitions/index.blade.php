@@ -1,13 +1,29 @@
 @extends('layouts.public')
 
-@section('title', 'Calendrier et événements')
-@section('meta_description', 'Calendrier et événements du Cercle des Nageurs du Bocage Bressuirais : compétitions à venir et passées, dates et lieux.')
+@php
+    $categoryLabel = \App\Models\Competition::CATEGORIES[$category][0];
+    $isClub = $category === 'club';
+@endphp
+@section('title', $isClub ? 'Calendrier et événements' : 'Compétitions ' . $categoryLabel . ' - Calendrier et événements')
+@section('meta_description', $isClub
+    ? 'Calendrier et événements du Cercle des Nageurs du Bocage Bressuirais : compétitions à venir et passées, dates et lieux.'
+    : 'Compétitions ' . $categoryLabel . ' du Cercle des Nageurs du Bocage Bressuirais : événements à venir et passés, dates et lieux.')
+@section('canonical', $pageUrl)
 
 @section('content')
 
 <section class="pt-5 pb-3 cal-head">
     <div class="container-lg">
-        <h1 class="fw-bold mb-4">Calendrier et événements</h1>
+        <h1 class="fw-bold mb-3">Calendrier et événements{{ $isClub ? '' : ' : ' . $categoryLabel }}</h1>
+
+        {{-- Catégories : Club (cette page), Extra, Spéciale, Découverte, Animation --}}
+        <nav class="cal-cats mb-3" aria-label="Catégories de compétitions">
+            @foreach (\App\Models\Competition::CATEGORIES as $cle => [$libelle, $couleur])
+                <a href="{{ \App\Models\Competition::categoryUrl($cle) }}" class="cal-cat {{ $category === $cle ? 'is-active' : '' }}"
+                   style="--cat: {{ $couleur }}" @if ($category === $cle) aria-current="page" @endif>{{ $libelle }}</a>
+            @endforeach
+        </nav>
+
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('competitions.calendar') }}" class="btn cal-btn cal-btn--agenda">
                 <i class="fas fa-calendar-plus me-2" aria-hidden="true"></i>S'abonner à l'agenda
@@ -34,7 +50,7 @@
 {{-- Filtres : niveau et groupe pour toute la page, saison pour les compétitions passées --}}
 <section class="pb-4 cal-head" aria-label="Filtrer le calendrier">
     <div class="container-lg">
-        <form method="GET" action="{{ route('competitions.index') }}#calendrier" class="row g-2 align-items-center">
+        <form method="GET" action="{{ $pageUrl }}#calendrier" class="row g-2 align-items-center">
             <div class="col-sm-auto">
                 <label for="niveau" class="visually-hidden">Niveau</label>
                 <select id="niveau" name="niveau" class="form-select">
@@ -69,7 +85,7 @@
             <div class="col-sm-auto d-flex gap-2">
                 <button type="submit" class="btn btn-dark flex-grow-1"><i class="fas fa-filter me-1" aria-hidden="true"></i>Filtrer</button>
                 @if ($level || $groupSlug || $season)
-                    <a href="{{ route('competitions.index') }}#calendrier" class="btn btn-outline-secondary">Tout afficher</a>
+                    <a href="{{ $pageUrl }}#calendrier" class="btn btn-outline-secondary">Tout afficher</a>
                 @endif
             </div>
         </form>
@@ -119,6 +135,11 @@
 
 @push('styles')
 <style>
+    .cal-cats { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .cal-cat { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border-radius: 999px; font-weight: 800;
+               text-decoration: none; border: 2px solid var(--cat); color: var(--cat); background: #fff; letter-spacing: .02em; }
+    .cal-cat:hover, .cal-cat:focus-visible { background: var(--cat); color: #fff; }
+    .cal-cat.is-active { background: var(--cat); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
     .cal-btn { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; color: #fff !important;
                font-weight: 700; display: inline-flex; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
     .cal-btn:hover, .cal-btn:focus-visible { filter: brightness(1.08); transform: translateY(-1px); color: #fff !important; }

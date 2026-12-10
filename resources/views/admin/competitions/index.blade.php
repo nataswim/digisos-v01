@@ -24,7 +24,7 @@
             @foreach (['a-venir' => 'À venir', 'passees' => 'Passées', 'brouillons' => 'Non publiées'] as $cle => $libelle)
                 <li class="nav-item">
                     <a class="nav-link {{ $filter === $cle ? 'active' : '' }}"
-                       href="{{ route($area . '.competitions.index', array_filter(['vue' => $cle, 'saison' => $season])) }}">{{ $libelle }}</a>
+                       href="{{ route($area . '.competitions.index', array_filter(['vue' => $cle, 'saison' => $season, 'categorie' => $category])) }}">{{ $libelle }}</a>
                 </li>
             @endforeach
         </ul>
@@ -32,6 +32,13 @@
         @if ($seasons->isNotEmpty())
             <form method="GET" action="{{ route($area . '.competitions.index') }}" class="d-flex gap-2">
                 <input type="hidden" name="vue" value="{{ $filter }}">
+                <label for="categorie" class="visually-hidden">Catégorie</label>
+                <select id="categorie" name="categorie" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Toutes les catégories</option>
+                    @foreach (\App\Models\Competition::CATEGORIES as $cle => [$libelle])
+                        <option value="{{ $cle }}" @selected($category === $cle)>{{ $libelle }}</option>
+                    @endforeach
+                </select>
                 <label for="saison" class="visually-hidden">Saison</label>
                 <select id="saison" name="saison" class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="">Toutes les saisons</option>
@@ -50,7 +57,7 @@
                     <tr>
                         <th scope="col" class="ps-3">Dates</th>
                         <th scope="col">Compétition</th>
-                        <th scope="col">Niveau</th>
+                        <th scope="col">Niveau / catégorie</th>
                         <th scope="col">Statut</th>
                         <th scope="col" class="text-center">Fiche</th>
                         <th scope="col" class="text-center">Nageurs</th>
@@ -76,7 +83,10 @@
                                     <span class="badge me-1" style="background: {{ $groupe->background_color }}; color: {{ $groupe->text_color }};">{{ $groupe->name }}</span>
                                 @endforeach
                             </td>
-                            <td>{{ $competition->level_label }}</td>
+                            <td>
+                                {{ $competition->level_label }}
+                                <span class="badge d-table mt-1" style="background: {{ $competition->category_color }};">{{ $competition->category_label }}</span>
+                            </td>
                             <td>
                                 <span class="badge {{ $competition->state_badge }}">{{ $competition->state_label }}</span>
                                 @if (! $competition->is_published)

@@ -146,4 +146,49 @@ class PublicCompetitionCalendarTest extends TestCase
         $this->actingAs($coach)->get(route('competitions.show', $c))->assertSee('Nageurs du club engagés')->assertSee('Parking fictif');
         $this->get(route('competitions.index'))->assertSee('4 nageurs engagés')->assertSee('1 nageur engagé');
     }
+
+    public function test_categories_club_par_defaut_et_pages_des_autres_categories(): void
+    {
+        $club = $this->competition('Meeting du club fictif', 5);
+        $extra = $this->competition('Coupe extra fictive', 6);
+        $extra->update(['category' => 'extra']);
+        $anim = $this->competition('Fête de l\'eau fictive', 7);
+        $anim->update(['category' => 'animation']);
+        $this->assertSame('club', $club->fresh()->category);
+
+        // /competitions : catégorie Club seulement, boutons des 5 catégories au-dessus
+        $this->get(route('competitions.index'))->assertOk()
+            ->assertSee('Meeting du club fictif')->assertDontSee('Coupe extra fictive')->assertDontSee('Fête de l&#039;eau fictive', false)
+            ->assertSeeInOrder(['Club', 'Extra', 'Spéciale', 'Découverte', 'Animation', 'S\'abonner à l\'agenda'], false)
+            ->assertSee('href="' . route('competitions.category', 'extra') . '"', false)
+            ->assertSee('aria-current="page"', false);
+        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Club</', $this->get(route('competitions.index'))->getContent());
+
+        // Page d'une autre catégorie
+        $this->get(route('competitions.category', 'extra'))->assertOk()
+            ->assertSee('Calendrier et événements : Extra')->assertSee('Coupe extra fictive')->assertDontSee('Meeting du club fictif')
+            ->assertSee('<title>Compétitions Extra - Calendrier et événements', false)
+            ->assertSee('action="' . route('competitions.category', 'extra') . '#calendrier"', false);
+        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Extra</', $this->get(route('competitions.category', 'extra'))->getContent());
+        $this->get(route('competitions.category', 'speciale'))->assertOk()->assertSee('Aucune compétition à venir');
+        $this->get('/competitions/categorie/inconnue')->assertNotFound();
+        $this->get(route('competitions.category', 'club'))->assertRedirect(route('competitions.index'));
+
+        // Fiche : badge de la catégorie et retour vers sa page
+        $this->get(route('competitions.show', $extra))->assertOk()->assertSee('Extra')
+            ->assertSee('href="' . route('competitions.category', 'extra') . '"', false);
+
+        // Admin : choix de la catégorie, filtre de la liste
+        $admin = $this->account('admin', 'Admin');
+        $this->actingAs($admin)->get(route('admin.competitions.create'))->assertOk()
+            ->assertSee('name="category"', false)->assertSee('id="category-decouverte"', false);
+        $this->post(route('admin.competitions.store'), ['title' => 'Découverte fictive', 'level' => 'departemental', 'kind' => 'individuel',
+            'category' => 'decouverte', 'starts_on' => now()->addDays(20)->toDateString(), 'ends_on' => now()->addDays(20)->toDateString(),
+            'venue' => 'Piscine fictive', 'city' => 'Villefictive'])->assertSessionHasNoErrors();
+        $this->assertSame('decouverte', Competition::where('title', 'Découverte fictive')->value('category'));
+        $this->post(route('admin.competitions.store'), ['title' => 'X', 'level' => 'departemental', 'kind' => 'individuel', 'category' => 'autre',
+            'starts_on' => now()->toDateString(), 'ends_on' => now()->toDateString(), 'venue' => 'P', 'city' => 'V'])->assertSessionHasErrors('category');
+        $this->get(route('admin.competitions.index', ['categorie' => 'extra']))->assertOk()
+            ->assertSee('Coupe extra fictive')->assertDontSee('Meeting du club fictif');
+    }
 }
