@@ -192,6 +192,11 @@
                                                             <li>
                                                                 {{ $epreuve->title }}
                                                                 <span class="{{ $epreuve->round === 'series' ? 'text-muted' : 'fw-semibold competition-final' }}">— {{ $epreuve->round_label }}</span>
+                                                                @if (! empty($programNames[$epreuve->id]))
+                                                                    <span class="competition-event-swimmers" title="Nageurs du club engagés sur cette épreuve">
+                                                                        <i class="fas fa-swimmer me-1" aria-hidden="true"></i><span class="visually-hidden">Engagés : </span>{{ implode(', ', $programNames[$epreuve->id]) }}
+                                                                    </span>
+                                                                @endif
                                                             </li>
                                                         @endforeach
                                                     </ol>
@@ -394,6 +399,20 @@
 
     .competition-events li {
         padding: 0.1rem 0;
+    }
+
+    /* Programme : prénoms des nageurs du club engagés (membres connectés) */
+    .competition-event-swimmers {
+        display: block;
+        margin: 0.15rem 0 0.25rem;
+        padding: 0.15rem 0.55rem;
+        background: #fff4dd;
+        border-left: 3px solid #efa525;
+        border-radius: 6px;
+        color: #5c3d00;
+        font-weight: 600;
+        width: fit-content;
+        max-width: 100%;
     }
 </style>
 @endpush

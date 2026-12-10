@@ -84,6 +84,8 @@ class PublicCompetitionController extends Controller
         return view('public.competitions.show', [
             'competition' => $competition,
             'isMember' => $isMember,
+            // Programme : prénoms des nageurs engagés devant chaque épreuve (membres connectés seulement)
+            'programNames' => $isMember && $competition->entries_visible ? $this->programNames($competition, $attendus) : [],
             'engaged' => $competition->entries_visible ? $attendus : collect(),
             // Déplacement et covoiturage : familles d'un nageur attendu et encadrement
             'travel' => \App\Services\CompetitionTravel::canSee($request->user(), $competition)
@@ -135,6 +137,43 @@ class PublicCompetitionController extends Controller
     }
 
     // ------------------------------------------------------------------
+
+    /**
+     * Prénoms des nageurs engagés, par ligne du programme : [competition_event_id => ['Léo', 'Zoé']].
+     * Une épreuve n'est annotée qu'une fois (les séries, sinon sa première ligne), en tenant compte
+     * de Dames / Messieurs. Deux nageurs du même prénom : initiale du nom ajoutée (« Léo D. »).
+     */
+    private function programNames(Competition $competition, $attendus): array
+    {
+        $engages = $attendus->filter(fn ($a) => $a->swimmer && $a->entries->isNotEmpty());
+        if ($engages->isEmpty()) {
+            return [];
+        }
+
+        $doublons = $engages->countBy(fn ($a) => mb_strtolower($a->swimmer->first_name))->filter(fn ($n) => $n > 1);
+        $nom = fn ($s) => isset($doublons[mb_strtolower($s->first_name)])
+            ? $s->first_name . ' ' . mb_strtoupper(mb_substr((string) $s->last_name, 0, 1)) . '.'
+            : $s->first_name;
+
+        $lignes = $competition->sessions->flatMap->programEvents
+            ->sortBy(fn ($e) => $e->round === 'series' ? 0 : 1, SORT_REGULAR)
+            ->unique(fn ($e) => $e->swim_event_id . '|' . $e->gender);
+
+        $out = [];
+        foreach ($lignes as $ligne) {
+            $prenoms = $engages
+                ->filter(fn ($a) => $a->entries->contains('swim_event_id', $ligne->swim_event_id)
+                    && ($ligne->gender === 'X' || ! $a->swimmer->gender || $a->swimmer->gender === $ligne->gender))
+                ->map(fn ($a) => $nom($a->swimmer))
+                ->sort(fn ($x, $y) => strcoll(mb_strtolower($x), mb_strtolower($y)))
+                ->values()->all();
+            if ($prenoms) {
+                $out[$ligne->id] = $prenoms;
+            }
+        }
+
+        return $out;
+    }
 
     private function isMember(Request $request): bool
     {
