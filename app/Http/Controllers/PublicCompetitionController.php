@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\Storage;
  * Pages publiques du module Compétitions : calendrier, fiche, agenda iCal, documents.
  *
  * - Tout le monde voit l'en-tête, la présentation, le programme et les documents publics.
- * - La logistique, l'encadrement (téléphones) et les documents « adhérents » sont réservés
- *   aux adhérents, éditeurs et administrateurs connectés.
+ * - Seuls les comptes concernés (un de leurs nageurs convoqué ou confirmé) et l'encadrement (admin, éditeur, coach)
+ *   voient : la liste des engagés et leurs épreuves, les prénoms dans le programme et sur les cartes du calendrier,
+ *   les informations pratiques, le covoiturage, les téléphones de l'encadrement et les documents réservés
+ *   (CompetitionTravel::canSee). Les autres, connectés ou non, ne voient que les informations publiques.
  * - Admins et éditeurs peuvent prévisualiser une compétition non publiée.
- * - V2 : liste des engagés (si « entries_visible » : prénom + initiale pour le public,
- *   nom complet pour les adhérents), covoiturage et rappel des convocations de la famille (adhérents).
  */
 class PublicCompetitionController extends Controller
 {
@@ -43,8 +43,10 @@ class PublicCompetitionController extends Controller
         $upcoming = $base()->upcoming()->get();
         $past = $base()->past()->when($season, fn ($q) => $q->where('season', $season), fn ($q) => $q->limit(12))->get();
 
-        // Nageurs engagés (prénoms et courses) : seulement quand l'admin a rendu les engagements visibles
-        (new \Illuminate\Database\Eloquent\Collection($upcoming->concat($past)->where('entries_visible', true)->all()))
+        // Nageurs engagés (prénoms et courses) : seulement pour les compétitions qui concernent le compte connecté
+        // (un de ses nageurs convoqué ou confirmé) et pour l'encadrement (admin, éditeur, coach)
+        $concernedIds = $this->concernedIds($request, $upcoming->concat($past)->pluck('id')->all());
+        (new \Illuminate\Database\Eloquent\Collection($upcoming->concat($past)->whereIn('id', $concernedIds)->all()))
             ->load(['attendances' => fn ($q) => $q->expected()->with(['swimmer:id,first_name,last_name', 'entries.event'])]);
 
         return view('public.competitions.index', [
@@ -64,37 +66,35 @@ class PublicCompetitionController extends Controller
 
         $competition->load(['groups', 'sessions.programEvents.event', 'staff', 'documents']);
         $isMember = $this->isMember($request);
+        // Familles d'un nageur convoqué ou confirmé, et encadrement : toutes les informations.
+        // Les autres (public, membres non concernés) : seulement les informations publiques.
+        $concerned = \App\Services\CompetitionTravel::canSee($request->user(), $competition);
 
-        // V2 : convoqués attendus (convoqués sans réponse ou confirmés)
-        $attendus = collect();
-        if ($competition->entries_visible || $isMember) {
-            $attendus = $competition->attendances()
-                ->expected()
-                ->with(['swimmer', 'entries.event'])
-                ->get()
+        $attendus = $concerned
+            ? $competition->attendances()->expected()->with(['swimmer', 'entries.event'])->get()
                 ->sortBy(fn ($a) => mb_strtolower($a->swimmer->first_name . ' ' . $a->swimmer->last_name))
-                ->values();
-        }
+                ->values()
+            : collect();
 
         $userId = $request->user()?->id;
-        $mesConvocations = $isMember
+        $mesConvocations = $userId
             ? $competition->attendances()->with('swimmer')->whereHas('swimmer', fn ($q) => $q->linkedTo($userId))->get()
             : collect();
 
         return view('public.competitions.show', [
             'competition' => $competition,
             'isMember' => $isMember,
-            // Programme : prénoms des nageurs engagés devant chaque épreuve (membres connectés seulement)
-            'programNames' => $isMember && $competition->entries_visible ? $this->programNames($competition, $attendus) : [],
-            'engaged' => $competition->entries_visible ? $attendus : collect(),
+            'concerned' => $concerned,
+            // Programme : prénoms des nageurs engagés devant chaque épreuve
+            'programNames' => $concerned ? $this->programNames($competition, $attendus) : [],
+            'engaged' => $attendus,
             // Déplacement et covoiturage : familles d'un nageur attendu et encadrement
-            'travel' => \App\Services\CompetitionTravel::canSee($request->user(), $competition)
-                ? app(\App\Services\CompetitionTravel::class)->summary($competition) : null,
+            'travel' => $concerned ? app(\App\Services\CompetitionTravel::class)->summary($competition) : null,
             'travelFull' => \App\Services\CompetitionTravel::isStaff($request->user()),
             'mine' => $mesConvocations->pluck('id')->all(),
             'myAttendances' => $mesConvocations,
-            'documents' => $competition->documents->filter(fn ($d) => $isMember || $d->isPublic()),
-            'hiddenDocuments' => $isMember ? 0 : $competition->documents->reject->isPublic()->count(),
+            'documents' => $competition->documents->filter(fn ($d) => $concerned || $d->isPublic()),
+            'hiddenDocuments' => $concerned ? 0 : $competition->documents->reject->isPublic()->count(),
             'sessionsByDay' => $competition->sessions->groupBy(fn ($s) => $s->day->format('Y-m-d')),
         ]);
     }
@@ -105,7 +105,9 @@ class PublicCompetitionController extends Controller
         $this->ensureVisible($request, $competition);
         abort_unless($document->competition_id === $competition->id, 404);
 
-        if (! $document->isPublic() && ! $this->isMember($request)) {
+        if (! $document->isPublic() && ! \App\Services\CompetitionTravel::canSee($request->user(), $competition)) {
+            abort_if($request->user(), 403, 'Document réservé aux familles des nageurs engagés et à l\'encadrement.');
+
             return redirect()->guest(route('login'));
         }
         abort_unless(Storage::disk('local')->exists($document->file_path), 404);
@@ -173,6 +175,22 @@ class PublicCompetitionController extends Controller
         }
 
         return $out;
+    }
+
+    /** Compétitions (parmi $ids) qui concernent le compte connecté : toutes pour l'encadrement. */
+    private function concernedIds(Request $request, array $ids): array
+    {
+        $user = $request->user();
+        if (! $user || ! $ids) {
+            return [];
+        }
+        if (\App\Services\CompetitionTravel::isStaff($user)) {
+            return $ids;
+        }
+
+        return \App\Models\CompetitionAttendance::whereIn('competition_id', $ids)->expected()
+            ->whereHas('swimmer', fn ($q) => $q->linkedTo($user->id))
+            ->distinct()->pluck('competition_id')->all();
     }
 
     private function isMember(Request $request): bool

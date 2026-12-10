@@ -1,8 +1,8 @@
 {{-- Carte d'une compétition dans le calendrier : image (format 1080 × 450), date, titre, lieu,
-     et prénoms des nageurs engagés avec leurs courses (si l'admin a rendu les engagements visibles). --}}
+     et prénoms des nageurs engagés avec leurs courses (seulement pour les familles des nageurs engagés et l'encadrement). --}}
 @php
     $annulee = in_array($competition->state, ['annulee', 'reportee'], true);
-    $engages = $competition->entries_visible && $competition->relationLoaded('attendances')
+    $engages = $competition->relationLoaded('attendances')
         ? $competition->attendances->filter(fn ($a) => $a->swimmer)->sortBy(fn ($a) => mb_strtolower($a->swimmer->first_name . ' ' . $a->swimmer->last_name))->values()
         : collect();
     // Prénom seul ; initiale du nom ajoutée si deux engagés ont le même prénom

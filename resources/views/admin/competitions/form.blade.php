@@ -318,13 +318,11 @@
                         <div id="response_deadline_aide" class="form-text">Vide : {{ \App\Models\Competition::DEFAULT_RESPONSE_DAYS }} jours avant le début (règlement du club). Après cette date, les familles ne peuvent plus répondre en ligne.</div>
                     </div>
                     <div class="col-md-6 d-flex align-items-center">
-                        <div class="form-check form-switch">
-                            <input type="hidden" name="entries_visible" value="0">
-                            <input class="form-check-input" type="checkbox" role="switch" id="entries_visible" name="entries_visible" value="1"
-                                   @checked(old('entries_visible', $competition->entries_visible))>
-                            <label class="form-check-label fw-semibold" for="entries_visible">Afficher la liste des engagés sur la fiche publique</label>
-                            <div class="form-text">Prénom et initiale pour le public, nom complet pour les adhérents connectés.</div>
-                        </div>
+                        <p class="small text-muted mb-0">
+                            <i class="fas fa-lock me-1" aria-hidden="true"></i>
+                            Liste des engagés, épreuves, informations pratiques, covoiturage et documents réservés :
+                            visibles seulement par les familles des nageurs convoqués ou confirmés et par l'encadrement.
+                        </p>
                     </div>
                 </div>
             </div>

@@ -212,7 +212,6 @@ class CompetitionController extends Controller
 
         $data['is_published'] = $request->boolean('is_published');
         $data['description'] = \App\Support\HtmlSanitizer::clean($data['description'] ?? null);   // HTML de l'éditeur nettoyé
-        $data['entries_visible'] = $request->boolean('entries_visible');
 
         // Les tableaux sont enregistrés par syncChildren()
         return collect($data)->except(['groups', 'staff', 'sessions', 'new_documents', 'documents'])->all();

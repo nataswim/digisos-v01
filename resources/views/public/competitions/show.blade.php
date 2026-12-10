@@ -116,7 +116,7 @@
                                 @foreach ($engaged as $engage)
                                     <li class="col">
                                         <div class="border rounded p-2 h-100">
-                                            <span class="fw-semibold">{{ $isMember ? $engage->swimmer->full_name : $engage->swimmer->short_name }}</span>
+                                            <span class="fw-semibold">{{ $engage->swimmer->full_name }}</span>
                                             @if ($engage->sorted_entries->isNotEmpty())
                                                 <div class="small text-muted">
                                                     @foreach ($engage->sorted_entries as $entry)
@@ -219,12 +219,12 @@
                     </div>
                 </section>
 
-                {{-- Logistique (adhérents) --}}
+                {{-- Logistique : familles des nageurs convoqués ou confirmés, et encadrement --}}
                 <section class="card border-0 shadow-sm mb-4" aria-labelledby="titre-logistique">
                     <div class="card-body p-4">
                         <h2 id="titre-logistique" class="h6 fw-bold mb-3"><i class="fas fa-bus text-primary me-2" aria-hidden="true"></i>Informations pratiques</h2>
 
-                        @if (! $isMember)
+                        @if (! $concerned)
                             @include('public.competitions.partials.members-only', ['quoi' => 'Rendez-vous, transport, hébergement et repas'])
                         @elseif (! $competition->hasLogistics())
                             <p class="text-muted mb-0">Les informations de déplacement seront communiquées prochainement.</p>
@@ -293,14 +293,14 @@
                                     <li class="mb-2">
                                         <strong>{{ $personne->name }}</strong>
                                         <span class="text-muted small d-block">{{ $personne->role_label }}</span>
-                                        @if ($isMember && $personne->phone)
+                                        @if ($concerned && $personne->phone)
                                             <a href="tel:{{ $personne->phone_href }}" class="small"><i class="fas fa-phone me-1" aria-hidden="true"></i>{{ $personne->phone }}</a>
                                         @endif
                                     </li>
                                 @endforeach
                             </ul>
-                            @if (! $isMember && $competition->staff->contains(fn ($p) => $p->phone))
-                                <p class="small text-muted mt-2 mb-0"><i class="fas fa-lock me-1" aria-hidden="true"></i>Téléphones visibles par les adhérents connectés.</p>
+                            @if (! $concerned && $competition->staff->contains(fn ($p) => $p->phone))
+                                <p class="small text-muted mt-2 mb-0"><i class="fas fa-lock me-1" aria-hidden="true"></i>Téléphones visibles par les familles des nageurs engagés.</p>
                             @endif
                         @endif
                     </div>
@@ -328,7 +328,7 @@
                         @if ($hiddenDocuments)
                             <p class="small text-muted mt-2 mb-0">
                                 <i class="fas fa-lock me-1" aria-hidden="true"></i>
-                                {{ $hiddenDocuments }} document{{ $hiddenDocuments > 1 ? 's' : '' }} réservé{{ $hiddenDocuments > 1 ? 's' : '' }} aux adhérents
+                                {{ $hiddenDocuments }} document{{ $hiddenDocuments > 1 ? 's' : '' }} réservé{{ $hiddenDocuments > 1 ? 's' : '' }} aux familles des nageurs engagés
                                 @guest — <a href="{{ route('login') }}">se connecter</a>@endguest
                             </p>
                         @endif
