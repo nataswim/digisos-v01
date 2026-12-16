@@ -146,4 +146,22 @@ class CoachHrSimulationTest extends TestCase
         $this->actingAs($admin)->post(route('admin.coach-hr.simulations.store'), ['user_id' => $admin->id, 'title' => 'X', 'starts_on' => '2026-09-01', 'ends_on' => '2028-09-01'])
             ->assertSessionHasErrors(['user_id', 'ends_on']);
     }
+
+    public function test_carte_ressources_humaines_du_tableau_de_bord_du_comite(): void
+    {
+        $sansRh = $this->account('user', 'Membre');
+        CommitteeMember::create(['user_id' => $sansRh->id, 'function' => 'membre']);
+        $html = $this->actingAs($sansRh)->get(route('committee.dashboard'))->assertOk()
+            ->assertSeeInOrder(['Travail du comité', 'Ressources humaines', 'Créneaux', 'Calendrier', 'Liens utiles'])
+            ->assertDontSee(route('committee.hr.simulations.index'), false)->getContent();
+        // Créneaux et calendrier : pages du site public, dans un nouvel onglet
+        $this->assertMatchesRegularExpression('#href="' . preg_quote(route('schedule'), '#') . '" class="cd-nav-btn\s*"\s+target="_blank"#', $html);
+        $this->assertMatchesRegularExpression('#href="' . preg_quote(route('competitions.index'), '#') . '" class="cd-nav-btn\s*"\s+target="_blank"#', $html);
+
+        $avecRh = $this->account('user', 'Tresorier');
+        CommitteeMember::create(['user_id' => $avecRh->id, 'function' => 'tresorier', 'hr_access' => true]);
+        $this->actingAs($avecRh)->get(route('committee.dashboard'))->assertOk()
+            ->assertSeeInOrder(['Ressources humaines', 'Heures des coachs', 'Simulations de saison', 'Créneaux', 'Calendrier'])
+            ->assertSee('href="' . route('committee.hr.simulations.index') . '"', false)->assertSee('href="' . route('committee.hr.index') . '"', false);
+    }
 }

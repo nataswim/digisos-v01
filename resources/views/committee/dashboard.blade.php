@@ -110,6 +110,14 @@
         ['Travail du comité', 'fa-people-roof', '#e6f4ec', '#157a5a', collect($C::WORK)
             ->filter(fn ($w, $route) => Route::has($route) && ($route !== 'committee.hr.index' || \App\Support\CoachHr::canViewAll(auth()->user())))
             ->map(fn ($w, $route) => [$w[0], $w[1], route($route), '', false])->values()],
+        // Ressources humaines : heures et simulations (accès RH), créneaux et calendrier du site public
+        ['Ressources humaines', 'fa-user-clock', '#fde8ef', '#b0305c', collect([
+            ['Heures des coachs', 'fa-user-clock', 'committee.hr.index', true],
+            ['Simulations de saison', 'fa-calculator', 'committee.hr.simulations.index', true],
+            ['Créneaux', 'fa-clock', 'schedule', false],
+            ['Calendrier', 'fa-calendar-days', 'competitions.index', false],
+        ])->filter(fn ($l) => Route::has($l[2]) && (! $l[3] || \App\Support\CoachHr::canViewAll(auth()->user())))
+            ->map(fn ($l) => [$l[0], $l[1], route($l[2]), '', ! $l[3]])->values()],
         ['Liens utiles', 'fa-link', '#fff4dc', '#c27a00', collect($C::LINKS)->map(fn ($l) => [$l[0], $l[1], route($l[2]), '', true])],
         ['Site public', 'fa-globe', '#f1eaf7', '#7d3c98', collect([
             ['Modules du site', 'fa-table-cells', '#modules-du-site', '', false],
@@ -131,7 +139,7 @@
                 </div>
                 @if ($loop->first)
                     <p class="small text-muted mt-3 mb-0">
-                        <i class="fas fa-shield-halved me-1" aria-hidden="true"></i>Des chiffres seulement (prénoms et initiales sur « Nageurs par compétition ») : aucune coordonnée, aucune donnée financière.
+                        <i class="fas fa-shield-halved me-1" aria-hidden="true"></i>Aucune coordonnée d'adhérent (adresse, téléphone, e-mail) ni montant d'adhésion. Les noms figurent seulement sur « Liste des adhérents » et « Nageurs par compétition ».
                     </p>
                 @endif
             </section>
