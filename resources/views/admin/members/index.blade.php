@@ -24,7 +24,7 @@
         <div class="card-body d-flex flex-wrap gap-2 align-items-end">
             <div>
                 <label for="q" class="form-label small mb-1">Rechercher</label>
-                <input type="search" id="q" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Nom, prénom, e-mail, ville">
+                <input type="search" id="q" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Nom, prénom, e-mail, ville, n° de licence">
             </div>
             <div>
                 <label for="statut" class="form-label small mb-1">Statut</label>
@@ -44,7 +44,7 @@
                 <label for="filtre" class="form-label small mb-1">À surveiller</label>
                 <select id="filtre" name="filtre" class="form-select">
                     <option value="">—</option>
-                    @foreach (['dossier' => 'Dossier incomplet', 'reste' => 'Reste à payer', 'certificat' => 'Certificat à renouveler', 'attestation' => 'Attestation non remise', 'passsport' => "Pass'Sport", 'minicoach' => 'Mini-coachs', 'image' => "Droit à l'image refusé"] as $k => $l)
+                    @foreach (['dossier' => 'Dossier incomplet', 'reste' => 'Reste à payer', 'certificat' => 'Certificat à renouveler', 'attestation' => 'Attestation non remise', 'passsport' => "Pass'Sport", 'minicoach' => 'Mini-coachs', 'image' => "Droit à l'image refusé", 'sanslicence' => 'Sans licence FFN', 'sanscompte' => 'Sans compte sur le site'] as $k => $l)
                         <option value="{{ $k }}" @selected($filters['filtre'] === $k)>{{ $l }}</option>
                     @endforeach
                 </select>
@@ -79,13 +79,10 @@
                             <th scope="col">Situation</th>
                             <th scope="col">Statut</th>
                             <th scope="col" class="text-center" title="Dossier complet">Dossier</th>
-                            <th scope="col" class="text-center" title="Pass'Sport">P.S.</th>
-                            <th scope="col" class="text-center" title="Attestation de paiement remise">Attest.</th>
-                            <th scope="col" class="text-center" title="Mini-coach">M.C.</th>
                             <th scope="col" class="text-center" title="Droit à l'image">Image</th>
                             <th scope="col" class="text-center" title="Année du certificat médical">Certif.</th>
-                            <th scope="col" class="text-end">Montant</th>
-                            <th scope="col" class="text-end">Reste</th>
+                            <th scope="col">Licence FFN</th>
+                            <th scope="col" class="text-center" title="Compte sur le site (📱 : application installée avec les notifications)">Compte</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -101,21 +98,39 @@
                                 <td class="small">{{ M::SITUATIONS[$m->situation] ?? '' }}</td>
                                 <td><span class="badge bg-{{ $m->status_color }} {{ $m->status_color === 'warning' ? 'text-dark' : '' }}">{{ $m->status_label }}</span></td>
                                 <td class="text-center">@include('admin.members._yes', ['v' => $m->file_complete])</td>
-                                <td class="text-center">@include('admin.members._yes', ['v' => $m->pass_sport, 'neutral' => true])</td>
-                                <td class="text-center">@include('admin.members._yes', ['v' => $m->payment_certificate, 'neutral' => true])</td>
-                                <td class="text-center">@include('admin.members._yes', ['v' => $m->mini_coach, 'neutral' => true])</td>
                                 <td class="text-center">@include('admin.members._yes', ['v' => $p->image_rights])</td>
                                 <td class="text-center small {{ $alerte ? 'text-danger fw-bold' : '' }}" @if ($alerte) title="{{ $alerte }}" @endif>{{ $m->medical_certificate_year ?? '—' }}</td>
-                                <td class="text-end small text-nowrap">{{ M::money($m->amount_cents) }}@if ($m->discount_cents)<span class="d-block text-muted">remise {{ M::money($m->discount_cents) }}</span>@endif</td>
-                                <td class="text-end small text-nowrap {{ $m->due_cents > 0 && $m->status !== 'abandon' ? 'text-danger fw-bold' : 'text-success' }}">{{ $m->due_cents > 0 ? M::money($m->due_cents) : 'Soldé' }}</td>
+                                @php $lic = $licenses[$m->id] ?? null; $comptes = $accounts[$m->id]; $appli = $comptes->contains(fn ($u) => isset($withApp[$u->id])); @endphp
+                                <td class="small">
+                                    @if ($lic)
+                                        <span class="fw-semibold text-nowrap">{{ $lic->iuf }}</span>
+                                        <span class="d-block text-muted">{{ $lic->city ?: $p->city }}</span>
+                                    @elseif ($p->ffn_iuf)
+                                        <span class="text-nowrap">{{ $p->ffn_iuf }}</span>
+                                        <span class="badge bg-danger d-table mt-1" title="Aucune licence FFN importée pour la saison {{ substr($season, 5, 4) }}">Non licencié</span>
+                                        @if ($p->city)<span class="d-block text-muted">{{ $p->city }}</span>@endif
+                                    @else
+                                        <span class="badge bg-secondary">IUF manquant</span>
+                                        @if ($p->city)<span class="d-block text-muted">{{ $p->city }}</span>@endif
+                                    @endif
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    @if ($comptes->isNotEmpty())
+                                        <span title="{{ $comptes->map(fn ($u) => $u->display_name . ' (' . $u->email . ')')->implode(', ') }}">
+                                            <i class="fas fa-circle-check text-success" aria-hidden="true"></i>@if ($comptes->count() > 1)<small class="text-muted"> {{ $comptes->count() }}</small>@endif
+                                            <span class="visually-hidden">{{ $comptes->count() }} compte(s) : {{ $comptes->pluck('display_name')->implode(', ') }}</span>
+                                        </span>
+                                        @if ($appli)<span title="Application installée avec les notifications" class="ms-1"><i class="fas fa-mobile-screen text-primary" aria-hidden="true"></i><span class="visually-hidden">application</span></span>@endif
+                                    @else
+                                        <span class="text-muted" title="Aucun compte sur le site">—</span>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
                     <tfoot class="table-light">
                         <tr>
-                            <th scope="row" colspan="11">{{ $memberships->count() }} adhésion(s)</th>
-                            <td class="text-end fw-bold text-nowrap">{{ M::money($memberships->where('status', '!=', 'abandon')->sum('amount_cents')) }}</td>
-                            <td class="text-end fw-bold text-nowrap">{{ M::money($memberships->where('status', '!=', 'abandon')->sum(fn ($m) => $m->due_cents)) }}</td>
+                            <th scope="row" colspan="10">{{ $memberships->count() }} adhésion(s) · {{ count(array_intersect_key($licenses, $memberships->keyBy('id')->all())) }} licence(s) FFN · {{ $memberships->filter(fn ($m) => $accounts[$m->id]->isNotEmpty())->count() }} avec un compte</th>
                         </tr>
                     </tfoot>
                 </table>

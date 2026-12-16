@@ -30,10 +30,23 @@ class MemberController extends MembersArea
             'q' => trim((string) $request->query('q', '')),
             'statut' => array_key_exists($request->query('statut'), Membership::STATUSES) ? $request->query('statut') : null,
             'categorie' => $request->integer('categorie') ?: null,
-            'filtre' => in_array($request->query('filtre'), ['dossier', 'passsport', 'image', 'certificat', 'reste', 'minicoach', 'attestation'], true) ? $request->query('filtre') : null,
+            'filtre' => in_array($request->query('filtre'), ['dossier', 'passsport', 'image', 'certificat', 'reste', 'minicoach', 'attestation', 'sanslicence', 'sanscompte'], true) ? $request->query('filtre') : null,
         ];
 
         $memberships = $this->query($season, $f)->get();
+
+        // Licence FFN de la saison (saison FFN = année de fin) : par n° IUF, sinon nom + prénom + date de naissance
+        $licenses = $this->licensesFor($season, $memberships);
+        // Comptes du site (fiche nageur, sinon fiche adhérent) et application installée avec notifications
+        $accounts = $memberships->mapWithKeys(fn ($m) => [$m->id => $m->member->swimmer ? $m->member->swimmer->users : $m->member->users]);
+        $withApp = \App\Models\PushSubscription::whereIn('user_id', $accounts->flatten()->pluck('id')->unique())->distinct()->pluck('user_id')->flip();
+
+        if ($f['filtre'] === 'sanslicence') {
+            $memberships = $memberships->filter(fn ($m) => ! isset($licenses[$m->id]) && $m->status !== 'abandon');
+        }
+        if ($f['filtre'] === 'sanscompte') {
+            $memberships = $memberships->filter(fn ($m) => $accounts[$m->id]->isEmpty());
+        }
         if ($f['filtre'] === 'certificat') {
             $memberships = $memberships->filter(fn ($m) => $m->certificateAlert() !== null);
         }
@@ -49,7 +62,36 @@ class MemberController extends MembersArea
             'filters' => $f,
             'nextSeason' => Membership::nextSeason($season),
             'nextExists' => Membership::where('season', Membership::nextSeason($season))->exists(),
+            'licenses' => $licenses,
+            'accounts' => $accounts,
+            'withApp' => $withApp,
         ]);
+    }
+
+    /** Licences FFN de la saison pour chaque adhésion : [membership_id => FfnLicense]. */
+    private function licensesFor(string $season, Collection $memberships): array
+    {
+        $ffnSeason = (int) substr($season, 5, 4);
+        try {
+            $all = \App\Models\FfnLicense::where('season', $ffnSeason)->get(['id', 'iuf', 'last_name', 'first_name', 'birth_date', 'city', 'postal_code', 'license_type']);
+        } catch (\Throwable $e) {
+            return [];
+        }
+        $cle = fn ($v) => \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii(preg_replace('/[^\p{L}]/u', '', (string) $v)));
+        $byIuf = $all->keyBy(fn ($l) => (string) $l->iuf);
+        $byName = $all->keyBy(fn ($l) => $cle($l->last_name) . '|' . $cle($l->first_name) . '|' . $l->birth_date?->toDateString());
+
+        $out = [];
+        foreach ($memberships as $m) {
+            $p = $m->member;
+            $l = ($p->ffn_iuf ? $byIuf[(string) $p->ffn_iuf] ?? null : null)
+                ?? ($p->birth_date ? $byName[$cle($p->last_name) . '|' . $cle($p->first_name) . '|' . $p->birth_date->toDateString()] ?? null : null);
+            if ($l) {
+                $out[$m->id] = $l;
+            }
+        }
+
+        return $out;
     }
 
     public function create(Request $request): View
@@ -470,7 +512,7 @@ class MemberController extends MembersArea
     /** Adhésions de la saison avec filtres. */
     private function query(string $season, array $f)
     {
-        return Membership::with(['member.swimmer.groups', 'category', 'payments'])
+        return Membership::with(['member.swimmer.groups', 'member.swimmer.users', 'member.users', 'category', 'payments'])
             ->where('season', $season)
             ->when($f['statut'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($f['categorie'] ?? null, fn ($q, $c) => $q->where('member_category_id', $c))
@@ -481,7 +523,7 @@ class MemberController extends MembersArea
             ->when(($f['filtre'] ?? null) === 'image', fn ($q) => $q->whereHas('member', fn ($m) => $m->where('image_rights', false)))
             ->when(($f['q'] ?? '') !== '', fn ($q) => $q->whereHas('member', fn ($m) => $m->where(fn ($w) => $w
                 ->where('last_name', 'like', '%' . $f['q'] . '%')->orWhere('first_name', 'like', '%' . $f['q'] . '%')
-                ->orWhere('email', 'like', '%' . $f['q'] . '%')->orWhere('city', 'like', '%' . $f['q'] . '%'))));
+                ->orWhere('email', 'like', '%' . $f['q'] . '%')->orWhere('city', 'like', '%' . $f['q'] . '%')->orWhere('ffn_iuf', 'like', '%' . $f['q'] . '%'))));
     }
 
     private function season(Request $request): string

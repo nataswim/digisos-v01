@@ -154,6 +154,38 @@ class MembersModuleTest extends TestCase
         $this->get(route('admin.members.stats', ['saison' => self::SEASON]))->assertOk()->assertSee('RELEVE');
     }
 
+    public function test_index_licence_ffn_et_compte_sans_montants(): void
+    {
+        $lea = $this->member(['ffn_iuf' => '9000001']);
+        $paul = $this->member(['last_name' => 'Autre', 'first_name' => 'Paul', 'birth_date' => '2012-05-02', 'email' => 'autre@example.test', 'city' => 'Villefictive']);
+        $tom = $this->member(['last_name' => 'Dernier', 'first_name' => 'Tom', 'birth_date' => '2011-01-01', 'email' => 'tom@example.test', 'ffn_iuf' => '9000099']);
+        // Licences de la saison FFN 2027 (= 2026-2027) : Léa par son IUF, Paul par nom + prénom + date de naissance
+        \App\Models\FfnLicense::create(['season' => 2027, 'iuf' => '9000001', 'last_name' => 'TESTEUR', 'first_name' => 'Léa', 'birth_date' => '2014-03-15', 'city' => 'Communefictive']);
+        \App\Models\FfnLicense::create(['season' => 2027, 'iuf' => '9000002', 'last_name' => 'AUTRE', 'first_name' => 'Paul', 'birth_date' => '2012-05-02', 'city' => 'Autrecommune']);
+        \App\Models\FfnLicense::create(['season' => 2026, 'iuf' => '9000099', 'last_name' => 'DERNIER', 'first_name' => 'Tom', 'birth_date' => '2011-01-01', 'city' => 'Ancienne']);
+
+        // Compte : Léa a un compte (le sien, avec l'application), Paul et Tom non
+        $parent = $this->userWithRole('user');
+        $lea->linkAccount($parent, 'Mère');
+        \App\Models\PushSubscription::create(['user_id' => $parent->id, 'endpoint' => 'https://push.example.test/1', 'endpoint_hash' => hash('sha256', 'https://push.example.test/1'),
+            'public_key' => 'cle', 'auth_token' => 'auth']);
+
+        $this->actingAs($this->userWithRole('admin'));
+        $html = $this->get(route('admin.members.index', ['saison' => self::SEASON]))->assertOk()
+            ->assertSee('Licence FFN')->assertSee('Compte')
+            ->assertDontSee('>Montant<', false)->assertDontSee('>Reste<', false)->assertDontSee('>P.S.<', false)->assertDontSee('>Attest.<', false)->assertDontSee('>M.C.<', false)
+            ->assertSeeInOrder(['Paul', '9000002', 'Autrecommune'])
+            ->assertSeeInOrder(['Tom', '9000099', 'Non licencié'])
+            ->assertSeeInOrder(['Léa', '9000001', 'Communefictive', 'fa-circle-check', 'fa-mobile-screen'])
+            ->assertSee('3 adhésion(s) · 2 licence(s) FFN · 1 avec un compte')->getContent();
+        $this->assertSame(1, substr_count($html, 'fa-mobile-screen text-primary'));
+
+        $this->get(route('admin.members.index', ['saison' => self::SEASON, 'filtre' => 'sanslicence']))->assertSee('Tom')->assertDontSee('Paul')->assertDontSee('Léa');
+        $this->get(route('admin.members.index', ['saison' => self::SEASON, 'filtre' => 'sanscompte']))->assertSee('Paul')->assertSee('Tom')->assertDontSee('Testeur');
+        $this->get(route('admin.members.index', ['saison' => self::SEASON, 'q' => '9000099']))->assertSee('Tom')->assertDontSee('Paul');
+        $this->get(route('admin.members.index', ['saison' => self::SEASON, 'filtre' => 'reste']))->assertOk()->assertSee('Paul');
+    }
+
     public function test_import_preview_then_confirm(): void
     {
         $admin = $this->userWithRole('admin');
