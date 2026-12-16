@@ -167,4 +167,36 @@ class CommitteeSpaceTest extends TestCase
         CommitteeMember::create(['user_id' => $visiteur->id, 'function' => 'membre']);
         $this->actingAs($visiteur)->get(route('visitor.dashboard'))->assertOk()->assertSee('Vous êtes bénévole au comité directeur');
     }
+
+    public function test_liste_des_adherents_pour_tout_le_comite_sans_coordonnees(): void
+    {
+        $this->data();
+        Member::where('first_name', 'Zoé')->update(['email' => 'famille.zoe@example.test', 'phone1' => '0600000099', 'address' => '1 rue Imaginaire', 'ffn_iuf' => '9000001']);
+        \App\Models\FfnLicense::create(['season' => (int) substr($this->season, 5, 4), 'iuf' => '9000001', 'last_name' => 'FICTIF', 'first_name' => 'Zoé',
+            'birth_date' => '2014-03-01', 'city' => 'Bressuire', 'license_type' => 'Compétition']);
+        $groupe = \App\Models\PlanningGroup::create(['name' => 'Avenirs fictifs', 'slug' => 'avenirs-fictifs', 'section' => 'competition', 'is_active' => true, 'sort_order' => 1]);
+        PlanningSwimmer::where('first_name', 'Zoé')->first()->groups()->attach($groupe->id);
+
+        $membre = $this->account('user', 'Secretaire');
+        CommitteeMember::create(['user_id' => $membre->id, 'function' => 'secretaire']);
+
+        $this->actingAs($membre)->get(route('committee.dashboard'))->assertSee(route('committee.roster', ['saison' => $this->season]), false);
+        $this->get(route('committee.roster', ['saison' => $this->season]))->assertOk()
+            ->assertSee('Liste des adhérents')
+            ->assertSeeInOrder(['Marc EXEMPLE', '1980', 'Nouveau', 'Complet', '—', 'Non licencié'])
+            ->assertSeeInOrder(['Zoé FICTIF', '2014', 'mineur', 'Avenirs fictifs', 'Compétition', 'fa-circle-check', 'Bressuire'])
+            ->assertSee('1 · 1', false)
+            ->assertDontSee('famille.zoe@example.test')->assertDontSee('0600000099')->assertDontSee('1 rue Imaginaire')
+            ->assertDontSee('01/03/2014')->assertDontSee('€')->assertDontSee('150');
+        $this->assertTrue(CommitteeView::where('user_id', $membre->id)->where('page', 'roster')->exists());
+
+        // Filtres
+        $this->get(route('committee.roster', ['saison' => $this->season, 'licence' => 'non']))->assertSee('Marc EXEMPLE')->assertDontSee('Zoé FICTIF');
+        $this->get(route('committee.roster', ['saison' => $this->season, 'groupe' => $groupe->id]))->assertSee('Zoé FICTIF')->assertDontSee('Marc EXEMPLE');
+        $this->get(route('committee.roster', ['saison' => $this->season, 'compte' => 'oui']))->assertSee('Zoé FICTIF')->assertDontSee('Marc EXEMPLE');
+        $this->get(route('committee.roster', ['saison' => $this->season, 'q' => 'marc']))->assertSee('Marc EXEMPLE')->assertDontSee('Zoé FICTIF');
+
+        // Hors comité : refusé
+        $this->actingAs($this->account('coach'))->get(route('committee.roster'))->assertForbidden();
+    }
 }

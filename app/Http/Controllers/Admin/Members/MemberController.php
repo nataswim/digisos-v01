@@ -36,7 +36,7 @@ class MemberController extends MembersArea
         $memberships = $this->query($season, $f)->get();
 
         // Licence FFN de la saison (saison FFN = année de fin) : par n° IUF, sinon nom + prénom + date de naissance
-        $licenses = $this->licensesFor($season, $memberships);
+        $licenses = \App\Support\MemberLicenses::forMemberships($season, $memberships);
         // Comptes du site (fiche nageur, sinon fiche adhérent) et application installée avec notifications
         $accounts = $memberships->mapWithKeys(fn ($m) => [$m->id => $m->member->swimmer ? $m->member->swimmer->users : $m->member->users]);
         $withApp = \App\Models\PushSubscription::whereIn('user_id', $accounts->flatten()->pluck('id')->unique())->distinct()->pluck('user_id')->flip();
@@ -66,32 +66,6 @@ class MemberController extends MembersArea
             'accounts' => $accounts,
             'withApp' => $withApp,
         ]);
-    }
-
-    /** Licences FFN de la saison pour chaque adhésion : [membership_id => FfnLicense]. */
-    private function licensesFor(string $season, Collection $memberships): array
-    {
-        $ffnSeason = (int) substr($season, 5, 4);
-        try {
-            $all = \App\Models\FfnLicense::where('season', $ffnSeason)->get(['id', 'iuf', 'last_name', 'first_name', 'birth_date', 'city', 'postal_code', 'license_type']);
-        } catch (\Throwable $e) {
-            return [];
-        }
-        $cle = fn ($v) => \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii(preg_replace('/[^\p{L}]/u', '', (string) $v)));
-        $byIuf = $all->keyBy(fn ($l) => (string) $l->iuf);
-        $byName = $all->keyBy(fn ($l) => $cle($l->last_name) . '|' . $cle($l->first_name) . '|' . $l->birth_date?->toDateString());
-
-        $out = [];
-        foreach ($memberships as $m) {
-            $p = $m->member;
-            $l = ($p->ffn_iuf ? $byIuf[(string) $p->ffn_iuf] ?? null : null)
-                ?? ($p->birth_date ? $byName[$cle($p->last_name) . '|' . $cle($p->first_name) . '|' . $p->birth_date->toDateString()] ?? null : null);
-            if ($l) {
-                $out[$m->id] = $l;
-            }
-        }
-
-        return $out;
     }
 
     public function create(Request $request): View

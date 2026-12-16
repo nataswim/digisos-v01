@@ -12,7 +12,8 @@ use Illuminate\View\View;
 /**
  * Espace comité directeur : bilans chiffrés des données du site, par saison.
  * Accès : administrateurs et comptes autorisés par l'admin (Gate « access-committee »).
- * Uniquement des chiffres, sans nom d'adhérent ni donnée financière.
+ * Des chiffres, sans donnée financière. Noms d'adhérents : « Liste des adhérents » (nom complet, sans coordonnées,
+ * décision du club du 16/12/2026) et nageurs par compétition.
  */
 class CommitteeController extends Controller
 {
@@ -44,6 +45,7 @@ class CommitteeController extends Controller
     public const PAGES = [
         'dashboard' => ['Tableau de bord', 'fa-gauge-high'],
         'members' => ['Adhérents et licences', 'fa-address-book'],
+        'roster' => ['Liste des adhérents', 'fa-users'],
         'sport' => ['Sportif / compétition', 'fa-trophy'],
         'swimmers' => ['Nageurs par compétition', 'fa-person-swimming'],
         'attendance' => ['Assiduité', 'fa-clipboard-check'],
@@ -71,6 +73,72 @@ class CommitteeController extends Controller
     public function members(Request $request): View
     {
         return $this->page($request, 'members', fn ($s) => ['data' => $this->report->members($s)]);
+    }
+
+    /**
+     * Liste des adhérents de la saison (tous les membres du comité) : nom complet, année de naissance, catégorie,
+     * situation, statut, groupes, licence FFN, compte sur le site, commune. Jamais d'adresse, téléphone, e-mail,
+     * date de naissance complète, responsables légaux, observations ni montants. Pas d'export (impression seulement).
+     */
+    public function roster(Request $request): View
+    {
+        return $this->page($request, 'roster', function ($season) use ($request) {
+            $f = [
+                'q' => trim((string) $request->query('q', '')),
+                'categorie' => $request->integer('categorie') ?: null,
+                'statut' => array_key_exists((string) $request->query('statut'), Membership::STATUSES) ? $request->query('statut') : null,
+                'groupe' => $request->integer('groupe') ?: null,
+                'licence' => in_array($request->query('licence'), ['oui', 'non'], true) ? $request->query('licence') : null,
+                'compte' => in_array($request->query('compte'), ['oui', 'non'], true) ? $request->query('compte') : null,
+            ];
+
+            $all = Membership::where('season', $season)
+                ->with(['member.swimmer.groups', 'member.swimmer.users:id', 'member.users:id', 'category'])
+                ->get()
+                ->sortBy(fn ($m) => \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($m->member->last_name . ' ' . $m->member->first_name)))
+                ->values();
+            $licenses = \App\Support\MemberLicenses::forMemberships($season, $all);
+
+            $rows = $all->map(fn ($m) => [
+                'm' => $m,
+                'name' => trim($m->member->first_name . ' ' . mb_strtoupper((string) $m->member->last_name)),
+                'year' => $m->member->birth_date?->year,
+                'minor' => $m->member->isMinor($season),
+                'groups' => $m->member->swimmer?->groups ?? collect(),
+                'license' => $licenses[$m->id] ?? null,
+                'account' => ($m->member->swimmer ? $m->member->swimmer->users : $m->member->users)->isNotEmpty(),
+            ]);
+
+            $active = $rows->filter(fn ($r) => $r['m']->status !== 'abandon');
+            $stats = [
+                'total' => $active->count(),
+                'nouveaux' => $active->filter(fn ($r) => $r['m']->situation === 'nouveau')->count(),
+                'renouvellements' => $active->filter(fn ($r) => $r['m']->situation !== 'nouveau')->count(),
+                'licencies' => $active->filter(fn ($r) => $r['license'])->count(),
+                'mineurs' => $active->filter(fn ($r) => $r['minor'])->count(),
+                'majeurs' => $active->reject(fn ($r) => $r['minor'])->count(),
+                'comptes' => $active->filter(fn ($r) => $r['account'])->count(),
+                'abandons' => $rows->count() - $active->count(),
+            ];
+
+            $q = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($f['q']));
+            $rows = $rows
+                ->when($q !== '', fn ($c) => $c->filter(fn ($r) => str_contains(\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($r['name'])), $q)))
+                ->when($f['categorie'], fn ($c, $v) => $c->filter(fn ($r) => $r['m']->member_category_id === $v))
+                ->when($f['statut'], fn ($c, $v) => $c->filter(fn ($r) => $r['m']->status === $v))
+                ->when($f['groupe'], fn ($c, $v) => $c->filter(fn ($r) => $r['groups']->contains('id', $v)))
+                ->when($f['licence'], fn ($c, $v) => $c->filter(fn ($r) => (bool) $r['license'] === ($v === 'oui')))
+                ->when($f['compte'], fn ($c, $v) => $c->filter(fn ($r) => $r['account'] === ($v === 'oui')))
+                ->values();
+
+            return [
+                'rows' => $rows,
+                'stats' => $stats,
+                'filters' => $f,
+                'categories' => \App\Models\MemberCategory::ordered()->get(),
+                'groups' => \App\Models\PlanningGroup::active()->ordered()->get(),
+            ];
+        });
     }
 
     public function sport(Request $request): View

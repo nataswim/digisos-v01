@@ -323,6 +323,7 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
     ->controller(\App\Http\Controllers\Committee\CommitteeController::class)->group(function () {
         Route::get('/', 'dashboard')->name('dashboard');
         Route::get('/adherents', 'members')->name('members');
+        Route::get('/liste-des-adherents', 'roster')->name('roster');
         Route::get('/sportif', 'sport')->name('sport');
         Route::get('/nageurs-par-competition', 'swimmers')->name('swimmers');
         Route::get('/nageurs-par-competition/export.csv', 'swimmersCsv')->name('swimmers.csv');
