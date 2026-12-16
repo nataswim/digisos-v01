@@ -36,6 +36,7 @@ class CommitteeController extends Controller
         'committee.volunteers.index' => ['Fiches bénévoles', 'fa-id-badge'],
         'committee.suggestions.index' => ['Suggestions', 'fa-lightbulb'],
         'committee.documents.index' => ['Documents', 'fa-folder-open'],
+        'committee.spending.index' => ['Dépenses', 'fa-receipt'],
         'committee.deadlines.index' => ['Échéancier', 'fa-calendar-day'],
         'committee.ag.index' => ['Assemblée générale', 'fa-users-rectangle'],
         'committee.discussion.index' => ['Discussion', 'fa-comments'],

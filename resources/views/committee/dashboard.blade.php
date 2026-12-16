@@ -27,6 +27,14 @@
     </div>
 @endif
 
+@php $depensesAValider = \App\Models\Spending::where('status', 'a_valider')->where('created_by', '!=', auth()->id())->count(); @endphp
+@if ($depensesAValider)
+    <div class="alert alert-info cd-noprint" role="status">
+        <i class="fas fa-receipt me-1" aria-hidden="true"></i><strong>{{ $depensesAValider }} dépense(s) à valider</strong> ajoutée(s) par d'autres membres du comité.
+        <a href="{{ route('committee.spending.index', ['statut' => 'a_valider']) }}" class="ms-1">Voir les dépenses</a>
+    </div>
+@endif
+
 {{-- Travail du comité : prochaine réunion, votes à faire, mes actions --}}
 <div class="row g-3 mb-4">
     <div class="col-lg-4">

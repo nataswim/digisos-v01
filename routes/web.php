@@ -446,6 +446,27 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::delete('/{project}/benevoles/{slot}', 'destroySlot')->name('slots.destroy');
     });
 
+    // Dépenses du club : tout le comité (ajout, validation par un autre membre, payée) ; types et catégories : admin
+    Route::controller(\App\Http\Controllers\Committee\SpendingController::class)->prefix('depenses')->name('spending.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouvelle', 'create')->name('create');
+        Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+        Route::get('/export.csv', 'csv')->name('csv');
+        Route::get('/export.pdf', 'pdf')->name('pdf');
+        Route::put('/budget', 'budgets')->name('budgets');
+        Route::post('/reglages/{kind}', 'storeSetting')->whereIn('kind', ['type', 'categorie'])->name('settings.store');
+        Route::put('/reglages/{kind}/{id}', 'updateSetting')->whereIn('kind', ['type', 'categorie'])->whereNumber('id')->name('settings.update');
+        Route::delete('/reglages/{kind}/{id}', 'destroySetting')->whereIn('kind', ['type', 'categorie'])->whereNumber('id')->name('settings.destroy');
+        Route::get('/{spending}', 'show')->whereNumber('spending')->name('show');
+        Route::get('/{spending}/modifier', 'edit')->whereNumber('spending')->name('edit');
+        Route::put('/{spending}', 'update')->whereNumber('spending')->middleware('throttle:30,1')->name('update');
+        Route::delete('/{spending}', 'destroy')->whereNumber('spending')->name('destroy');
+        Route::post('/{spending}/decision', 'review')->whereNumber('spending')->name('review');
+        Route::post('/{spending}/paiement', 'pay')->whereNumber('spending')->name('pay');
+        Route::get('/{spending}/justificatifs/{file}', 'file')->whereNumber('spending')->whereNumber('file')->name('file');
+        Route::delete('/{spending}/justificatifs/{file}', 'destroyFile')->whereNumber('spending')->whereNumber('file')->name('file.destroy');
+    });
+
     Route::controller(\App\Http\Controllers\Committee\ToolsController::class)->group(function () {
         Route::get('/documents', 'documents')->name('documents.index');
         Route::post('/documents', 'storeDocument')->middleware('throttle:30,1')->name('documents.store');
