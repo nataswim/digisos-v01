@@ -88,6 +88,7 @@
                 <li><strong>Les chiffres clés</strong> de la saison, avec l'écart par rapport à la saison précédente.</li>
                 <li><strong>Projets en cours</strong> et leur avancement.</li>
                 <li><strong>Les cartes d'accès rapide</strong> : Bilans, Travail du comité, Ressources humaines, Liens utiles, Site public.</li>
+                <li>Tout en bas, <strong>« Qui a accès à cet espace »</strong> : les membres du comité et les administrateurs, avec leur fonction et leurs droits (accès RH, budget des dépenses, administration).</li>
             </ul>
             {!! $go('committee.dashboard', 'Ouvrir le tableau de bord') !!}
         </section>

@@ -57,4 +57,33 @@ class CommitteeGuideTest extends TestCase
 
         $this->actingAs($this->account('admin'))->get(route('committee.guide'))->assertOk()->assertSee('Comité directeur (accès)');
     }
+
+    public function test_carte_des_acces_a_l_espace_avec_les_droits(): void
+    {
+        $admin = $this->account('admin');
+        $tresorier = $this->account('user', 'tresorier');
+        $rh = $this->account('coach', 'membre');
+        CommitteeMember::where('user_id', $rh->id)->update(['hr_access' => true, 'granted_by' => $admin->id]);
+        $inactif = $this->account('user', 'secretaire');
+        $inactif->update(['status' => 'inactive']);
+
+        $html = $this->actingAs($tresorier)->get(route('committee.dashboard'))->assertOk()
+            ->assertSee('Qui a accès à cet espace')->assertSee('3 compte(s) actif(s)')
+            ->assertSee('Trésorier·e')->assertSee('Administrateur du site')->assertSee('compte inactif')
+            ->assertSee('par ' . $admin->display_name)
+            ->assertDontSee($rh->email)->assertDontSee($admin->email)
+            ->getContent();
+
+        // Ligne de chaque compte : nom, fonction, puis droits (bilans, RH, budget, administration)
+        $ligne = function (User $u) use ($html) {
+            preg_match('#<tr[^>]*>\s*<td class="fw-semibold">' . preg_quote($u->display_name, '#') . '.*?</tr>#s', $html, $m);
+            $this->assertNotEmpty($m, $u->display_name);
+
+            return substr_count($m[0], 'fa-check text-success');
+        };
+        $this->assertSame(2, $ligne($tresorier)); // bilans + budget
+        $this->assertSame(2, $ligne($rh));        // bilans + RH
+        $this->assertSame(4, $ligne($admin));     // tout
+        $this->assertSame(0, $ligne($inactif));
+    }
 }

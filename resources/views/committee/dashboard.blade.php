@@ -171,6 +171,49 @@
     <h2><i class="fas fa-arrow-up-right-from-square text-primary me-2" aria-hidden="true"></i>Les modules du site public</h2>
     @include('committee._modules')
 </div>
+
+{{-- Accès à l'espace : membres du comité et administrateurs, avec leurs droits --}}
+@php $ok = '<i class="fas fa-check text-success" aria-hidden="true"></i><span class="visually-hidden">oui</span>'; $no = '<span class="text-muted" aria-hidden="true">—</span><span class="visually-hidden">non</span>'; @endphp
+<div class="cd-card mt-4" id="acces-espace" style="height: auto;">
+    <h2><i class="fas fa-user-lock text-primary me-2" aria-hidden="true"></i>Qui a accès à cet espace</h2>
+    <p class="small text-muted">{{ $access->where('active', true)->count() }} compte(s) actif(s). Les accès et l'« Accès RH » sont donnés par un administrateur.</p>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-2 cd-table">
+            <thead>
+                <tr>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Fonction</th>
+                    <th scope="col">Rôle sur le site</th>
+                    <th scope="col" class="text-center">Bilans et travail du comité</th>
+                    <th scope="col" class="text-center">Accès RH</th>
+                    <th scope="col" class="text-center">Budget des dépenses</th>
+                    <th scope="col" class="text-center">Administration</th>
+                    <th scope="col">Accès depuis</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($access as $a)
+                    <tr class="{{ $a['active'] ? '' : 'text-muted' }}">
+                        <td class="fw-semibold">{{ $a['name'] }}@unless ($a['active'])<span class="badge text-bg-light border ms-1">compte inactif</span>@endunless</td>
+                        <td>{{ $a['function'] }}</td>
+                        <td class="small">{{ $a['role'] ?? '—' }}</td>
+                        <td class="text-center">{!! $a['active'] ? $ok : $no !!}</td>
+                        <td class="text-center">{!! $a['active'] && $a['hr'] ? $ok : $no !!}</td>
+                        <td class="text-center">{!! $a['active'] && $a['budget'] ? $ok : $no !!}</td>
+                        <td class="text-center">{!! $a['active'] && $a['admin'] ? $ok : $no !!}</td>
+                        <td class="small">@if ($a['since']){{ $a['since']->format('d/m/Y') }}@if ($a['grantor'])<span class="d-block text-muted">par {{ $a['grantor'] }}</span>@endif @else <span class="text-muted">administrateur</span>@endif</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <ul class="small text-muted mb-0 ps-3">
+        <li><strong>Bilans et travail du comité</strong> : tout l'espace (bilans, liste des adhérents, réunions, votes, projets, documents, dépenses, frais des coachs…).</li>
+        <li><strong>Accès RH</strong> : heures des coachs et simulations de saison.</li>
+        <li><strong>Budget des dépenses</strong> : fixer le budget par catégorie (président·e, trésorier·e, trésorier·e adjoint·e).</li>
+        <li><strong>Administration</strong> : gestion des accès, types et catégories de dépenses, remboursement des frais des coachs, annulation d'un paiement.</li>
+    </ul>
+</div>
 @endsection
 
 @push('styles')

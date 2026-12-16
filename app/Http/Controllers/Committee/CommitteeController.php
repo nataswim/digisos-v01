@@ -78,7 +78,37 @@ class CommitteeController extends Controller
             'critical' => \App\Models\CommitteeSuggestion::where('type', 'critique')->whereIn('status', ['new', 'study', 'action'])->count(),
             'projects' => \App\Models\CommitteeProject::where('status', '!=', 'termine')->with('tasks:id,committee_project_id,status')->orderBy('event_date')->get(),
             'polls' => \App\Models\CommitteePoll::open()->whereDoesntHave('votes', fn ($q) => $q->where('user_id', $me))->orderBy('closes_at')->get(),
-        ]]);
+        ], 'access' => $this->accessList()]);
+    }
+
+    /**
+     * Qui a accès à l'espace et avec quels droits : membres du comité (fonction, accès RH, budget des dépenses)
+     * et administrateurs du site (accès complet). Nom et fonction seulement, pas de coordonnées.
+     */
+    private function accessList(): \Illuminate\Support\Collection
+    {
+        $order = array_flip(array_keys(\App\Models\CommitteeMember::FUNCTIONS));
+        $members = \App\Models\CommitteeMember::with(['user.role', 'grantor'])->get()->filter(fn ($m) => $m->user);
+        $adminRole = \App\Models\Role::where('slug', 'admin')->value('id');
+        $admins = $adminRole ? \App\Models\User::with('role')->where('role_id', $adminRole)->whereNotIn('id', $members->pluck('user_id'))->get() : collect();
+        $budget = \App\Http\Controllers\Committee\SpendingController::BUDGET_FUNCTIONS;
+
+        $row = fn (\App\Models\User $u, ?\App\Models\CommitteeMember $m) => [
+            'name' => $u->display_name,
+            'function' => $m?->function_label ?? 'Administrateur du site',
+            'role' => $u->role?->display_name ?: $u->role?->name,
+            'active' => $u->status === 'active',
+            'admin' => $u->hasRole('admin'),
+            'hr' => $u->hasRole('admin') || (bool) $m?->hr_access,
+            'budget' => $u->hasRole('admin') || in_array($m?->function, $budget, true),
+            'since' => $m?->created_at,
+            'grantor' => $m?->grantor?->display_name,
+            'sort' => sprintf('%d %02d %s', $m ? 0 : 1, $m ? ($order[$m->function] ?? 99) : 0, \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($u->last_name . ' ' . $u->first_name))),
+        ];
+
+        return $members->map(fn ($m) => $row($m->user, $m))
+            ->concat($admins->map(fn ($u) => $row($u, null)))
+            ->sortBy('sort')->values();
     }
 
     public function members(Request $request): View

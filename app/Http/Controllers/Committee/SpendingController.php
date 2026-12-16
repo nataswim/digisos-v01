@@ -36,7 +36,7 @@ class SpendingController extends Controller
 {
     private const DISK = 'local';            // storage/app/private
 
-    private const BUDGET_FUNCTIONS = ['president', 'tresorier', 'tresorier_adjoint'];
+    public const BUDGET_FUNCTIONS = ['president', 'tresorier', 'tresorier_adjoint'];
 
     public function index(Request $request): View
     {
