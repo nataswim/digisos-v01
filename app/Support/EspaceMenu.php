@@ -421,9 +421,11 @@ class EspaceMenu
         return [
             ['items' => [
                 ['Tableau de bord', 'fa-gauge-high', 'committee.dashboard', ['committee.dashboard']],
+                ['Mode d\'emploi', 'fa-circle-question', 'committee.guide', ['committee.guide']],
             ]],
             ['heading' => 'Bilans', 'items' => [
                 ['Adhérents et licences', 'fa-address-book', 'committee.members', ['committee.members']],
+                ['Liste des adhérents', 'fa-users', 'committee.roster', ['committee.roster']],
                 ['Sportif / compétition', 'fa-trophy', 'committee.sport', ['committee.sport']],
                 ['Nageurs par compétition', 'fa-person-swimming', 'committee.swimmers', ['committee.swimmers']],
                 ['Assiduité', 'fa-clipboard-check', 'committee.attendance', ['committee.attendance']],

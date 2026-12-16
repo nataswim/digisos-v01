@@ -322,6 +322,7 @@ Route::middleware(['auth', 'verified'])->prefix('stats')->name('stats.')->group(
 Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-directeur')->name('committee.')
     ->controller(\App\Http\Controllers\Committee\CommitteeController::class)->group(function () {
         Route::get('/', 'dashboard')->name('dashboard');
+        Route::get('/mode-d-emploi', 'guide')->name('guide');
         Route::get('/adherents', 'members')->name('members');
         Route::get('/liste-des-adherents', 'roster')->name('roster');
         Route::get('/sportif', 'sport')->name('sport');

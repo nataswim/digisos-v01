@@ -55,6 +55,16 @@ class CommitteeController extends Controller
 
     public function __construct(private CommitteeReport $report) {}
 
+    /** Mode d'emploi de l'espace (membres du comité et admins seulement, comme tout l'espace). */
+    public function guide(Request $request): View
+    {
+        return view('committee.guide', [
+            'membership' => $request->user()->committeeMembership,
+            'hrAccess' => \App\Support\CoachHr::canViewAll($request->user()),
+            'isAdmin' => $request->user()->hasRole('admin'),
+        ]);
+    }
+
     public function dashboard(Request $request): View
     {
         $me = $request->user()->id;

@@ -5,6 +5,12 @@
 @section('content')
 @include('committee._head')
 
+<div class="cd-guide-strip cd-noprint mb-3">
+    <i class="fas fa-circle-question" aria-hidden="true"></i>
+    <span class="me-auto">Première visite ou besoin d'un rappel ? Le mode d'emploi explique chaque page de l'espace, pas à pas.</span>
+    <a href="{{ route('committee.guide') }}" class="btn btn-sm btn-outline-primary">Lire le mode d'emploi</a>
+</div>
+
 {{-- Alertes : fiche bénévole à valider, situations critiques en cours --}}
 @if ($work['profile']?->state() === 'to_validate')
     <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center cd-noprint" role="status">
@@ -166,3 +172,10 @@
     @include('committee._modules')
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .cd-guide-strip { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: .6rem .9rem; border-radius: .6rem; background: #eef5fb; border: 1px solid #cfe2f3; font-size: .9rem; }
+    .cd-guide-strip > .fa-circle-question { color: #2f80b8; font-size: 1.1rem; }
+</style>
+@endpush
