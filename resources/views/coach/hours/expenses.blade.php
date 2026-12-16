@@ -50,7 +50,7 @@
             <h2 id="titre-ajouter" class="h5 fw-bold mb-3">Ajouter un déplacement ou des frais</h2>
             <form method="POST" action="{{ route('coach.hours.expenses.store') }}" class="hr-form">
                 @csrf
-                @include('coach.hours._expense-fields', ['x' => null, 'date' => $newDate, 'p' => 'new'])
+                @include('coach.hours._expense-fields', ['x' => null, 'date' => $newDate, 'p' => 'new', 'competitions' => $competitions])
                 <button class="btn btn-primary mt-3">Ajouter</button>
             </form>
             <p class="small text-muted mt-2 mb-0">
@@ -82,20 +82,23 @@
                                 <tr id="frais-{{ $x->id }}">
                                     <td class="text-nowrap">{{ $x->date->format('d/m') }}</td>
                                     <td><strong>{{ $x->reason }}</strong>@if ($x->route)<br><span class="small text-muted">{{ $x->route }}</span>@endif @if ($x->comment)<br><span class="small text-muted">{{ $x->comment }}</span>@endif</td>
-                                    <td class="text-end text-nowrap">{{ $x->km ? $km($x->km) . ' km' : '–' }}@if ($x->km)<br><span class="small text-muted">{{ H::euros($x->kmCents()) }}</span>@endif</td>
+                                    <td class="text-end text-nowrap">{{ $x->km ? $x->kmLabel() : '–' }}@if ($x->km)<br><span class="small text-muted">{{ $x->round_trip ? $km($x->km) . ' km · ' : '' }}{{ H::euros($x->kmCents()) }}</span>@endif</td>
                                     <td class="text-end small">
                                         @if ($x->meals){{ $x->meals }} repas · {{ H::euros($x->mealCents()) }}@endif
                                         @if ($x->nights || $x->lodging_cents)<br>{{ $x->nights }} nuit(s) · {{ H::euros($x->lodging_cents) }}@endif
                                         @if (! $x->meals && ! $x->nights && ! $x->lodging_cents) – @endif
                                     </td>
                                     <td class="small">{{ $x->other_cents ? ($x->other_label ?: 'Autres frais') . ' · ' . H::euros($x->other_cents) : '–' }}</td>
-                                    <td class="text-end fw-bold text-nowrap">{{ H::euros($x->totalCents()) }}</td>
+                                    <td class="text-end fw-bold text-nowrap">{{ H::euros($x->totalCents()) }}@if ($x->isReimbursed())<br><span class="badge text-bg-success fw-normal">Remboursé le {{ $x->reimbursed_on->format('d/m/Y') }}</span>@endif</td>
                                     <td class="text-end">
+                                        @if ($x->isReimbursed())
+                                            <span class="small text-muted" title="Frais remboursés : plus modifiables"><i class="fas fa-lock" aria-hidden="true"></i><span class="visually-hidden">Frais remboursés, plus modifiables</span></span>
+                                        @else
                                         <details class="hr-edit">
                                             <summary class="btn btn-sm btn-link py-0">Modifier<span class="visually-hidden"> : {{ $x->reason }} du {{ $x->date->format('d/m') }}</span></summary>
                                             <form method="POST" action="{{ route('coach.hours.expenses.update', $x) }}" class="hr-form mt-2 text-start">
                                                 @csrf @method('PUT')
-                                                @include('coach.hours._expense-fields', ['x' => $x, 'date' => $x->date, 'p' => 'x' . $x->id])
+                                                @include('coach.hours._expense-fields', ['x' => $x, 'date' => $x->date, 'p' => 'x' . $x->id, 'competitions' => $competitions])
                                                 <div class="d-flex gap-2 mt-2">
                                                     <button class="btn btn-sm btn-primary">Enregistrer</button>
                                                     <button form="del-x{{ $x->id }}" class="btn btn-sm btn-outline-danger">Supprimer</button>
@@ -103,6 +106,7 @@
                                             </form>
                                             <form id="del-x{{ $x->id }}" method="POST" action="{{ route('coach.hours.expenses.destroy', $x) }}" onsubmit="return confirm('Supprimer ces frais ?');">@csrf @method('DELETE')</form>
                                         </details>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach

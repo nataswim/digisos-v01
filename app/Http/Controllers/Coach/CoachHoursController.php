@@ -208,6 +208,9 @@ class CoachHoursController extends Controller
             'totals' => $this->report->totals(collect(), $list),
             'newDate' => $date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? Carbon::parse($date) : today(),
             'rates' => ['km' => CoachHr::rate('km'), 'meal' => CoachHr::rate('meal')],
+            // Compétitions proposées dans le formulaire : des 6 derniers mois aux 3 prochains
+            'competitions' => \App\Models\Competition::whereBetween('starts_on', [today()->subMonths(6), today()->addMonths(3)])
+                ->orderByDesc('starts_on')->get(['id', 'title', 'starts_on', 'city']),
         ]);
     }
 
@@ -225,6 +228,9 @@ class CoachHoursController extends Controller
     {
         $user = $this->tracked($request);
         abort_unless($expense->user_id === $user->id, 403);
+        if ($expense->isReimbursed()) {
+            return back()->with('error', 'Ces frais ont été remboursés le ' . $expense->reimbursed_on->format('d/m/Y') . ' : ils ne peuvent plus être modifiés.');
+        }
         $expense->update($this->expenseData($request)); // taux d'origine conservés
 
         return back()->with('success', 'Frais modifiés.');
@@ -234,6 +240,9 @@ class CoachHoursController extends Controller
     {
         $user = $this->tracked($request);
         abort_unless($expense->user_id === $user->id, 403);
+        if ($expense->isReimbursed()) {
+            return back()->with('error', 'Ces frais ont été remboursés : ils ne peuvent plus être supprimés.');
+        }
         $expense->delete();
 
         return back()->with('success', 'Frais supprimés.');
@@ -246,6 +255,9 @@ class CoachHoursController extends Controller
             'reason' => ['required', 'string', 'max:200'],
             'route' => ['nullable', 'string', 'max:200'],
             'km' => ['nullable', 'numeric', 'min:0', 'max:5000'],
+            'km_one_way' => ['nullable', 'numeric', 'min:0', 'max:2500'],
+            'round_trip' => ['nullable', 'boolean'],
+            'competition_id' => ['nullable', 'integer', 'exists:competitions,id'],
             'meals' => ['nullable', 'integer', 'min:0', 'max:50'],
             'nights' => ['nullable', 'integer', 'min:0', 'max:30'],
             'lodging' => ['nullable', 'numeric', 'min:0', 'max:10000'],
@@ -254,9 +266,15 @@ class CoachHoursController extends Controller
             'comment' => ['nullable', 'string', 'max:500'],
         ], ['reason.required' => 'Indiquez le motif (ex. : compétition à Niort).']);
 
+        // Km aller (× 2 si aller-retour) ; l'ancien champ « km » total reste accepté
+        $oneWay = isset($data['km_one_way']) ? (float) $data['km_one_way'] : null;
+        $roundTrip = $oneWay !== null && $request->boolean('round_trip');
+        $km = $oneWay !== null ? $oneWay * ($roundTrip ? 2 : 1) : (float) ($data['km'] ?? 0);
+
         return [
             'date' => $data['date'], 'reason' => $data['reason'], 'route' => $data['route'] ?? null,
-            'km' => (float) ($data['km'] ?? 0), 'meals' => (int) ($data['meals'] ?? 0), 'nights' => (int) ($data['nights'] ?? 0),
+            'km' => $km, 'km_one_way' => $oneWay ?: null, 'round_trip' => $roundTrip && $oneWay > 0,
+            'competition_id' => $data['competition_id'] ?? null, 'meals' => (int) ($data['meals'] ?? 0), 'nights' => (int) ($data['nights'] ?? 0),
             'lodging_cents' => (int) round(((float) ($data['lodging'] ?? 0)) * 100),
             'other_label' => $data['other_label'] ?? null, 'other_cents' => (int) round(((float) ($data['other'] ?? 0)) * 100),
             'comment' => $data['comment'] ?? null,

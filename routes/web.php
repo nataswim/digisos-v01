@@ -329,6 +329,11 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::get('/nageurs-par-competition/export.csv', 'swimmersCsv')->name('swimmers.csv');
         Route::get('/nageurs-par-competition/{competition}/bilan.pdf', 'swimmersPdf')->name('swimmers.pdf');
         Route::get('/assiduite', 'attendance')->name('attendance');
+        // Frais des coachs : tout le comité (lecture) ; « Remboursé le » : administrateurs
+        Route::get('/frais-coachs', [\App\Http\Controllers\Committee\CoachExpensesController::class, 'index'])->name('expenses.index');
+        Route::get('/frais-coachs/pdf', [\App\Http\Controllers\Committee\CoachExpensesController::class, 'pdf'])->name('expenses.pdf');
+        Route::get('/frais-coachs/export.csv', [\App\Http\Controllers\Committee\CoachExpensesController::class, 'csv'])->name('expenses.csv');
+        Route::put('/frais-coachs/remboursement', [\App\Http\Controllers\Committee\CoachExpensesController::class, 'reimburse'])->name('expenses.reimburse');
         Route::get('/vie-du-club', 'club')->name('club');
     });
 

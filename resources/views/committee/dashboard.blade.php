@@ -114,10 +114,11 @@
         ['Ressources humaines', 'fa-user-clock', '#fde8ef', '#b0305c', collect([
             ['Heures des coachs', 'fa-user-clock', 'committee.hr.index', true],
             ['Simulations de saison', 'fa-calculator', 'committee.hr.simulations.index', true],
-            ['Créneaux', 'fa-clock', 'schedule', false],
-            ['Calendrier', 'fa-calendar-days', 'competitions.index', false],
+            ['Frais des coachs', 'fa-car-side', 'committee.expenses.index', false, false],
+            ['Créneaux', 'fa-clock', 'schedule', false, true],
+            ['Calendrier', 'fa-calendar-days', 'competitions.index', false, true],
         ])->filter(fn ($l) => Route::has($l[2]) && (! $l[3] || \App\Support\CoachHr::canViewAll(auth()->user())))
-            ->map(fn ($l) => [$l[0], $l[1], route($l[2]), '', ! $l[3]])->values()],
+            ->map(fn ($l) => [$l[0], $l[1], route($l[2]), '', $l[4] ?? false])->values()],
         ['Liens utiles', 'fa-link', '#fff4dc', '#c27a00', collect($C::LINKS)->map(fn ($l) => [$l[0], $l[1], route($l[2]), '', true])],
         ['Site public', 'fa-globe', '#f1eaf7', '#7d3c98', collect([
             ['Modules du site', 'fa-table-cells', '#modules-du-site', '', false],
