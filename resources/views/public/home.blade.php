@@ -73,15 +73,6 @@
         ],
     ];
 
-    // Accès rapides
-    $raccourcis = [
-        ['icon' => 'fa-clipboard-list', 'titre' => 'Infos pratiques',   'url' => route('public.fiches.index')],
-        ['icon' => 'fa-play-circle',    'titre' => 'Au fil de l\'eau',  'url' => route('public.videos.index')],
-        ['icon' => 'fa-images',         'titre' => 'Galeries photo',    'url' => route('galleries.index')],
-        ['icon' => 'fa-file-download',  'titre' => 'Ressources',        'url' => route('ebook.index')],
-        ['icon' => 'fa-swimming-pool',  'titre' => 'Installations',     'url' => route('public.installations.index')],
-        ['icon' => 'fa-life-ring',      'titre' => 'Guide du site',     'url' => route('guide')],
-    ];
 @endphp
 
 
@@ -266,35 +257,39 @@
             @endforeach
         </div>
 
-        <div class="text-center mt-5">
-            <a href="{{ route('pricing') }}" class="btn btn-primary btn-lg home-btn">
-                <i class="fas fa-euro-sign me-2" aria-hidden="true"></i>Tarifs et inscription
+    </div>
+</section>
+
+
+<!-- Accès rapides : carte noire et bouton jaune vers « Toutes les rubriques » -->
+<section id="acces-rapides" class="anchor-section py-5 bg-white">
+    <div class="container-lg">
+        <div class="home-sections-card">
+            <div class="home-sections-card__text">
+                <h2 class="fw-bold mb-2">Accès rapides</h2>
+                <p class="mb-0">Le club, les créneaux, la compétition, la vie du club, les partenaires, votre compte : toutes les pages du site classées par thème.</p>
+            </div>
+            <a href="{{ route('sections') }}" class="home-sections-card__btn">
+                Toutes les sections du site <span aria-hidden="true">→</span>
             </a>
         </div>
     </div>
 </section>
 
-
-<!-- Accès rapides -->
-<section id="acces-rapides" class="anchor-section py-5 bg-white">
-    <div class="container-lg">
-        <header class="text-center mb-5">
-            <h2 class="display-6 fw-bold mb-3">Accès rapides</h2>
-            <p class="lead text-muted">Toutes les rubriques du site en un clic</p>
-        </header>
-
-        <div class="row g-3 justify-content-center">
-            @foreach ($raccourcis as $raccourci)
-                <div class="col-6 col-md-4 col-lg-2">
-                    <a href="{{ $raccourci['url'] }}" class="home-quick-link card border-0 shadow-sm h-100 text-center text-decoration-none p-3">
-                        <i class="fas {{ $raccourci['icon'] }} fa-2x text-primary mb-2" aria-hidden="true"></i>
-                        <span class="fw-semibold text-dark">{{ $raccourci['titre'] }}</span>
-                    </a>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
+@push('styles')
+<style>
+    .home-sections-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem;
+        background: #000; color: #fff; border-radius: 1rem; padding: 2rem 2.25rem; border-left: 8px solid #efa525; box-shadow: 0 1rem 2rem rgb(0 0 0 / 15%); }
+    .home-sections-card h2 { color: #fff; font-size: clamp(1.5rem, 3vw, 2rem); }
+    .home-sections-card p { color: #d6d6d6; max-width: 38rem; }
+    .home-sections-card__btn { display: inline-flex; align-items: center; gap: .6rem; background: #efa525; color: #1c2111; font-weight: 800; font-size: 1.15rem;
+        padding: .9rem 1.6rem; border-radius: .75rem; text-decoration: none; transition: background-color .15s, transform .15s; }
+    .home-sections-card__btn:hover, .home-sections-card__btn:focus-visible { background: #ffc94d; color: #000; transform: translateY(-2px); }
+    .home-sections-card__btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .home-sections-card__btn { transition: none; } .home-sections-card__btn:hover { transform: none; } }
+    @media (max-width: 575.98px) { .home-sections-card { padding: 1.5rem 1.25rem; } .home-sections-card__btn { width: 100%; justify-content: center; } }
+</style>
+@endpush
 
 
 <!-- Nous rejoindre -->
@@ -497,25 +492,11 @@
         }
     }
 
-    /* Tuiles d'accès rapide */
-    .home-quick-link {
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .home-quick-link:hover,
-    .home-quick-link:focus {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 20px rgba(47, 128, 184, 0.18) !important;
-    }
-
     @media (prefers-reduced-motion: reduce) {
-        .home-quick-link,
         .home-partners-logo {
             transition: none;
         }
 
-        .home-quick-link:hover,
-        .home-quick-link:focus,
         .home-partners-logo:hover,
         .home-partners-logo:focus {
             transform: none;

@@ -105,6 +105,8 @@ Route::get('/guide-utilisation',         [PublicController::class, 'guide'])->na
 Route::get('/contact',                   [PublicController::class, 'contact'])->name('contact');
 Route::post('/contact',                  [PublicController::class, 'contactSend'])->middleware('throttle:5,1')->name('contact.send');
 Route::get('/revue-de-presse',           [PublicController::class, 'press'])->name('press');
+// Toutes les rubriques : les pages du site classées par thème (lien depuis l'accueil et le pied de page)
+Route::view('/toutes-les-rubriques', 'public.sections')->name('sections');
 
 // ========== PLANNING (module Planning, géré dans l'administration) ==========
 Route::get('/groupes-et-horaires', PublicPlanningController::class)->name('schedule');

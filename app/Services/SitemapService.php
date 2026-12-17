@@ -97,6 +97,7 @@ class SitemapService
         'ebook.index'                => [0.6, 'monthly'],
         'links.index'                => [0.5, 'monthly'],
         'press'                      => [0.6, 'monthly'],
+        'sections'                   => [0.5, 'monthly'],
         'contact'                    => [0.6, 'yearly'],
         'legal'                      => [0.2, 'yearly'],
         'privacy'                    => [0.2, 'yearly'],

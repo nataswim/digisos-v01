@@ -205,6 +205,7 @@
                     <li><a href="{{ route('privacy') }}">Confidentialité</a></li>
                     <li><a href="{{ route('cookies') }}">Cookies</a></li>
                     <li><a href="{{ route('accessibility') }}">Accessibilité</a></li>
+                    <li><a href="{{ route('sections') }}">Toutes les rubriques</a></li>
                     @if (! empty($gaId))
                         <li><a href="{{ route('cookies') }}" data-cookie-settings>Gérer les cookies</a></li>
                     @endif
