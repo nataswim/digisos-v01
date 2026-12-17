@@ -392,6 +392,7 @@ class EspaceMenu
                     ['Records du club', 'fa-medal', 'records.index'],
                     ['Ranking du club', 'fa-ranking-star', 'club-rankings.index'],
                     ['Boutique', 'fa-shopping-bag', 'shop.index'],
+                    ['Guide d\'utilisation', 'fa-life-ring', 'guide'],
                 ]],
             ]],
         ];

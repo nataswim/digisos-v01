@@ -102,6 +102,8 @@ Route::get('/mentions-legales',          [PublicController::class, 'legal'])->na
 Route::get('/politique-confidentialite', [PublicController::class, 'privacy'])->name('privacy');
 Route::get('/plans-inscription',         [PublicController::class, 'pricing'])->name('pricing');
 Route::get('/guide-utilisation',         [PublicController::class, 'guide'])->name('guide');
+Route::view('/guide-utilisation/coachs', 'public.guides.coachs')->name('guide.coaches');
+Route::view('/guide-utilisation/comite-directeur', 'public.guides.comite')->name('guide.committee');
 Route::get('/contact',                   [PublicController::class, 'contact'])->name('contact');
 Route::post('/contact',                  [PublicController::class, 'contactSend'])->middleware('throttle:5,1')->name('contact.send');
 Route::get('/revue-de-presse',           [PublicController::class, 'press'])->name('press');

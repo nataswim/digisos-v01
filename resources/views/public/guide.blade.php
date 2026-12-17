@@ -1,617 +1,107 @@
 @extends('layouts.public')
 
-@section('title', 'Guide d\'utilisation du site')
-@section('meta_description', 'Mode d\'emploi du site du CNBB : trouver une information, créer un compte, accéder aux contenus réservés aux membres, gérer son profil. Réponses aux questions fréquentes.')
+@section('title', 'Guide d\'utilisation : adhérents et familles')
+@section('meta_description', 'Guide pas à pas pour les adhérents et les familles du CNBB : créer son compte, installer l\'application, répondre aux convocations, annoncer ses présences aux séances. Questions fréquentes.')
 
 @section('content')
-
 @php
-    // Lien "Mon espace" adapté au rôle de la personne connectée
-    $dashboardRoute = null;
+    $r = fn (string $name) => Route::has($name) ? route($name) : '#';
 
-    if (auth()->check()) {
-        $dashboardRoute = match (auth()->user()->role?->slug) {
-            'admin'  => route('admin.dashboard'),
-            'editor' => route('editor.dashboard'),
-            'coach'  => route('coach.dashboard'),
-            'user'   => route('user.dashboard'),
-            default  => route('visitor.dashboard'),
-        };
-    }
-
-    // Sommaire de la page
-    $sommaire = [
-        ['id' => 'premiers-pas', 'icon' => 'fa-shoe-prints',      'label' => 'Premiers pas'],
-        ['id' => 'acces',        'icon' => 'fa-user-check',       'label' => 'Avec ou sans compte'],
-        ['id' => 'rubriques',    'icon' => 'fa-compass',          'label' => 'Les rubriques'],
-        ['id' => 'mon-espace',   'icon' => 'fa-user-circle',      'label' => 'Mon espace'],
-        ['id' => 'recherche',    'icon' => 'fa-search',           'label' => 'Recherche'],
-        ['id' => 'faq',          'icon' => 'fa-question-circle',  'label' => 'Questions fréquentes'],
-    ];
-
-    // Étapes pour bien démarrer
-    $etapes = [
-        [
-            'couleur' => 'primary',
-            'titre'   => 'Explorez librement',
-            'texte'   => 'La vie du club, les infos pratiques, les vidéos, les galeries photo et la présentation des installations sont consultables sans inscription.',
+    $highlight = [
+        'title' => 'Répondez aux convocations et annoncez vos présences avec l\'application',
+        'text' => 'Les coachs organisent les compétitions et les séances à partir de **vos réponses sur le site ou l\'application**. Sans réponse, le club ne peut ni engager le nageur, ni prévoir le transport, ni préparer les groupes.',
+        'points' => [
+            '**Convocation à une compétition** : répondez « Présent(e) » ou « Absent(e) » dans **Mes compétitions**, avant la date limite.',
+            '**Séances d\'entraînement** : signalez une absence (ou confirmez la présence) dans **Mes présences**, au plus tard avant le début de la séance.',
+            '**Installez l\'application** et activez les notifications : vous recevez les convocations, le rappel des séances la veille et les changements d\'horaires.',
         ],
-        [
-            'couleur' => 'success',
-            'titre'   => 'Créez votre compte',
-            'texte'   => 'Cliquez sur « Inscription », indiquez votre nom, votre adresse e-mail et choisissez un mot de passe. Cela prend moins d\'une minute.',
-        ],
-        [
-            'couleur' => 'warning',
-            'titre'   => 'Confirmez votre e-mail',
-            'texte'   => 'Un message vous est envoyé avec un lien de confirmation. Cliquez dessus pour activer votre compte. Pensez à vérifier vos courriers indésirables.',
-        ],
-        [
-            'couleur' => 'info',
-            'titre'   => 'Accédez à votre espace',
-            'texte'   => 'Une fois connecté, vous arrivez sur votre tableau de bord et vous pouvez lire les contenus marqués « Membre ». Si vous êtes adhérent, le club peut aussi vous ouvrir votre fiche personnelle.',
+        'buttons' => [
+            ['Mes compétitions', $r('user.competitions.index'), 'fa-trophy', 'yellow'],
+            ['Mes présences', $r('user.presence-intents.index'), 'fa-calendar-check', 'yellow'],
+            ['Installer l\'application', $r('app.install'), 'fa-mobile-screen', 'ghost'],
         ],
     ];
 
-    // Rubriques du site
-    $rubriques = [
-        [
-            'icon'    => 'fa-newspaper',
-            'couleur' => 'primary',
-            'titre'   => 'Vie du club',
-            'texte'   => 'Les actualités : résultats de compétitions, événements, informations pratiques et annonces. Les articles sont classés par catégories et par mots-clés.',
-            'url'     => route('posts.public.index'),
-            'lien'    => 'Suivre la vie du club',
+    $sections = [
+        ['id' => 'compte', 'icon' => 'fa-user-plus', 'color' => '#24679a', 'title' => 'Créer votre compte et le relier à votre nageur',
+            'intro' => 'Un seul compte par personne. Chaque parent peut avoir le sien : ils verront tous les deux le même nageur.',
+            'steps' => [
+                ['Créez votre compte', 'Cliquez sur **Inscription** (ou **Créer un compte**), puis indiquez vos nom, prénom, e-mail et un mot de passe. Utilisez **la même adresse e-mail que dans le dossier d\'inscription** du club.'],
+                ['Confirmez votre e-mail', 'Ouvrez le message reçu et cliquez sur le lien de confirmation. Pensez à regarder dans les courriers indésirables.'],
+                ['Le club relie votre compte à votre nageur', 'Le secrétariat rattache votre compte à la fiche de votre enfant (ou à la vôtre). Le menu **Mon nageur** apparaît alors dans votre espace.'],
+            ],
+            'tip' => 'Plusieurs enfants au club ? Un seul compte suffit : tous vos nageurs apparaissent dans votre espace.',
+            'links' => [['Créer un compte', $r('register')], ['Se connecter', $r('login')]],
         ],
-        [
-            'icon'    => 'fa-clipboard-list',
-            'couleur' => 'success',
-            'titre'   => 'Infos pratiques',
-            'texte'   => 'Les fiches d\'information du club : organisation, matériel, compétitions, démarches, conseils. Elles sont rangées par catégories et sous-catégories.',
-            'url'     => route('public.fiches.index'),
-            'lien'    => 'Consulter les fiches',
+        ['id' => 'application', 'icon' => 'fa-mobile-screen', 'color' => '#157a5a', 'title' => 'Installer l\'application et activer les notifications',
+            'intro' => 'L\'application CNBB, c\'est le site du club installé sur l\'écran d\'accueil de votre téléphone. Rien à télécharger dans un magasin d\'applications.',
+            'steps' => [
+                ['Ouvrez la page Application', 'Sur votre téléphone, allez sur natation-bressuire.fr, puis **Application CNBB** (ou touchez le bandeau « Installer » en bas de l\'écran).'],
+                ['Android', 'Touchez **Installer**, puis confirmez. L\'icône CNBB apparaît sur l\'écran d\'accueil.'],
+                ['iPhone', 'Dans **Safari**, touchez le bouton **Partager**, puis **Sur l\'écran d\'accueil**. Ouvrez ensuite le site depuis cette icône.'],
+                ['Activez les notifications', 'Dans l\'application, connectez-vous et touchez **Activer les notifications**, puis acceptez la demande du téléphone.'],
+            ],
+            'tip' => 'Vous recevrez : les **convocations** et leurs rappels, la liste des **séances du lendemain** (vers 18 h 30), les **changements d\'horaires** et les **infos du club**. Vous choisissez ce que vous recevez sur la page **Application CNBB**.',
+            'links' => [['Page de l\'application', $r('app.install')]],
         ],
-        [
-            'icon'    => 'fa-play-circle',
-            'couleur' => 'danger',
-            'titre'   => 'Au fil de l\'eau',
-            'texte'   => 'Les vidéos : démonstrations techniques, éducatifs et reportages du club, à regarder directement sur le site, sur ordinateur comme sur téléphone.',
-            'url'     => route('public.videos.index'),
-            'lien'    => 'Voir les vidéos',
+        ['id' => 'convocations', 'icon' => 'fa-trophy', 'color' => '#b84d0e', 'title' => 'Répondre à une convocation',
+            'intro' => 'Quand un coach convoque votre nageur à une compétition, vous recevez une notification et un e-mail.',
+            'steps' => [
+                ['Ouvrez « Mes compétitions »', 'Depuis la notification, ou dans votre espace : **Mon nageur → Mes compétitions**.'],
+                ['Choisissez la réponse', 'Touchez **Présent(e)** ou **Absent(e)**. Vous pouvez ajouter un **commentaire pour l\'entraîneur**.'],
+                ['Envoyez', 'Touchez **Envoyer ma réponse**, avant la date limite indiquée (« Réponse attendue avant le … »).'],
+                ['Préparez le déplacement', 'Sur la même page : horaires, lieu, transport et **covoiturage** proposés par les familles.'],
+            ],
+            'tip' => 'Vous pouvez **modifier votre réponse** tant que la date limite n\'est pas passée. Si les deux parents répondent, c\'est **la dernière réponse** qui compte.',
+            'links' => [['Mes compétitions', $r('user.competitions.index')], ['Calendrier des compétitions', $r('competitions.index')]],
         ],
-        [
-            'icon'    => 'fa-book-open',
-            'couleur' => 'warning',
-            'titre'   => 'Ressources',
-            'texte'   => 'Les documents à télécharger : formulaires, guides et documents du club au format PDF. Choisissez une catégorie, ouvrez le document puis cliquez sur « Télécharger ».',
-            'url'     => route('ebook.index'),
-            'lien'    => 'Parcourir les documents',
+        ['id' => 'presences', 'icon' => 'fa-calendar-check', 'color' => '#7d3c98', 'title' => 'Annoncer sa présence ou son absence aux séances',
+            'intro' => 'Sans réponse, votre nageur est **attendu** à la séance. Prévenez surtout quand il sera absent : le coach le voit tout de suite sur sa feuille d\'appel.',
+            'steps' => [
+                ['Ouvrez « Mes présences »', 'Dans votre espace : **Mon nageur → Mes présences**. Les séances des **7 prochains jours** s\'affichent.'],
+                ['Absent ? Dites-le', 'Touchez **Absent**, choisissez le motif (malade, blessure, scolaire, familial, autre) et, si vous voulez, un message, puis **Confirmer l\'absence**.'],
+                ['Présent ? Confirmez', 'Touchez **Présent** pour confirmer : c\'est facultatif mais très utile au coach.'],
+                ['Absence longue', 'Voyage, blessure… Utilisez **Absent sur une période** (jusqu\'à 90 jours). Le bouton **Annuler** efface ces annonces si les plans changent.'],
+            ],
+            'tip' => 'Vous pouvez changer d\'avis **jusqu\'au début de la séance**.',
+            'links' => [['Mes présences', $r('user.presence-intents.index')], ['Groupes et horaires', $r('schedule')]],
         ],
-        [
-            'icon'    => 'fa-images',
-            'couleur' => 'info',
-            'titre'   => 'Galeries photo',
-            'texte'   => 'Les albums des compétitions, des stages et des temps forts de la saison. Cliquez sur une photo pour l\'afficher en grand.',
-            'url'     => route('galleries.index'),
-            'lien'    => 'Voir les galeries',
+        ['id' => 'suivre', 'icon' => 'fa-chart-line', 'color' => '#2f80b8', 'title' => 'Suivre votre nageur',
+            'steps' => [
+                ['Mes entraînements', 'La prochaine séance et le programme de la semaine publiés par les coachs.'],
+                ['Mes performances', 'Les temps réalisés en compétition et leur évolution.'],
+                ['Assiduité', 'Le taux de présence de la saison et les dernières séances.'],
+                ['Mes messages', 'Les messages du club et des coachs ; vous pouvez y répondre.'],
+            ],
         ],
-        [
-            'icon'    => 'fa-swimming-pool',
-            'couleur' => 'primary',
-            'titre'   => 'Installations',
-            'texte'   => 'La présentation des lieux de pratique : services, structures, espaces et bassins. Idéal pour repérer où se déroule votre activité.',
-            'url'     => route('public.installations.index'),
-            'lien'    => 'Découvrir les installations',
-        ],
-        [
-            'icon'    => 'fa-file-alt',
-            'couleur' => 'secondary',
-            'titre'   => 'Le Club',
-            'texte'   => 'Les informations durables du club : fonctionnement, groupes, règles de vie, démarches. Le menu « Le Club » donne aussi accès à la présentation, aux installations et aux galeries.',
-            'url'     => route('public.pages.index'),
-            'lien'    => 'Voir les informations',
-        ],
-        [
-            'icon'    => 'fa-envelope',
-            'couleur' => 'success',
-            'titre'   => 'Contact',
-            'texte'   => 'Une question sur le club, une inscription ou le site ? Écrivez-nous avec le formulaire, nous vous répondons par e-mail.',
-            'url'     => route('contact'),
-            'lien'    => 'Nous écrire',
+        ['id' => 'mon-compte', 'icon' => 'fa-user-gear', 'color' => '#1c2111', 'title' => 'Gérer votre compte',
+            'steps' => [
+                ['Modifier mon profil', 'Nom, e-mail et mot de passe : **Mon compte → Modifier mon profil**.'],
+                ['Ma fiche', 'Votre fiche personnelle sur le site : **Mon compte → Ma fiche**.'],
+                ['Se déconnecter', 'Sur un ordinateur partagé, pensez à vous déconnecter (menu de votre compte, en haut à droite).'],
+            ],
         ],
     ];
 
-    // Questions fréquentes
     $faq = [
-        [
-            'q' => 'Comment s\'inscrire au club ?',
-            'r' => 'Créer un compte sur le site ne vaut pas adhésion au club. L\'adhésion se fait avec un dossier d\'inscription à déposer dans la boîte aux lettres du club. Les tarifs, les conditions et la liste des pièces à fournir sont détaillés sur la page « S\'inscrire au club », accessible depuis le menu.',
-        ],
-        [
-            'q' => 'J\'ai oublié mon mot de passe, que faire ?',
-            'r' => 'Sur la page de connexion, cliquez sur « Mot de passe oublié ». Saisissez votre adresse e-mail : vous recevez un lien pour choisir un nouveau mot de passe. Ce lien est valable pendant une durée limitée.',
-        ],
-        [
-            'q' => 'Je n\'ai pas reçu l\'e-mail de confirmation.',
-            'r' => 'Vérifiez d\'abord votre dossier « Courrier indésirable » (spam). Si vous ne trouvez rien, connectez-vous avec vos identifiants : le site vous propose de renvoyer l\'e-mail de confirmation.',
-        ],
-        [
-            'q' => 'Pourquoi certains contenus sont-ils verrouillés ?',
-            'r' => 'Les contenus marqués d\'un cadenas sont réservés aux personnes connectées : créez un compte ou connectez-vous pour les lire. Certains contenus peuvent en plus être réservés aux adhérents du club : si l\'un d\'eux reste verrouillé alors que vous êtes adhérent, contactez-nous.',
-        ],
-        [
-            'q' => 'Faut-il un compte pour consulter le site ?',
-            'r' => 'Non. Les actualités, les contenus publics, les galeries et la présentation des installations sont accessibles à tous. Le compte sert à accéder à votre espace personnel et aux contenus marqués « Membre ».',
-        ],
-        [
-            'q' => 'Comment modifier mes informations personnelles ?',
-            'r' => 'Connectez-vous, ouvrez votre espace personnel puis la rubrique « Profil ». Vous pouvez y mettre à jour votre nom, votre adresse e-mail et votre mot de passe.',
-        ],
-        [
-            'q' => 'Un document ne se télécharge pas.',
-            'r' => 'Vérifiez que vous êtes bien connecté : certains documents sont réservés aux personnes ayant un compte. Si le problème persiste, essayez avec un autre navigateur, puis signalez-le-nous en précisant le nom du document.',
-        ],
-        [
-            'q' => 'Le site fonctionne-t-il sur téléphone et tablette ?',
-            'r' => 'Oui. Le site s\'adapte automatiquement à la taille de votre écran. Sur téléphone, le menu s\'ouvre avec le bouton situé en haut de la page.',
-        ],
-        [
-            'q' => 'Comment supprimer mon compte ou mes données ?',
-            'r' => 'Envoyez-nous votre demande avec le formulaire de contact, depuis l\'adresse e-mail liée à votre compte. Vous pouvez aussi consulter notre politique de confidentialité pour connaître vos droits.',
-        ],
+        ['Je ne vois pas « Mon nageur » dans mon espace.', 'Votre compte n\'est pas encore relié à votre nageur. Écrivez au club en indiquant **l\'adresse e-mail de votre compte** et le nom du nageur : le secrétariat fera le lien.'],
+        ['Les deux parents peuvent-ils avoir un compte ?', 'Oui. Chacun crée son compte avec sa propre adresse e-mail ; le club relie les deux comptes au même nageur. Les deux reçoivent les convocations et peuvent répondre.'],
+        ['J\'ai oublié de répondre à une convocation.', 'Si la date limite est passée, contactez directement le coach ou le club au plus vite.'],
+        ['Je ne reçois pas les notifications.', 'Vérifiez que vous avez touché **Activer les notifications** dans l\'application et que les notifications du navigateur sont autorisées dans les réglages du téléphone. Sur iPhone, l\'application doit être ouverte **depuis l\'icône de l\'écran d\'accueil** (iOS 16.4 ou plus récent).'],
+        ['Faut-il prévenir si mon enfant vient bien à la séance ?', 'Ce n\'est pas obligatoire : sans réponse, il est attendu. Confirmer la présence aide toutefois le coach à préparer la séance.'],
+        ['Je n\'ai pas reçu l\'e-mail de confirmation du compte.', 'Regardez dans les courriers indésirables. Sinon, connectez-vous et demandez un nouvel envoi, ou contactez le club.'],
+        ['J\'ai oublié mon mot de passe.', 'Sur la page de connexion, touchez **Mot de passe oublié ?** et suivez le lien reçu par e-mail.'],
+        ['Puis-je tout faire depuis un ordinateur ?', 'Oui : le site fonctionne aussi sur ordinateur. L\'application ajoute surtout les notifications sur le téléphone.'],
     ];
 @endphp
 
-
-<x-public.hero
-    title="Guide d'utilisation"
-    eyebrow="Le site du club"
-    lead="Nageur, parent, adhérent ou simple curieux : cette page vous explique comment trouver une information, créer votre compte et profiter de votre espace personnel sur le site du Cercle des Nageurs du Bocage Bressuirais (CNBB).">
-    @guest
-        <a href="{{ route('register') }}" class="btn btn-light btn-lg">
-            <i class="fas fa-user-plus me-2" aria-hidden="true"></i>Créer mon compte
-        </a>
-        <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg">
-            <i class="fas fa-sign-in-alt me-2" aria-hidden="true"></i>Me connecter
-        </a>
-    @else
-        <a href="{{ $dashboardRoute }}" class="btn btn-light btn-lg">
-            <i class="fas fa-user-circle me-2" aria-hidden="true"></i>Accéder à mon espace
-        </a>
-    @endguest
-</x-public.hero>
-
-
-<!-- Sommaire -->
-<nav class="bg-white border-bottom py-3" aria-label="Sommaire du guide">
-    <div class="container-lg">
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            @foreach ($sommaire as $item)
-                <a href="#{{ $item['id'] }}" class="btn btn-outline-primary btn-sm rounded-pill">
-                    <i class="fas {{ $item['icon'] }} me-1"></i>{{ $item['label'] }}
-                </a>
-            @endforeach
-        </div>
-    </div>
-</nav>
-
-
-<!-- Premiers pas -->
-<section id="premiers-pas" class="anchor-section py-5 bg-white">
-    <div class="container-lg">
-        <header class="text-center mb-5">
-            <h2 class="display-6 fw-bold mb-3">Premiers pas</h2>
-            <p class="lead text-muted">Quatre étapes pour bien démarrer sur le site</p>
-        </header>
-
-        <div class="row g-4">
-            @foreach ($etapes as $index => $etape)
-                <div class="col-md-6 col-lg-3">
-                    <article class="card border-0 shadow-sm h-100 text-center">
-                        <div class="card-body p-4">
-                            <div class="guide-step bg-{{ $etape['couleur'] }} text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4">
-                                {{ $index + 1 }}
-                            </div>
-                            <h3 class="h5 fw-bold mb-3">{{ $etape['titre'] }}</h3>
-                            <p class="text-muted mb-0">{{ $etape['texte'] }}</p>
-                        </div>
-                    </article>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-
-
-<!-- Avec ou sans compte -->
-<section id="acces" class="anchor-section py-5 bg-light">
-    <div class="container-lg">
-        <header class="text-center mb-5">
-            <h2 class="display-6 fw-bold mb-3">Avec ou sans compte : à quoi avez-vous accès ?</h2>
-            <p class="lead text-muted">Le contenu affiché dépend de votre situation</p>
-        </header>
-
-        <div class="row g-4">
-            <div class="col-lg-4">
-                <article class="card border-0 shadow-sm h-100">
-                    <div class="card-body p-4">
-                        <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                             style="width: 70px; height: 70px;">
-                            <i class="fas fa-eye text-secondary fa-2x"></i>
-                        </div>
-                        <h3 class="h5 fw-bold mb-1">Sans compte</h3>
-                        <p class="text-muted small mb-3">Vous naviguez librement</p>
-                        <ul class="list-unstyled mb-0">
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Actualités du club</li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Fiches, vidéos, pages et documents publics</li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Galeries photo et installations</li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Recherche et formulaire de contact</li>
-                            <li class="mb-2 text-muted"><i class="fas fa-lock me-2"></i>Pas d'espace personnel</li>
-                            <li class="text-muted"><i class="fas fa-lock me-2"></i>Pas de contenus réservés</li>
-                        </ul>
-                    </div>
-                </article>
-            </div>
-
-            <div class="col-lg-4">
-                <article class="card border-0 shadow-sm h-100">
-                    <div class="card-body p-4">
-                        <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                             style="width: 70px; height: 70px;">
-                            <i class="fas fa-user text-info fa-2x"></i>
-                        </div>
-                        <h3 class="h5 fw-bold mb-1">Avec un compte</h3>
-                        <p class="text-muted small mb-3">Gratuit, créé en une minute sur le site</p>
-                        <ul class="list-unstyled mb-0">
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Tout ce qui est accessible sans compte</li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Les contenus marqués « Membre » <i class="fas fa-lock small text-muted" aria-hidden="true"></i></li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Un tableau de bord personnel</li>
-                            <li><i class="fas fa-check text-success me-2"></i>La gestion de votre profil et de votre mot de passe</li>
-                        </ul>
-                    </div>
-                </article>
-            </div>
-
-            <div class="col-lg-4">
-                <article class="card border-0 shadow h-100 border-top border-primary border-4">
-                    <div class="card-body p-4">
-                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                             style="width: 70px; height: 70px;">
-                            <i class="fas fa-swimmer text-primary fa-2x"></i>
-                        </div>
-                        <h3 class="h5 fw-bold mb-1">Adhérent du club</h3>
-                        <p class="text-muted small mb-3">Le club a relié votre compte à votre adhésion</p>
-                        <ul class="list-unstyled mb-0">
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Tout ce qui est accessible avec un compte</li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Votre fiche personnelle, tenue par le club</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Selon les rubriques, des contenus réservés aux adhérents</li>
-                        </ul>
-                    </div>
-                </article>
-            </div>
-        </div>
-
-        <div class="alert alert-info border-0 shadow-sm mt-4 mb-0 d-flex align-items-start" role="note">
-            <i class="fas fa-info-circle fa-lg me-3 mt-1"></i>
-            <div>
-                <strong>Vous êtes adhérent mais votre fiche n'apparaît pas, ou un contenu reste verrouillé ?</strong>
-                Le club relie votre compte à votre adhésion après votre inscription sur le site.
-                <a href="{{ route('contact') }}" class="alert-link">Contactez-nous</a> en précisant le nom du nageur concerné.
-                Pas encore adhérent ? Les tarifs et le dossier à fournir sont sur la page
-                <a href="{{ route('pricing') }}" class="alert-link">Inscription</a>.
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- Les rubriques -->
-<section id="rubriques" class="anchor-section py-5 bg-white">
-    <div class="container-lg">
-        <header class="text-center mb-5">
-            <h2 class="display-6 fw-bold mb-3">Les rubriques du site</h2>
-            <p class="lead text-muted">Où trouver ce que vous cherchez</p>
-        </header>
-
-        <div class="row g-4">
-            @foreach ($rubriques as $rubrique)
-                <div class="col-md-6 col-lg-3">
-                    <article class="card guide-card border-0 shadow-sm h-100">
-                        <div class="card-body p-4 d-flex flex-column">
-                            <div class="bg-{{ $rubrique['couleur'] }} bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                                 style="width: 64px; height: 64px;">
-                                <i class="fas {{ $rubrique['icon'] }} text-{{ $rubrique['couleur'] }} fa-lg"></i>
-                            </div>
-                            <h3 class="h5 fw-bold mb-2">{{ $rubrique['titre'] }}</h3>
-                            <p class="text-muted small flex-grow-1">{{ $rubrique['texte'] }}</p>
-                            <a href="{{ $rubrique['url'] }}" class="fw-semibold text-decoration-none stretched-link">
-                                {{ $rubrique['lien'] }} <i class="fas fa-arrow-right ms-1 small"></i>
-                            </a>
-                        </div>
-                    </article>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-
-
-<!-- Mon espace -->
-<section id="mon-espace" class="anchor-section py-5 bg-light">
-    <div class="container-lg">
-        <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-lg-6">
-                <h2 class="display-6 fw-bold mb-4">Votre espace personnel</h2>
-                <p class="text-muted mb-4">
-                    Dès que vous êtes connecté, un espace vous est réservé. Vous y accédez à tout moment
-                    avec le bouton à votre nom, en haut à droite de la page.
-                </p>
-
-                <article class="d-flex align-items-start mb-4">
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                         style="width: 56px; height: 56px;">
-                        <i class="fas fa-tachometer-alt fa-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5 fw-bold mb-1">Tableau de bord</h3>
-                        <p class="text-muted mb-0">
-                            Votre page d'accueil personnelle : elle rassemble les raccourcis vers les rubriques et les derniers contenus publiés.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="d-flex align-items-start mb-4">
-                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                         style="width: 56px; height: 56px;">
-                        <i class="fas fa-id-card fa-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5 fw-bold mb-1">Profil</h3>
-                        <p class="text-muted mb-0">
-                            Mettez à jour votre nom, votre adresse e-mail et votre mot de passe. Gardez une adresse e-mail valide :
-                            c'est elle qui sert à récupérer votre compte.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="d-flex align-items-start mb-4">
-                    <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                         style="width: 56px; height: 56px;">
-                        <i class="fas fa-address-book fa-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5 fw-bold mb-1">Ma fiche <span class="badge bg-primary align-middle ms-1">Adhérents</span></h3>
-                        <p class="text-muted mb-0">
-                            Une fiche personnelle renseignée par le club, que vous consultez en lecture seule.
-                            Une information à corriger ? Signalez-la à votre entraîneur ou au secrétariat.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="d-flex align-items-start">
-                    <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                         style="width: 56px; height: 56px;">
-                        <i class="fas fa-sign-out-alt fa-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5 fw-bold mb-1">Déconnexion</h3>
-                        <p class="text-muted mb-0">
-                            Sur un ordinateur partagé (famille, travail, médiathèque), pensez à vous déconnecter après votre visite.
-                        </p>
-                    </div>
-                </article>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body p-4 p-lg-5">
-                        <h3 class="h5 fw-bold mb-4">
-                            <i class="fas fa-shield-alt text-primary me-2"></i>Bien protéger votre compte
-                        </h3>
-                        <ul class="list-unstyled mb-4">
-                            <li class="d-flex mb-3">
-                                <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                <span>Choisissez un mot de passe long, que vous n'utilisez sur aucun autre site.</span>
-                            </li>
-                            <li class="d-flex mb-3">
-                                <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                <span>Ne communiquez jamais votre mot de passe : le club ne vous le demandera pas.</span>
-                            </li>
-                            <li class="d-flex mb-3">
-                                <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                <span>Pour un enfant mineur, le compte est créé et suivi par un parent ou un responsable légal.</span>
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                <span>Un doute sur un e-mail reçu au nom du club ? Ne cliquez pas et contactez-nous.</span>
-                            </li>
-                        </ul>
-
-                        @guest
-                            <a href="{{ route('password.request') }}" class="btn btn-outline-primary">
-                                <i class="fas fa-key me-2"></i>Mot de passe oublié
-                            </a>
-                        @else
-                            <a href="{{ $dashboardRoute }}" class="btn btn-primary">
-                                <i class="fas fa-user-circle me-2"></i>Accéder à mon espace
-                            </a>
-                        @endguest
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- Recherche -->
-<section id="recherche" class="anchor-section py-5 bg-white">
-    <div class="container-lg">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <header class="text-center mb-5">
-                    <h2 class="display-6 fw-bold mb-3">Trouver rapidement une information</h2>
-                    <p class="lead text-muted">La recherche explore toutes les rubriques en une seule fois</p>
-                </header>
-
-                <div class="row g-4">
-                    <div class="col-md-4">
-                        <article class="text-center">
-                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                                 style="width: 70px; height: 70px;">
-                                <i class="fas fa-search text-primary fa-2x"></i>
-                            </div>
-                            <h3 class="h5 fw-bold mb-2">Utilisez des mots simples</h3>
-                            <p class="text-muted mb-0">Un ou deux mots suffisent : « crawl », « inscription », « stage », « bonnet ».</p>
-                        </article>
-                    </div>
-
-                    <div class="col-md-4">
-                        <article class="text-center">
-                            <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                                 style="width: 70px; height: 70px;">
-                                <i class="fas fa-layer-group text-success fa-2x"></i>
-                            </div>
-                            <h3 class="h5 fw-bold mb-2">Parcourez par catégorie</h3>
-                            <p class="text-muted mb-0">Chaque rubrique est classée par thème. Cliquez sur une catégorie pour n'afficher que ce qui vous intéresse.</p>
-                        </article>
-                    </div>
-
-                    <div class="col-md-4">
-                        <article class="text-center">
-                            <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                                 style="width: 70px; height: 70px;">
-                                <i class="fas fa-share-alt text-warning fa-2x"></i>
-                            </div>
-                            <h3 class="h5 fw-bold mb-2">Partagez une page</h3>
-                            <p class="text-muted mb-0">Les boutons de partage, présents sur les articles, permettent d'envoyer une page à un proche en un clic.</p>
-                        </article>
-                    </div>
-                </div>
-
-                <div class="text-center mt-5">
-                    <a href="{{ route('search') }}" class="btn btn-primary btn-lg">
-                        <i class="fas fa-search me-2"></i>Lancer une recherche
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- Questions fréquentes -->
-<section id="faq" class="anchor-section py-5 bg-light">
-    <div class="container-lg">
-        <div class="row justify-content-center">
-            <div class="col-lg-9">
-                <header class="text-center mb-5">
-                    <h2 class="display-6 fw-bold mb-3">Questions fréquentes</h2>
-                    <p class="lead text-muted">Les réponses aux demandes les plus courantes</p>
-                </header>
-
-                <div class="accordion shadow-sm" id="guideFaq">
-                    @foreach ($faq as $index => $item)
-                        <div class="accordion-item border-0 border-bottom">
-                            <h3 class="accordion-header" id="faq-titre-{{ $index }}">
-                                <button class="accordion-button fw-semibold {{ $index === 0 ? '' : 'collapsed' }}"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target="#faq-reponse-{{ $index }}"
-                                        aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
-                                        aria-controls="faq-reponse-{{ $index }}">
-                                    {{ $item['q'] }}
-                                </button>
-                            </h3>
-                            <div id="faq-reponse-{{ $index }}"
-                                 class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}"
-                                 aria-labelledby="faq-titre-{{ $index }}"
-                                 data-bs-parent="#guideFaq">
-                                <div class="accordion-body text-muted">
-                                    {{ $item['r'] }}
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-
-                <p class="text-center text-muted small mt-4 mb-0">
-                    Pour en savoir plus sur vos données :
-                    <a href="{{ route('privacy') }}">politique de confidentialité</a>,
-                    <a href="{{ route('cookies') }}">cookies</a>,
-                    <a href="{{ route('accessibility') }}">accessibilité</a> et
-                    <a href="{{ route('legal') }}">mentions légales</a>.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- Besoin d'aide -->
-<section class="py-5 bg-primary text-white">
-    <div class="container-lg text-center">
-        <h2 class="display-6 fw-bold mb-3">Vous n'avez pas trouvé votre réponse ?</h2>
-        <p class="lead mb-2">L'équipe du CNBB vous répond dans les meilleurs délais.</p>
-        <p class="mb-4">
-            <a href="mailto:cnbb079@gmail.com" class="text-white">cnbb079@gmail.com</a>
-            <span class="mx-2">·</span>
-            <a href="tel:+33602350843" class="text-white">06 02 35 08 43</a>
-            <span class="mx-2">·</span>
-            40 boulevard de la République, 79300 Bressuire
-        </p>
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a href="{{ route('contact') }}" class="btn btn-light btn-lg">
-                <i class="fas fa-envelope me-2"></i>Contacter le club
-            </a>
-            <a href="{{ route('pricing') }}" class="btn btn-outline-light btn-lg">
-                <i class="fas fa-clipboard-check me-2"></i>S'inscrire au club
-            </a>
-            <a href="{{ route('about') }}" class="btn btn-outline-light btn-lg">
-                <i class="fas fa-water me-2"></i>Découvrir le club
-            </a>
-        </div>
-    </div>
-</section>
-
+@include('public.guides._guide', [
+    'current' => 'adherents',
+    'eyebrow' => 'Guide d\'utilisation',
+    'title' => 'Guide des adhérents et des familles',
+    'lead' => 'Créer votre compte, installer l\'application, répondre aux convocations et annoncer vos présences : tout, étape par étape.',
+    'highlight' => $highlight,
+    'sections' => $sections,
+    'faq' => $faq,
+])
 @endsection
-
-
-@push('styles')
-<style>
-    /* Pastilles numérotées des étapes */
-    .guide-step {
-        width: 64px;
-        height: 64px;
-        font-size: 1.6rem;
-        font-weight: 700;
-    }
-
-    /* Cartes des rubriques */
-    .guide-card {
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .guide-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12) !important;
-    }
-
-    /* Accordéon : question ouverte mise en valeur sans fond bleu */
-    #guideFaq .accordion-button:not(.collapsed) {
-        background-color: #ffffff;
-        color: inherit;
-        box-shadow: none;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .guide-card {
-            transition: none;
-        }
-
-        .guide-card:hover {
-            transform: none;
-        }
-    }
-</style>
-@endpush

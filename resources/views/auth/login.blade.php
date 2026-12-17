@@ -65,7 +65,7 @@
                                     </label>
                                 </div>
                                 <a href="{{ route('password.request') }}" class="text-decoration-none">
-                                    Mot de passe oublie ?
+                                    Mot de passe oublié ?
                                 </a>
                             </div>
 
