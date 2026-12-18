@@ -81,6 +81,7 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
         Route::post('saisie', 'store')->name('store');
         Route::get('bilan', 'report')->name('report');
         Route::get('classement', 'ranking')->name('ranking');
+        Route::get('analyse', \App\Http\Controllers\Coach\PerformanceAnalysisController::class)->name('analysis');
         Route::get('nageur/{swimmer}', 'swimmer')->name('swimmer');
         Route::get('{performance}/modifier', 'edit')->name('edit');
         Route::put('{performance}', 'update')->name('update');

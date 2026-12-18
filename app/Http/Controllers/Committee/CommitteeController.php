@@ -184,7 +184,11 @@ class CommitteeController extends Controller
 
     public function sport(Request $request): View
     {
-        return $this->page($request, 'sport', fn ($s) => ['data' => $this->report->sport($s)]);
+        return $this->page($request, 'sport', fn ($s) => [
+            'data' => $this->report->sport($s),
+            // Analyse des performances (compétitions et meetings, progression par rapport à la saison précédente)
+            'perf' => app(\App\Services\PerformanceSeasonAnalysis::class)->analyse($s),
+        ]);
     }
 
     public function swimmers(Request $request): View

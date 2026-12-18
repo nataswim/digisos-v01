@@ -85,4 +85,59 @@
     </div></div>
 </div>
 
+{{-- Analyse des performances de la saison (même calcul que la page des coachs ; noms en « Prénom N. ») --}}
+@php
+    $pk = $perf['kpis']; $pp = $perf['kpisPrevious'];
+    $short = fn ($sw) => $sw->first_name . ' ' . mb_strtoupper(mb_substr($sw->last_name, 0, 1)) . '.';
+    $pctf = fn ($v) => $v === null ? '—' : ($v > 0 ? '+' : '') . number_format($v, 1, ',', ' ') . ' %';
+@endphp
+<div class="cd-card mt-3" id="performances">
+    <h2><i class="fas fa-chart-line text-primary me-2" aria-hidden="true"></i>Performances de la saison</h2>
+    <p class="small text-muted">Compétitions et meetings de la saison. Progression : meilleur temps de la saison comparé à celui de la saison précédente (même épreuve, même bassin).</p>
+    <div class="row g-3 mb-3">
+        @foreach ([
+            ['Nageurs en compétition', $pk['swimmers'], $pp['swimmers'], '#24679a', 'fa-person-swimming'],
+            ['Courses', $pk['starts'], $pp['starts'], '#2f80b8', 'fa-stopwatch'],
+            ['Records perso', $pk['pbs'], $pp['pbs'], '#157a5a', 'fa-star'],
+            ['Ont progressé', $perf['progressed']->count(), null, '#157a5a', 'fa-arrow-trend-up'],
+            ['Sans progrès', $perf['notProgressed']->count(), null, '#b02a37', 'fa-arrow-trend-down'],
+            ['Records du club', $perf['records']->count(), null, '#d4a106', 'fa-crown'],
+        ] as [$label, $value, $before, $color, $icon])
+            <div class="col-6 col-md-4 col-xl-2">
+                @include('committee._kpi', ['label' => $label, 'value' => $value, 'color' => $color, 'icon' => $icon])
+                @if ($before !== null)<div class="small text-muted mt-1">saison précédente : {{ $before }}</div>@endif
+            </div>
+        @endforeach
+    </div>
+    <p class="mb-3">Progression moyenne : <strong>{{ $pctf($pk['progress']) }}</strong> · records perso : <strong>{{ $pk['pbPct'] === null ? '—' : number_format($pk['pbPct'], 1, ',', ' ') . ' %' }}</strong> des courses · {{ $pk['meets'] }} compétition(s) et meeting(s) · {{ $pk['dsq'] }} disqualification(s)</p>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h3 class="h6 fw-bold">Plus fortes progressions</h3>
+            @if ($perf['topGains']->isEmpty())<p class="small text-muted">Aucune.</p>@else
+            <table class="table table-sm cd-table mb-0"><tbody>
+                @foreach ($perf['topGains']->take(10) as $g)
+                    <tr><td>{{ $short($perf['swimmers'][$g['swimmer_id']]) }}</td><td>{{ $g['event'] }} <span class="text-muted small">{{ $g['pool'] }} m</span></td>
+                        <td class="text-end cd-ok">−{{ number_format($g['gain'] / 100, 2, ',', ' ') }} s</td><td class="text-end">{{ $pctf($g['pct']) }}</td></tr>
+                @endforeach
+            </tbody></table>@endif
+        </div>
+        <div class="col-lg-6">
+            <h3 class="h6 fw-bold">Par groupe d'entraînement</h3>
+            @if ($perf['groups']->isEmpty())<p class="small text-muted">Aucune course.</p>@else
+            <table class="table table-sm cd-table mb-0">
+                <thead><tr><th scope="col">Groupe</th><th scope="col" class="text-end">Nageurs</th><th scope="col" class="text-end">Courses</th><th scope="col" class="text-end">% RP</th><th scope="col" class="text-end">Progression</th></tr></thead>
+                <tbody>@foreach ($perf['groups'] as $r)
+                    <tr><td>{{ $r['group']->name }}</td><td class="text-end">{{ $r['swimmers'] }}</td><td class="text-end">{{ $r['starts'] }}</td>
+                        <td class="text-end">{{ $r['pbPct'] === null ? '—' : number_format($r['pbPct'], 0, ',', ' ') . ' %' }}</td><td class="text-end">{{ $pctf($r['progress']) }}</td></tr>
+                @endforeach</tbody>
+            </table>@endif
+        </div>
+    </div>
+    @if ($perf['records']->isNotEmpty())
+        <h3 class="h6 fw-bold mt-3">Records du club battus</h3>
+        <ul class="small mb-0">@foreach ($perf['records'] as $r)<li>{{ $r->record_date?->format('d/m/Y') }} · {{ $r->event }} ({{ $r->pool }} m) · {{ \App\Support\SwimTime::format($r->time_cs) }} · {{ $r->swimmers }}</li>@endforeach</ul>
+    @endif
+</div>
+
 @endsection
