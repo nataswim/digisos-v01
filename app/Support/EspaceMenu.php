@@ -218,11 +218,9 @@ class EspaceMenu
                 ]],
             ]],
             ['heading' => 'Gestion', 'items' => [
-                ['label' => 'Installations', 'icon' => 'fa-swimming-pool', 'links' => [
-                    ['Services', 'fa-building', 'admin.services.index', ['admin.services.*']],
-                    ['Structures', 'fa-layer-group', 'admin.structures.index', ['admin.structures.*']],
-                    ['Espaces', 'fa-th-large', 'admin.espaces.index', ['admin.espaces.*']],
-                    ['Zones', 'fa-map-marker-alt', 'admin.zones.index', ['admin.zones.*']],
+                ['label' => 'Où nager', 'icon' => 'fa-swimming-pool', 'links' => [
+                    ['Piscines et baignades', 'fa-map-location-dot', 'admin.swimspots.index', ['admin.swimspots.index', 'admin.swimspots.create', 'admin.swimspots.edit']],
+                    ['Import du recensement', 'fa-cloud-download-alt', 'admin.swimspots.import.show', ['admin.swimspots.import.*']],
                 ]],
                 ['label' => 'Comptes et accès', 'icon' => 'fa-users-cog', 'links' => [
                     ['Utilisateurs', 'fa-users', 'admin.users.index', ['admin.users.*']],

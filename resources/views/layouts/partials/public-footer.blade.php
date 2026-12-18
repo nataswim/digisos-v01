@@ -19,7 +19,7 @@
             ['Présentation et historique', 'about'],
             ['Informations du club', 'public.pages.index'],
             ['L\'équipe du club', 'team.index'],
-            ['Installations', 'public.installations.index'],
+            ['Où nager', 'swimspot.index'],
             ['Galeries photo', 'galleries.index'],
             ['Revue de presse', 'press'],
             ['Contact', 'contact'],

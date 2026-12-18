@@ -22,7 +22,7 @@ class PublicMenuTest extends TestCase
 
         // Les pages de l'ancien « Le Club » sont dans Vie du club, les outils dans Compétition
         $vie = substr($html, strpos($html, 'id="vieDuClubDropdown"'), strpos($html, 'id="competitionDropdown"') - strpos($html, 'id="vieDuClubDropdown"'));
-        foreach (['about', 'public.pages.index', 'team.index', 'public.installations.index', 'contact'] as $r) {
+        foreach (['about', 'public.pages.index', 'team.index', 'swimspot.index', 'contact'] as $r) {
             $this->assertStringContainsString('href="' . route($r) . '"', $vie);
         }
         $this->assertStringNotContainsString('href="' . route('tools.index') . '"', $vie);

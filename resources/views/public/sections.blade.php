@@ -17,7 +17,7 @@
             ['Présentation et historique', 'about', 'Le CNBB depuis 1954 : histoire, valeurs et projet du club.'],
             ['Informations du club', 'public.pages.index', 'Règlement, organisation et documents d\'information.'],
             ['L\'équipe du club', 'team.index', 'Les bénévoles, le bureau et l\'encadrement.'],
-            ['Installations', 'public.installations.index', 'Les piscines où s\'entraîne le club.'],
+            ['Où nager', 'swimspot.index', 'Les piscines et lieux de baignade de la région, avec photos et infos pratiques.'],
             ['Revue de presse', 'press', 'Le club dans les journaux.'],
             ['Contact', 'contact', 'Écrire au club ou trouver ses coordonnées.'],
         ]],

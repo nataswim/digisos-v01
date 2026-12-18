@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Ce que vous trouverez sur le site')
-@section('meta_description', 'Actualités, fiches pratiques, vidéos, documents à télécharger, galeries photo, installations et espace personnel : tour d\'horizon du site du CNBB, club de natation de Bressuire.')
+@section('meta_description', 'Actualités, fiches pratiques, vidéos, documents à télécharger, galeries photo, où nager dans la région et espace personnel : tour d\'horizon du site du CNBB, club de natation de Bressuire.')
 
 @section('content')
 
@@ -67,12 +67,12 @@
             'icon'    => 'fa-swimming-pool',
             'couleur' => 'secondary',
             'texte'   => 'text-white',
-            'titre'   => 'Installations',
-            'resume'  => 'Où l\'on nage',
-            'detail'  => 'La présentation des lieux de pratique : structures, espaces et bassins. Pratique pour se repérer avant un premier entraînement.',
-            'lien'    => 'Découvrir les installations',
-            'url'     => route('public.installations.index'),
-            'badges'  => ['Bassins', 'Accès'],
+            'titre'   => 'Où nager',
+            'resume'  => 'Piscines et baignades de la région',
+            'detail'  => 'La carte des piscines et lieux de baignade de la Deux-Sèvres et des départements voisins : photos, bassins, horaires, tarifs et itinéraire.',
+            'lien'    => 'Trouver où nager',
+            'url'     => route('swimspot.index'),
+            'badges'  => ['Carte', 'Bassins', 'Itinéraire'],
         ],
     ];
 

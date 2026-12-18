@@ -31,7 +31,7 @@ class AreaPreviewController extends Controller
                 ['Groupes et horaires', 'schedule'],
                 ["S'inscrire (tarifs)", 'pricing'],
                 ["L'équipe du club", 'team.index'],
-                ['Installations', 'public.installations.index'],
+                ['Où nager', 'swimspot.index'],
                 ['Partenaires', 'partners.index'],
                 ['Devenir mécène', 'support.mecenat'],
                 ['Faire un don', 'support.donation'],

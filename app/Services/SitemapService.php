@@ -47,7 +47,7 @@ class SitemapService
         'partners'            => 'Partenaires',
         'shop_categories'     => 'Catégories de la boutique',
         'shop_products'       => 'Produits de la boutique',
-        'installations'       => 'Installations',
+        'installations'       => 'Où nager (piscines)',
     ];
 
     /** Pages fixes : nom de route => [priorité, fréquence]. Les routes absentes sont ignorées. */
@@ -87,7 +87,7 @@ class SitemapService
         'team.index'                 => [0.8, 'monthly'],
         'public.fiches.index'        => [0.8, 'weekly'],
         'public.pages.index'         => [0.8, 'monthly'],
-        'public.installations.index' => [0.7, 'monthly'],
+        'swimspot.index'             => [0.7, 'monthly'],
         'partners.index'             => [0.7, 'monthly'],
         'support.mecenat'            => [0.7, 'yearly'],
         'support.donation'           => [0.7, 'yearly'],
@@ -320,21 +320,12 @@ class SitemapService
         });
     }
 
+    /** « Où nager » : fiches des piscines et lieux de baignade publiés (remplace les anciennes installations). */
     private function installations(): void
     {
-        foreach ([
-            [Models\Service::class,   'public.installations.service'],
-            [Models\Structure::class, 'public.installations.structure'],
-            [Models\Espace::class,    'public.installations.espace'],
-            [Models\Zone::class,      'public.installations.zone'],
-        ] as [$model, $route]) {
-            if (! Route::has($route)) {
-                continue;
-            }
-            $model::where('is_active', true)->each(function ($item) use ($route) {
-                $this->put(route($route, $item), 'dynamic', 'installations', $item->id, 0.5, 'monthly', $item->updated_at);
-            });
-        }
+        Models\SwimSpot::where('is_published', true)->each(function ($spot) {
+            $this->put(route('swimspot.show', $spot), 'dynamic', 'installations', $spot->id, 0.5, 'monthly', $spot->updated_at);
+        });
     }
 
     // ------------------------------------------------------------------ enregistrement

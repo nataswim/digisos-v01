@@ -205,13 +205,17 @@ Route::prefix('galeries')->name('galleries.')->group(function () {
     Route::get('/{photoGallery}', [PublicGalleryController::class, 'show'])->name('show');
 });
 
-// ========== INSTALLATIONS PUBLIQUES ==========
+// ========== OÙ NAGER (SwimSpot) : piscines et lieux de baignade ==========
+Route::get('/swimspot',               [\App\Http\Controllers\SwimSpotPublicController::class, 'index'])->name('swimspot.index');
+Route::get('/swimspot/{spot}',        [\App\Http\Controllers\SwimSpotPublicController::class, 'show'])->name('swimspot.show');
+
+// Anciennes adresses du module Installations : redirections permanentes (les noms de route sont gardés)
 Route::prefix('installations')->name('public.installations.')->group(function () {
-    Route::get('/',                         [PublicInstallationController::class, 'index'])->name('index');
-    Route::get('/structures/{structure}',   [PublicInstallationController::class, 'showStructure'])->name('structure');
-    Route::get('/espaces/{espace}',         [PublicInstallationController::class, 'showEspace'])->name('espace');
-    Route::get('/zones/{zone}',             [PublicInstallationController::class, 'showZone'])->name('zone');
-    Route::get('/{service}',                [PublicInstallationController::class, 'showService'])->name('service');
+    Route::get('/',                         [\App\Http\Controllers\SwimSpotPublicController::class, 'legacy'])->name('index');
+    Route::get('/structures/{structure}',   [\App\Http\Controllers\SwimSpotPublicController::class, 'legacyIndex'])->name('structure');
+    Route::get('/espaces/{espace}',         [\App\Http\Controllers\SwimSpotPublicController::class, 'legacyIndex'])->name('espace');
+    Route::get('/zones/{zone}',             [\App\Http\Controllers\SwimSpotPublicController::class, 'legacyIndex'])->name('zone');
+    Route::get('/{slug}',                   [\App\Http\Controllers\SwimSpotPublicController::class, 'legacy'])->name('service');
 });
 
 
@@ -650,7 +654,15 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
     Route::resource('photo-galleries', PhotoGalleryController::class)
          ->parameters(['photo-galleries' => 'photoGallery']);
 
-    // ========== ARCHITECTURE SPATIALE ==========
+    // ========== OÙ NAGER (SwimSpot) ==========
+    Route::get('swimspot/import',  [\App\Http\Controllers\Admin\SwimSpots\SwimSpotImportController::class, 'show'])->name('swimspots.import.show');
+    Route::post('swimspot/import/apercu', [\App\Http\Controllers\Admin\SwimSpots\SwimSpotImportController::class, 'preview'])->middleware('throttle:10,1')->name('swimspots.import.preview');
+    Route::post('swimspot/import', [\App\Http\Controllers\Admin\SwimSpots\SwimSpotImportController::class, 'store'])->name('swimspots.import.store');
+    Route::post('swimspot/{swimspot}/publication', [\App\Http\Controllers\Admin\SwimSpots\SwimSpotController::class, 'toggle'])->name('swimspots.toggle');
+    Route::resource('swimspot', \App\Http\Controllers\Admin\SwimSpots\SwimSpotController::class)
+         ->except('show')->names('swimspots')->parameters(['swimspot' => 'swimspot']);
+
+    // ========== ARCHITECTURE SPATIALE (ancien module Installations, remplacé par « Où nager ») ==========
     Route::resource('services',   ServiceController::class);
     Route::resource('structures', StructureController::class);
     Route::resource('espaces',    EspaceController::class);

@@ -143,11 +143,9 @@
         [
             'label' => 'Gestion', 'icon' => 'fa-building',
             'sections' => [
-                ['label' => 'Installations', 'icon' => 'fa-swimming-pool', 'links' => [
-                    ['Services', 'fa-building', 'admin.services.index', ['admin.services.*'], fn () => \App\Models\Service::count()],
-                    ['Structures', 'fa-layer-group', 'admin.structures.index', ['admin.structures.*'], fn () => \App\Models\Structure::count()],
-                    ['Espaces', 'fa-th-large', 'admin.espaces.index', ['admin.espaces.*'], fn () => \App\Models\Espace::count()],
-                    ['Zones', 'fa-map-marker-alt', 'admin.zones.index', ['admin.zones.*'], fn () => \App\Models\Zone::count()],
+                ['label' => 'Où nager', 'icon' => 'fa-swimming-pool', 'links' => [
+                    ['Piscines et baignades', 'fa-map-location-dot', 'admin.swimspots.index', ['admin.swimspots.index', 'admin.swimspots.create', 'admin.swimspots.edit'], fn () => \App\Models\SwimSpot::count()],
+                    ['Import du recensement', 'fa-cloud-download-alt', 'admin.swimspots.import.show', ['admin.swimspots.import.*']],
                 ]],
             ],
         ],
