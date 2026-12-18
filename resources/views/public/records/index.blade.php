@@ -95,7 +95,11 @@
                             @foreach ($records[$sex] as $record)
                                 <tr>
                                     <th scope="row" class="text-nowrap">{{ $record->event }}</th>
-                                    <td class="rec-time">{{ $record->time_label }}</td>
+                                    <td class="rec-time">{{ $record->time_label }}
+                                        @if ($level === 'club' && ($old = $record->histories->first()))
+                                            <span class="d-block small fw-normal text-muted" style="font-family: var(--bs-body-font-family); white-space: normal; font-size: .78rem">ancien record : {{ $old->summary }}</span>
+                                        @endif
+                                    </td>
                                     <td>
                                         @foreach ($record->swimmer_list as $swimmer)
                                             <span class="d-block">{{ $swimmer }}</span>

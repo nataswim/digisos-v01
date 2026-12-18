@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SwimRecord;
 use App\Services\ClubRecordCsv;
 use App\Services\FfnRecordParser;
+use App\Services\RankingRecordSync;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class SwimRecordController extends Controller
     {
         [$level, $pool, $category] = $this->filters($request);
 
-        $records = SwimRecord::where(compact('level', 'pool', 'category'))->get()
+        $records = SwimRecord::where(compact('level', 'pool', 'category'))->with('histories')->get()
             ->sortBy(fn ($r) => [array_search($r->sex, array_keys(SwimRecord::SEXES)), SwimRecord::eventOrder($r->event)])
             ->groupBy('sex');
 
@@ -208,6 +209,30 @@ class SwimRecordController extends Controller
         $message .= $updateAll ? ", {$stats['all']} record(s) « Toutes catégories » mis à jour." : '.';
 
         return redirect()->route('coach.records.index', ['niveau' => 'club', 'bassin' => 25, 'categorie' => 'all'])->with('success', $message);
+    }
+
+    /** Synchronisation avec le ranking du club : aperçu des records à créer ou battus. */
+    public function syncForm(Request $request, RankingRecordSync $sync): View
+    {
+        $plan = $sync->plan();
+        $show = $request->query('voir') === 'tout' ? 'all' : 'changes';
+
+        return view('coach.records.sync', [
+            'rows' => $show === 'all' ? $plan : $plan->where('status', '!=', 'keep'),
+            'counts' => $plan->countBy('status'),
+            'show' => $show,
+        ]);
+    }
+
+    public function sync(Request $request, RankingRecordSync $sync): RedirectResponse
+    {
+        $data = $request->validate(['keys' => ['required', 'array'], 'keys.*' => ['string', 'max:40']],
+            ['keys.required' => 'Cochez au moins un record à enregistrer.']);
+
+        $stats = $sync->apply($data['keys'], $request->user()->id);
+
+        return redirect()->route('coach.records.index', ['niveau' => 'club'])
+            ->with('success', "Synchronisation avec le ranking : {$stats['created']} record(s) créé(s), {$stats['beaten']} record(s) battu(s) (anciens records gardés dans l'historique).");
     }
 
     /** Compare chaque ligne lue avec le record du club déjà enregistré. */

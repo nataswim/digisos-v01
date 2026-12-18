@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Record de natation : un temps par niveau, bassin, catégorie, sexe et épreuve.
@@ -54,6 +55,37 @@ class SwimRecord extends Model
     ];
 
     protected $casts = ['record_date' => 'date', 'pool' => 'integer', 'time_cs' => 'integer', 'birth_year' => 'integer'];
+
+    /**
+     * Record battu (temps plus rapide) : l'ancien record part dans l'historique.
+     * Une correction vers un temps plus lent n'est pas un record battu : pas d'historique.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (SwimRecord $record) {
+            $old = $record->getOriginal('time_cs');
+            if (! $record->isDirty('time_cs') || $old === null || $record->time_cs >= $old) {
+                return;
+            }
+            SwimRecordHistory::create([
+                'swim_record_id' => $record->id,
+                'time_cs' => $old,
+                'swimmers' => $record->getOriginal('swimmers'),
+                'birth_year' => $record->getOriginal('birth_year'),
+                'record_date' => $record->getRawOriginal('record_date'),
+                'season' => $record->getOriginal('season'),
+                'location' => $record->getOriginal('location'),
+                'beaten_by_cs' => $record->time_cs,
+                'replaced_by' => $record->updated_by,
+                'replaced_at' => now(),
+            ]);
+        });
+    }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(SwimRecordHistory::class)->orderByDesc('replaced_at')->orderByDesc('id');
+    }
 
     public function editor(): BelongsTo
     {

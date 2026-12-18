@@ -15,6 +15,9 @@
                 <i class="fas fa-eye me-1" aria-hidden="true"></i>Page publique
             </a>
             @unless ($official)
+                <a href="{{ route('coach.records.sync-form') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-sync-alt me-1" aria-hidden="true"></i>Synchroniser avec le ranking
+                </a>
                 <a href="{{ route('coach.records.club-import-form') }}" class="btn btn-outline-primary">
                     <i class="fas fa-file-csv me-1" aria-hidden="true"></i>Importer des records du club
                 </a>
@@ -59,7 +62,11 @@
                         @foreach ($records[$sex] as $record)
                             <tr>
                                 <th scope="row">{{ $record->event }}</th>
-                                <td class="fw-bold font-monospace">{{ $record->time_label }}</td>
+                                <td class="fw-bold font-monospace">{{ $record->time_label }}
+                                    @foreach ($record->histories->take(3) as $old)
+                                        <span class="d-block small fw-normal text-muted" style="font-family: var(--bs-body-font-family)" title="Battu le {{ $old->replaced_at->format('d/m/Y') }}">anc. {{ $old->summary }}</span>
+                                    @endforeach
+                                </td>
                                 <td class="small">{!! nl2br(e($record->swimmers)) !!}</td>
                                 <td class="small">{{ $record->club }}</td>
                                 <td class="small text-nowrap">{{ $record->date_label }}</td>

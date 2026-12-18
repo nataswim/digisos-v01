@@ -20,7 +20,7 @@ class PublicRecordController extends Controller
         $pool = in_array((int) $request->query('bassin'), [25, 50], true) ? (int) $request->query('bassin') : 25;
         $category = SwimRecord::categoryFrom($request->query('categorie'), $level);
 
-        $records = SwimRecord::where(compact('level', 'pool', 'category'))->get()
+        $records = SwimRecord::where(compact('level', 'pool', 'category'))->with('histories')->get()
             ->sortBy(fn ($r) => SwimRecord::eventOrder($r->event));
 
         // Références pour comparer les records du club
