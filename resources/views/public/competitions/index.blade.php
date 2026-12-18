@@ -164,6 +164,7 @@
     .cal-card-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
                             background: linear-gradient(135deg, #2f80b8, #24679a); color: rgba(255,255,255,.55); font-size: 3rem; }
     .cal-card-state { position: absolute; top: 12px; left: 12px; font-size: .85rem; }
+    .cal-card-results { position: absolute; top: 12px; right: 12px; font-size: .85rem; background: #efa525; color: #1c2111; }
     .cal-card-date { color: #2f80b8; font-weight: 700; }
     .cal-card-engages { position: relative; z-index: 2; margin-top: .75rem; padding-top: .6rem; border-top: 1px dashed #d5dde3; }
     .cal-card-engages-title { font-size: .8rem; font-weight: 700; color: #157a5a; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .3rem; }

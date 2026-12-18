@@ -22,6 +22,11 @@
             <a href="{{ route($area . '.competitions.travel.show', $competition) }}" class="btn btn-primary btn-sm">
                 <i class="fas fa-car me-1" aria-hidden="true"></i>Déplacement et covoiturage
             </a>
+            @if ($area !== 'editor')
+                <a href="{{ route($area . '.competitions.results.show', $competition) }}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-medal me-1" aria-hidden="true"></i>Résultats
+                </a>
+            @endif
             <a href="{{ route($area . '.competitions.edit', $competition) }}" class="btn btn-outline-secondary btn-sm">
                 <i class="fas fa-edit me-1" aria-hidden="true"></i>Fiche compétition
             </a>

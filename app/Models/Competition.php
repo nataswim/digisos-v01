@@ -71,6 +71,7 @@ class Competition extends Model
         'pool_length', 'lanes', 'organizer', 'description', 'image', 'extranat_url', 'live_url', 'state_override',
         'meeting_point', 'departure_at', 'return_at', 'transport', 'accommodation', 'meals', 'logistics_notes',
         'response_deadline', 'entries_visible', 'is_published', 'created_by', 'updated_by',
+        'results_url', 'results_imported_at',
     ];
 
     protected $casts = [
@@ -87,6 +88,7 @@ class Competition extends Model
         'is_published' => 'boolean',
         'pool_length' => 'integer',
         'lanes' => 'integer',
+        'results_imported_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -142,6 +144,12 @@ class Competition extends Model
     public function programEvents(): HasManyThrough
     {
         return $this->hasManyThrough(CompetitionEvent::class, CompetitionSession::class);
+    }
+
+    /** Résultats du club (import liveFFN). */
+    public function results()
+    {
+        return $this->hasMany(CompetitionResult::class)->orderBy('sort_order');
     }
 
     public function attendances(): HasMany

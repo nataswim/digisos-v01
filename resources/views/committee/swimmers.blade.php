@@ -82,6 +82,15 @@
                 </div>
             @endif
 
+            @php $res = app(\App\Services\CompetitionResults::class)->display($c, true)['stats']; @endphp
+            @if ($res)
+                <p class="small mb-2 comp-resultats">
+                    <i class="fas fa-medal text-warning me-1" aria-hidden="true"></i><strong>Résultats :</strong>
+                    {{ $res['swimmers'] }} nageur(s) · {{ $res['starts'] }} course(s) · <strong>{{ $res['podiums'] }} podium(s)</strong> dont {{ $res['gold'] }} victoire(s) · <strong>{{ $res['records'] }} record(s) perso</strong>
+                    · <a href="{{ route('competitions.show', $c) }}#resultats" class="cd-noprint">voir le détail</a>
+                </p>
+            @endif
+
             <details class="comp-bilan" @if ($r['total'] > 0 || $r['invoiced'] || $r['notes']) open @endif>
                 <summary class="fw-bold">Frais et bilan détaillés @if (! $r['total'])<span class="fw-normal text-muted small">(aucun frais saisi)</span>@endif</summary>
                 <div class="pt-2">@include('competitions._fees-report', ['r' => $r])</div>

@@ -123,7 +123,7 @@ class CompetitionController extends Controller
     public function duplicate(Request $request, Competition $competition): RedirectResponse
     {
         $copy = DB::transaction(function () use ($request, $competition) {
-            $copy = $competition->replicate(['slug', 'season', 'response_deadline', 'entries_visible', 'created_by', 'updated_by']);
+            $copy = $competition->replicate(['slug', 'season', 'response_deadline', 'entries_visible', 'created_by', 'updated_by', 'results_url', 'results_imported_at']);
             $copy->title = $competition->title . ' (copie)';
             $copy->is_published = false;
             $copy->state_override = null;

@@ -48,7 +48,7 @@ class PublicCompetitionController extends Controller
             ->when($groupSlug, fn ($q) => $q->whereHas('groups', fn ($g) => $g->where('slug', $groupSlug)));
 
         $upcoming = $base()->upcoming()->get();
-        $past = $base()->past()->when($season, fn ($q) => $q->where('season', $season), fn ($q) => $q->limit(12))->get();
+        $past = $base()->past()->withCount('results')->when($season, fn ($q) => $q->where('season', $season), fn ($q) => $q->limit(12))->get();
 
         // Nageurs engagés (prénoms et courses) : seulement pour les compétitions qui concernent le compte connecté
         // (un de ses nageurs convoqué ou confirmé) et pour l'encadrement (admin, éditeur, coach)
@@ -105,6 +105,8 @@ class PublicCompetitionController extends Controller
             'documents' => $competition->documents->filter(fn ($d) => $concerned || $d->isPublic()),
             'hiddenDocuments' => $concerned ? 0 : $competition->documents->reject->isPublic()->count(),
             'sessionsByDay' => $competition->sessions->groupBy(fn ($s) => $s->day->format('Y-m-d')),
+            // Résultats du club : nom complet pour une personne connectée, sinon « Prénom N. »
+            'results' => app(\App\Services\CompetitionResults::class)->display($competition, $request->user() !== null),
         ]);
     }
 

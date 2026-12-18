@@ -11,6 +11,7 @@
 use App\Http\Controllers\Admin\Competitions\CompetitionController;
 use App\Http\Controllers\Admin\Competitions\CompetitionEntryController;
 use App\Http\Controllers\Admin\Competitions\CompetitionProgramController;
+use App\Http\Controllers\Admin\Competitions\CompetitionResultController;
 use App\Http\Controllers\Admin\Competitions\CompetitionTravelController;
 use App\Http\Controllers\Admin\Competitions\SwimEventController;
 use Illuminate\Support\Facades\Route;
@@ -66,3 +67,13 @@ Route::controller(CompetitionTravelController::class)
     });
 
 Route::resource('competitions', CompetitionController::class)->except(['show']);
+
+// Résultats du club (liveFFN : copier-coller ou lien) — admin et coachs (refusé aux éditeurs dans le contrôleur)
+Route::controller(CompetitionResultController::class)
+    ->prefix('competitions/{competition}/resultats')
+    ->name('competitions.results.')
+    ->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/', 'preview')->middleware('throttle:20,1')->name('preview');
+        Route::delete('/', 'destroy')->name('destroy');
+    });

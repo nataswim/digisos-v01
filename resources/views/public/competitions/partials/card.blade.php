@@ -18,6 +18,9 @@
         @if ($annulee)
             <span class="badge bg-danger cal-card-state">{{ $competition->state_label }}</span>
         @endif
+        @if (($competition->results_count ?? 0) > 0)
+            <span class="badge cal-card-results"><i class="fas fa-medal me-1" aria-hidden="true"></i>Résultats</span>
+        @endif
     </div>
     <div class="card-body p-3 p-lg-4">
         <p class="cal-card-date mb-1">

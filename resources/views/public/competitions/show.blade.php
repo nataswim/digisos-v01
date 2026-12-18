@@ -348,6 +348,10 @@
     </div>
 </section>
 
+@if ($results['stats'])
+    @include('public.competitions.partials.results')
+@endif
+
 @endsection
 
 
