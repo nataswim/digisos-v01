@@ -115,9 +115,26 @@
             <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
                 <h2 class="h6 fw-bold mb-3">Publication</h2>
                 <div class="form-check form-switch mb-2"><input type="hidden" name="is_published" value="0"><input class="form-check-input" type="checkbox" name="is_published" value="1" id="is_published" @checked(old('is_published', $spot->is_published))><label class="form-check-label" for="is_published">Publié sur « Où nager »</label></div>
+                <div class="form-check form-switch mb-1"><input type="hidden" name="is_featured" value="0"><input class="form-check-input" type="checkbox" name="is_featured" value="1" id="is_featured" @checked(old('is_featured', $spot->is_featured))><label class="form-check-label" for="is_featured"><strong>À la une</strong> (en haut de « Où nager » et après chaque fiche)</label></div>
+                <div class="d-flex align-items-center gap-2 mb-2 ms-5"><label for="featured_order" class="small text-muted mb-0">Ordre</label><input type="number" min="0" max="999" id="featured_order" name="featured_order" class="form-control form-control-sm" style="width: 5.5rem;" value="{{ old('featured_order', $spot->featured_order ?? 0) }}"></div>
                 <div class="form-check form-switch mb-3"><input type="hidden" name="is_club" value="0"><input class="form-check-input" type="checkbox" name="is_club" value="1" id="is_club" @checked(old('is_club', $spot->is_club))><label class="form-check-label" for="is_club">Piscine du club (mise en avant)</label></div>
                 <label for="slug" class="form-label small">Adresse de la page</label>
                 <div class="input-group input-group-sm"><span class="input-group-text">/swimspot/</span><input id="slug" name="slug" maxlength="180" class="form-control" value="{{ old('slug', $spot->slug) }}" placeholder="automatique"></div>
+            </div></div>
+
+            <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+                <h2 class="h6 fw-bold mb-1">Clubs de natation locaux</h2>
+                <p class="small text-muted">Les clubs qui nagent dans ce lieu : nom et site internet.</p>
+                @php $clubs = array_values(old('clubs', $spot->clubs ?? [])); @endphp
+                @foreach (array_merge($clubs, [[], []]) as $i => $c)
+                    <div class="border rounded-3 p-2 mb-2 {{ empty($c['name'] ?? null) ? 'bg-light' : '' }}">
+                        <label class="form-label small mb-0" for="club-{{ $i }}-name">Nom du club</label>
+                        <input id="club-{{ $i }}-name" name="clubs[{{ $i }}][name]" maxlength="160" class="form-control form-control-sm mb-1" value="{{ $c['name'] ?? '' }}" placeholder="{{ empty($c) ? 'Nouveau club…' : '' }}">
+                        <label class="form-label small mb-0" for="club-{{ $i }}-url">Site internet</label>
+                        <input type="url" id="club-{{ $i }}-url" name="clubs[{{ $i }}][url]" maxlength="500" class="form-control form-control-sm" value="{{ $c['url'] ?? '' }}" placeholder="https://…">
+                    </div>
+                @endforeach
+                <p class="small text-muted mb-0">Nom vide = ligne ignorée. Enregistrez pour avoir d'autres lignes.</p>
             </div></div>
 
             <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">

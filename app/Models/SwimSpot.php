@@ -42,16 +42,19 @@ class SwimSpot extends Model
     protected $fillable = [
         'name', 'slug', 'type', 'is_club', 'is_published', 'address', 'postal_code', 'city', 'department', 'latitude', 'longitude',
         'phone', 'website', 'description', 'opening_hours', 'opening_period', 'period_note', 'prices', 'rules', 'access',
-        'equipment', 'photos', 'data_es_id', 'data_es_synced_at', 'created_by', 'updated_by',
+        'equipment', 'photos', 'clubs', 'is_featured', 'featured_order', 'data_es_id', 'data_es_synced_at', 'created_by', 'updated_by',
     ];
 
     protected $casts = [
         'is_club' => 'boolean',
         'is_published' => 'boolean',
+        'is_featured' => 'boolean',
+        'featured_order' => 'integer',
         'latitude' => 'float',
         'longitude' => 'float',
         'equipment' => 'array',
         'photos' => 'array',
+        'clubs' => 'array',
         'data_es_synced_at' => 'datetime',
     ];
 
@@ -91,6 +94,12 @@ class SwimSpot extends Model
         return $query->where('is_published', true);
     }
 
+    /** Lieux « à la une » publiés, dans l'ordre choisi par l'admin. */
+    public function scopeFeatured($query)
+    {
+        return $query->published()->where('is_featured', true)->orderBy('featured_order')->orderBy('name');
+    }
+
     public function getTypeLabelAttribute(): string
     {
         return self::TYPES[$this->type][0] ?? 'Piscine';
@@ -109,6 +118,12 @@ class SwimSpot extends Model
     public function getCoverAttribute(): ?string
     {
         return collect($this->photos ?? [])->filter()->first();
+    }
+
+    /** Clubs de natation locaux : [['name' => …, 'url' => …], …] (noms vides ignorés). */
+    public function getLocalClubsAttribute(): array
+    {
+        return collect($this->clubs ?? [])->filter(fn ($c) => trim((string) ($c['name'] ?? '')) !== '')->values()->all();
     }
 
     public function hasCoordinates(): bool

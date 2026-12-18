@@ -41,6 +41,7 @@ class SwimSpotPublicController extends Controller
             'spots' => $spots,
             'filters' => $f,
             'total' => $all->count(),
+            'featured' => SwimSpot::featured()->with('pools')->get(),
             'markers' => $spots->filter->hasCoordinates()->map(fn ($s) => [
                 'name' => $s->name, 'city' => $s->city, 'url' => route('swimspot.show', $s), 'lat' => $s->latitude, 'lon' => $s->longitude,
                 'color' => $s->is_club ? '#efa525' : $s->type_color, 'type' => $s->type_label, 'club' => $s->is_club,
@@ -54,6 +55,7 @@ class SwimSpotPublicController extends Controller
 
         return view('public.swimspots.show', [
             'spot' => $spot->load('pools'),
+            'featured' => SwimSpot::featured()->with('pools')->where('id', '!=', $spot->id)->take(6)->get(),
             'nearby' => SwimSpot::published()->where('id', '!=', $spot->id)->whereNotNull('latitude')->get()
                 ->map(fn ($s) => [$s, $spot->hasCoordinates() ? $this->km($spot, $s) : null])
                 ->filter(fn ($x) => $x[1] !== null)->sortBy(fn ($x) => $x[1])->take(3)->values(),

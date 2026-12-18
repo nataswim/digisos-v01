@@ -7,7 +7,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <div>
         <h1 class="h3 mb-1"><i class="fas fa-swimming-pool text-primary me-2" aria-hidden="true"></i>Où nager</h1>
-        <p class="text-muted mb-0">{{ $counts['total'] }} lieu(x) · {{ $counts['published'] }} publié(s) · {{ $counts['noGps'] }} sans position sur la carte</p>
+        <p class="text-muted mb-0">{{ $counts['total'] }} lieu(x) · {{ $counts['published'] }} publié(s) · {{ $counts['noGps'] }} sans position sur la carte · <strong>{{ $counts['featured'] }}</strong> à la une</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('swimspot.index') }}" class="btn btn-outline-secondary" target="_blank" rel="noopener"><i class="fas fa-eye me-1" aria-hidden="true"></i>Page publique</a>
@@ -28,7 +28,7 @@
         <div><label for="etat" class="form-label small fw-semibold mb-1">État</label>
             <select id="etat" name="etat" class="form-select form-select-sm">
                 <option value="">Tous</option>
-                @foreach (['publie' => 'Publiés', 'masque' => 'Masqués', 'sans-gps' => 'Sans position GPS', 'sans-photo' => 'Sans photo'] as $k => $l)<option value="{{ $k }}" @selected($filters['etat'] === $k)>{{ $l }}</option>@endforeach
+                @foreach (['une' => 'À la une', 'publie' => 'Publiés', 'masque' => 'Masqués', 'sans-gps' => 'Sans position GPS', 'sans-photo' => 'Sans photo'] as $k => $l)<option value="{{ $k }}" @selected($filters['etat'] === $k)>{{ $l }}</option>@endforeach
             </select></div>
         <button class="btn btn-sm btn-primary">Filtrer</button>
         @if (array_filter($filters))<a href="{{ route('admin.swimspots.index') }}" class="btn btn-sm btn-link">Effacer</a>@endif
@@ -44,6 +44,7 @@
                     <tr class="{{ $s->is_published ? '' : 'text-muted' }}">
                         <td>
                             <a href="{{ route('admin.swimspots.edit', $s) }}" class="fw-semibold">{{ $s->name }}</a>
+                            @if ($s->is_featured)<span class="badge bg-dark ms-1"><i class="fas fa-bolt text-warning me-1" aria-hidden="true"></i>À la une</span>@endif
                             @if ($s->is_club)<span class="badge bg-warning text-dark ms-1">Piscine du club</span>@endif
                             @if ($s->data_es_id)<span class="badge bg-light text-muted border ms-1" title="Importé du recensement des équipements sportifs">Data ES</span>@endif
                         </td>

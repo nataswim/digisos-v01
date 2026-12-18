@@ -11,12 +11,11 @@
     $txt = fn (?string $t) => nl2br(e($t));
 @endphp
 
-<x-public.hero :title="$spot->name" :eyebrow="$spot->type_label" icon="fa-swimming-pool"
-    :lead="collect([$spot->city, $spot->distance !== null && $spot->distance >= 1 ? 'à ' . number_format($spot->distance, 0, ',', ' ') . ' km de Bressuire' : null])->filter()->implode(' · ')" />
+@include('public.swimspots._head', ['eyebrow' => $spot->type_label, 'title' => $spot->name, 'back' => route('swimspot.index'),
+    'lead' => collect([$spot->city, $spot->distance !== null && $spot->distance >= 1 ? 'à ' . number_format($spot->distance, 0, ',', ' ') . ' km de Bressuire' : null])->filter()->implode(' · ')])
 
-<section class="py-5 bg-light">
+<section class="py-4 bg-light">
     <div class="container-lg">
-        <p class="mb-4"><a href="{{ route('swimspot.index') }}"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Tous les lieux où nager</a></p>
 
         <div class="row g-4">
             <div class="col-lg-8">
@@ -80,6 +79,23 @@
                     </div>
                 @endif
 
+                {{-- Clubs de natation locaux --}}
+                @if ($spot->local_clubs)
+                    <div class="ss-block">
+                        <h2>Club{{ count($spot->local_clubs) > 1 ? 's' : '' }} de natation</h2>
+                        <ul class="ss-clubs">
+                            @foreach ($spot->local_clubs as $club)
+                                <li>
+                                    <span class="ss-clubs__icon"><i class="fas fa-people-group" aria-hidden="true"></i></span>
+                                    <span><strong>{{ $club['name'] }}</strong>
+                                        @if (! empty($club['url']))<a href="{{ $club['url'] }}" target="_blank" rel="noopener noreferrer" class="d-block small">Site internet<span class="visually-hidden"> de {{ $club['name'] }} (nouvel onglet)</span> <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>@endif
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <div class="row g-4">
                     <div class="col-md-6">
                         <div class="ss-block h-100"><h2>Horaires</h2>
@@ -129,6 +145,11 @@
                 @endif
             </div>
         </div>
+        {{-- À la une : après chaque fiche --}}
+        @if ($featured->isNotEmpty())
+            <div class="mt-5">@include('public.swimspots._featured', ['featured' => $featured, 'title' => 'À la une'])</div>
+        @endif
+
         <p class="small text-muted mt-4 mb-0">Informations données à titre indicatif : vérifiez les horaires et les tarifs auprès du lieu avant de vous déplacer.@if ($spot->data_es_id) Source en partie : recensement des équipements sportifs (Data ES, ministère des Sports, Licence Ouverte 2.0).@endif</p>
     </div>
 </section>
@@ -150,6 +171,9 @@
     .ss-side { background: #fff; border-radius: 1rem; padding: 1.3rem 1.4rem; box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / 6%); border-top: 6px solid #efa525; }
     .ss-btn-outline { display: block; text-align: center; padding: .55rem 1rem; border: 2px solid #1c2111; border-radius: .5rem; font-weight: 600; color: #1c2111; text-decoration: none; }
     .ss-btn-outline:hover, .ss-btn-outline:focus-visible { background: #000; color: #fff; }
+    .ss-clubs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .8rem; }
+    .ss-clubs li { display: flex; gap: .7rem; align-items: flex-start; }
+    .ss-clubs__icon { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #fff3d6; color: #8a5a00; display: inline-flex; align-items: center; justify-content: center; }
     .ss-mini-map { height: 220px; border-radius: .8rem; overflow: hidden; z-index: 0; }
 </style>
 @endpush

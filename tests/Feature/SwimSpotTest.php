@@ -99,27 +99,49 @@ class SwimSpotTest extends TestCase
             'coordinates' => 'https://www.google.com/maps/place/x/@46.8410,-0.4870,17z', 'opening_period' => 'annee',
             'opening_hours' => "Lundi : 12 h - 14 h", 'prices' => 'Adulte : 4 €', 'equipment' => ['pmr', 'sauna'],
             'photos' => ['/storage/media/fictive.jpg', ''],
+            'clubs' => [['name' => 'Club nautique fictif', 'url' => 'https://club-fictif.example.test'], ['name' => '', 'url' => '']],
             'pools' => [['name' => 'Bassin sportif', 'kind' => 'sportif', 'length' => '25', 'lanes' => '5', 'depth_min' => '1,2', 'depth_max' => '2']],
         ])->assertSessionHasNoErrors()->assertRedirect();
         $spot = SwimSpot::firstOrFail();
         $this->get(route('admin.swimspots.index'))->assertOk()->assertSee('Piscine fictive du club')->assertSee('Piscine du club');
+        $this->post(route('admin.swimspots.update', $spot), ['_method' => 'PUT', 'name' => $spot->name, 'type' => 'piscine_couverte', 'opening_period' => 'annee', 'is_published' => 1, 'is_club' => 1,
+            'is_featured' => 1, 'featured_order' => 2, 'coordinates' => '46.841, -0.487', 'equipment' => ['pmr', 'sauna'], 'prices' => 'Adulte : 4 €', 'city' => 'Villefictive', 'department' => '79', 'clubs' => $spot->clubs, 'photos' => $spot->photos,
+            'pools' => [['id' => $spot->pools->first()->id, 'name' => 'Bassin sportif', 'kind' => 'sportif', 'length' => '25', 'lanes' => '5', 'depth_min' => '1,2', 'depth_max' => '2']]])->assertSessionHasNoErrors();
+        $this->assertSame([true, 2], [$spot->fresh()->is_featured, $spot->fresh()->featured_order]);
+        $this->get(route('admin.swimspots.index', ['etat' => 'une']))->assertSee('Piscine fictive du club');
         $this->get(route('admin.swimspots.edit', $spot))->assertOk()->assertSee('46.841, -0.487')->assertSee('Bassin sportif');
         $this->assertSame([46.841, -0.487, ['/storage/media/fictive.jpg'], 1.2], [$spot->latitude, $spot->longitude, $spot->photos, $spot->pools->first()->depth_min]);
+        $this->assertSame([['name' => 'Club nautique fictif', 'url' => 'https://club-fictif.example.test']], $spot->clubs);
+        $this->post(route('admin.swimspots.update', $spot), ['_method' => 'PUT', 'name' => $spot->name, 'type' => 'piscine_couverte', 'opening_period' => 'annee', 'clubs' => [['name' => 'Club', 'url' => 'pas-une-adresse']]])
+            ->assertSessionHasErrors('clubs.0.url');
+        SwimSpot::create(['name' => 'Centre à la une fictif', 'type' => 'centre_aquatique', 'city' => 'Ville une', 'department' => '49', 'latitude' => 47.2, 'longitude' => -0.6, 'opening_period' => 'annee', 'is_featured' => true]);
         SwimSpot::create(['name' => 'Plan d\'eau fictif', 'type' => 'eau_libre', 'city' => 'Bourg fictif', 'department' => '85', 'latitude' => 46.6, 'longitude' => -1.2, 'opening_period' => 'ete']);
         SwimSpot::create(['name' => 'Piscine masquée', 'is_published' => false, 'type' => 'piscine_couverte']);
 
         // Liste publique (visiteur) : carte, piscine du club en tête, filtres
         \Illuminate\Support\Facades\Auth::logout();
         $html = $this->get(route('swimspot.index'))->assertOk()->assertSee('Où nager')->assertSee('ss-map', false)
-            ->assertSee('Piscine fictive du club')->assertSee('Plan d&#039;eau fictif', false)->assertDontSee('Piscine masquée')->getContent();
+            ->assertSee('Piscine fictive du club')->assertSee('Plan d&#039;eau fictif', false)->assertDontSee('Piscine masquée')
+            ->assertSee('class="ss-head"', false)->assertDontSee('CNBB-natation-2.mp4')->assertDontSee('favoris')->assertSee('À la une')
+            ->assertSee('1 club de natation')->getContent();
         $this->assertLessThan(strpos($html, 'Plan d&#039;eau fictif'), strpos($html, 'Piscine fictive du club'));
         $this->get(route('swimspot.index', ['dep' => '85']))->assertDontSee('Piscine fictive du club')->assertSee('Plan d&#039;eau fictif', false);
         $this->get(route('swimspot.index', ['rayon' => 15]))->assertSee('Piscine fictive du club')->assertDontSee('Plan d&#039;eau fictif', false);
         $this->get(route('swimspot.index', ['ete' => 1]))->assertDontSee('ss-card__title">Piscine fictive du club', false);
 
+        // À la une : en haut de la liste sans filtre (pas dans une recherche), et après chaque fiche (sauf la fiche elle-même)
+        $this->assertLessThan(strpos($html, 'id="ss-map"'), strpos($html, 'Centre à la une fictif'));
+        $this->get(route('swimspot.index', ['dep' => '79']))->assertDontSee('ss-featured__title', false);
+        $une = SwimSpot::where('name', 'Centre à la une fictif')->first();
+        $html = $this->get(route('swimspot.show', $une))->assertOk()->assertSee('ss-featured__title', false)->getContent();
+        $featuredBlock = substr($html, strpos($html, 'id="ss-featured-title"'));
+        $this->assertStringContainsString('Piscine fictive du club', $featuredBlock);
+        $this->assertStringNotContainsString('Centre à la une fictif</h3>', $featuredBlock);
+
         // Fiche : bassins, équipements, itinéraire ; fiche masquée en 404
         $this->get(route('swimspot.show', $spot))->assertOk()->assertSee('Bassin sportif')->assertSee('1,2 à 2 m')->assertSee('Accès PMR')
-            ->assertSee('Itinéraire Google Maps')->assertSee('Adulte : 4 €')->assertSee('groupes et horaires du club');
+            ->assertSee('ss-featured__title', false)->assertSee('Centre à la une fictif')->assertSee('Itinéraire Google Maps')->assertSee('Adulte : 4 €')->assertSee('groupes et horaires du club')
+            ->assertSee('Club nautique fictif')->assertSee('https://club-fictif.example.test')->assertDontSee('favoris')->assertDontSee('CNBB-natation-2.mp4');
         $this->get(route('swimspot.show', SwimSpot::where('name', 'Piscine masquée')->first()))->assertNotFound();
 
         // Anciennes adresses : redirection permanente

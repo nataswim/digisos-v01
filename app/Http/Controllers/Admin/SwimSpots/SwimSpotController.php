@@ -20,24 +20,25 @@ class SwimSpotController extends Controller
             'q' => trim((string) $request->query('q', '')),
             'dep' => array_key_exists((string) $request->query('dep'), SwimSpot::DEPARTMENTS) ? $request->query('dep') : null,
             'type' => array_key_exists((string) $request->query('type'), SwimSpot::TYPES) ? $request->query('type') : null,
-            'etat' => in_array($request->query('etat'), ['publie', 'masque', 'sans-gps', 'sans-photo'], true) ? $request->query('etat') : null,
+            'etat' => in_array($request->query('etat'), ['une', 'publie', 'masque', 'sans-gps', 'sans-photo'], true) ? $request->query('etat') : null,
         ];
         $spots = SwimSpot::withCount('pools')
             ->when($f['q'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', '%' . $f['q'] . '%')->orWhere('city', 'like', '%' . $f['q'] . '%')))
             ->when($f['dep'], fn ($q, $v) => $q->where('department', $v))
             ->when($f['type'], fn ($q, $v) => $q->where('type', $v))
+            ->when($f['etat'] === 'une', fn ($q) => $q->where('is_featured', true))
             ->when($f['etat'] === 'publie', fn ($q) => $q->where('is_published', true))
             ->when($f['etat'] === 'masque', fn ($q) => $q->where('is_published', false))
             ->when($f['etat'] === 'sans-gps', fn ($q) => $q->whereNull('latitude'))
             ->get()
             ->when($f['etat'] === 'sans-photo', fn ($c) => $c->filter(fn ($s) => ! $s->cover))
-            ->sortBy([['is_club', 'desc'], fn ($a, $b) => ($a->distance ?? 9999) <=> ($b->distance ?? 9999)])
+            ->sortBy([['is_featured', 'desc'], ['is_club', 'desc'], fn ($a, $b) => ($a->distance ?? 9999) <=> ($b->distance ?? 9999)])
             ->values();
 
         return view('admin.swimspots.index', [
             'spots' => $spots,
             'filters' => $f,
-            'counts' => ['total' => SwimSpot::count(), 'published' => SwimSpot::where('is_published', true)->count(), 'noGps' => SwimSpot::whereNull('latitude')->count()],
+            'counts' => ['total' => SwimSpot::count(), 'published' => SwimSpot::where('is_published', true)->count(), 'noGps' => SwimSpot::whereNull('latitude')->count(), 'featured' => SwimSpot::where('is_featured', true)->count()],
         ]);
     }
 
@@ -115,6 +116,10 @@ class SwimSpotController extends Controller
             'equipment.*' => [Rule::in(array_keys(SwimSpot::EQUIPMENT))],
             'photos' => ['nullable', 'array', 'max:8'],
             'photos.*' => ['nullable', 'string', 'max:500'],
+            'featured_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'clubs' => ['nullable', 'array', 'max:10'],
+            'clubs.*.name' => ['nullable', 'string', 'max:160'],
+            'clubs.*.url' => ['nullable', 'url', 'max:500'],
             'pools' => ['nullable', 'array', 'max:30'],
             'pools.*.name' => ['nullable', 'string', 'max:160'],
             'pools.*.kind' => ['nullable', Rule::in(array_keys(SwimSpotPool::KINDS))],
@@ -126,7 +131,7 @@ class SwimSpotController extends Controller
             'pools.*.depth_max' => ['nullable', 'numeric', 'min:0', 'max:50'],
             'pools.*.temperature' => ['nullable', 'integer', 'min:5', 'max:40'],
             'pools.*.notes' => ['nullable', 'string', 'max:1000'],
-        ], ['slug.regex' => 'Adresse de la page : lettres minuscules, chiffres et tirets seulement.', 'website.url' => 'Site officiel : une adresse complète (https://…).']);
+        ], ['slug.regex' => 'Adresse de la page : lettres minuscules, chiffres et tirets seulement.', 'website.url' => 'Site officiel : une adresse complète (https://…).', 'clubs.*.url.url' => 'Site internet d\'un club : une adresse complète (https://…).']);
 
         [$lat, $lon] = self::parseCoordinates($data['coordinates'] ?? null);
         if (($data['coordinates'] ?? '') !== '' && $lat === null) {
@@ -137,8 +142,12 @@ class SwimSpotController extends Controller
         $data['longitude'] = $lon;
         $data['is_club'] = $request->boolean('is_club');
         $data['is_published'] = $request->boolean('is_published');
+        $data['is_featured'] = $request->boolean('is_featured');
+        $data['featured_order'] = (int) ($data['featured_order'] ?? 0);
         $data['equipment'] = array_values($data['equipment'] ?? []);
         $data['photos'] = array_values(array_filter($data['photos'] ?? []));
+        $data['clubs'] = collect($data['clubs'] ?? [])->map(fn ($c) => ['name' => trim((string) ($c['name'] ?? '')), 'url' => trim((string) ($c['url'] ?? '')) ?: null])
+            ->filter(fn ($c) => $c['name'] !== '')->values()->all();
         if (empty($data['slug'])) {
             unset($data['slug']);
         }
