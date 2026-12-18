@@ -89,6 +89,8 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
     });
 
     // Records (club et officiels)
+    Route::get('records/importer-club', [SwimRecordController::class, 'clubImportForm'])->name('records.club-import-form');
+    Route::post('records/importer-club', [SwimRecordController::class, 'clubImport'])->name('records.club-import');
     Route::get('records/importer', [SwimRecordController::class, 'importForm'])->name('records.import-form');
     Route::post('records/importer', [SwimRecordController::class, 'import'])->name('records.import');
     Route::resource('records', SwimRecordController::class)->except(['show'])->parameters(['records' => 'record']);

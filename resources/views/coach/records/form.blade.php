@@ -56,9 +56,14 @@
                        value="{{ old('time', $record->time_cs ? $record->time_label : '') }}" placeholder="1:05.32" aria-describedby="time-help">
                 <div id="time-help" class="form-text">Minutes:secondes.centièmes — ex. 28.45 ou 1:05.32</div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
                 <label for="record_date" class="form-label fw-semibold">Date</label>
                 <input type="date" id="record_date" name="record_date" class="form-control" value="{{ old('record_date', $record->record_date?->toDateString()) }}" max="{{ today()->toDateString() }}">
+            </div>
+            <div class="col-md-2">
+                <label for="season" class="form-label fw-semibold">ou saison</label>
+                <input type="text" id="season" name="season" maxlength="9" pattern="\d{4}-\d{4}" class="form-control" value="{{ old('season', $record->season) }}" placeholder="2014-2015" aria-describedby="season-help">
+                <div id="season-help" class="form-text">Si la date n'est pas connue.</div>
             </div>
 
             <div class="col-md-8">

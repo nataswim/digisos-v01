@@ -45,7 +45,7 @@
                 <div class="rec-row">
                     <span class="rec-label">Catégorie</span>
                     <div class="rec-chips">
-                        @foreach (R::CATEGORIES as $key => $label)
+                        @foreach (R::categoriesFor($level) as $key => $label)
                             <a href="{{ route('records.index', ['niveau' => $level, 'bassin' => $pool, 'categorie' => $key]) }}"
                                class="rec-chip {{ $category === (string) $key ? 'is-active' : '' }}" @if ($category === (string) $key) aria-current="page" @endif>{{ $label }}</a>
                         @endforeach
@@ -102,7 +102,7 @@
                                         @endforeach
                                     </td>
                                     @if ($level !== 'club')<td class="small">{{ $record->club }}</td>@endif
-                                    <td class="text-nowrap small">{{ $record->record_date?->format('d/m/Y') }}</td>
+                                    <td class="text-nowrap small">{{ $record->date_label }}</td>
                                     <td class="small">{{ $record->location }}@if ($record->competition)<span class="d-block text-muted">{{ $record->competition }}</span>@endif</td>
                                     @if ($level === 'club' && $references->isNotEmpty())
                                         <td class="small">

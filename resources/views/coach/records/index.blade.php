@@ -14,6 +14,11 @@
             <a href="{{ route('records.index', ['niveau' => $level, 'bassin' => $pool, 'categorie' => $category]) }}" class="btn btn-outline-secondary" target="_blank" rel="noopener">
                 <i class="fas fa-eye me-1" aria-hidden="true"></i>Page publique
             </a>
+            @unless ($official)
+                <a href="{{ route('coach.records.club-import-form') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-file-csv me-1" aria-hidden="true"></i>Importer des records du club
+                </a>
+            @endunless
             <a href="{{ route('coach.records.import-form', ['niveau' => $official ? $level : 'france', 'bassin' => $pool, 'categorie' => $category]) }}" class="btn btn-outline-primary">
                 <i class="fas fa-file-import me-1" aria-hidden="true"></i>Importer depuis extraNat
             </a>
@@ -57,7 +62,7 @@
                                 <td class="fw-bold font-monospace">{{ $record->time_label }}</td>
                                 <td class="small">{!! nl2br(e($record->swimmers)) !!}</td>
                                 <td class="small">{{ $record->club }}</td>
-                                <td class="small text-nowrap">{{ $record->record_date?->format('d/m/Y') }}</td>
+                                <td class="small text-nowrap">{{ $record->date_label }}</td>
                                 <td class="small">{{ $record->location }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('coach.records.edit', $record) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit" aria-hidden="true"></i><span class="visually-hidden">Modifier {{ $record->event }}</span></a>

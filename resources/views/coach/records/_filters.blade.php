@@ -17,7 +17,7 @@
                    class="btn btn-sm mb-1 {{ $pool === $p ? 'btn-dark' : 'btn-outline-secondary' }}">{{ $p }} m</a>
             @endforeach
             <span class="mx-2 text-muted">|</span>
-            @foreach (R::CATEGORIES as $key => $label)
+            @foreach (R::categoriesFor($level) as $key => $label)
                 <a href="{{ route($route, ['niveau' => $level, 'bassin' => $pool, 'categorie' => $key]) }}"
                    class="btn btn-sm mb-1 {{ $category === (string) $key ? 'btn-dark' : 'btn-outline-secondary' }}">{{ $label }}</a>
             @endforeach

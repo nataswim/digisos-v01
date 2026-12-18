@@ -18,7 +18,7 @@ class PublicRecordController extends Controller
     {
         $level = array_key_exists($request->query('niveau'), SwimRecord::LEVELS) ? $request->query('niveau') : 'club';
         $pool = in_array((int) $request->query('bassin'), [25, 50], true) ? (int) $request->query('bassin') : 25;
-        $category = array_key_exists((string) $request->query('categorie'), SwimRecord::CATEGORIES) ? (string) $request->query('categorie') : 'all';
+        $category = SwimRecord::categoryFrom($request->query('categorie'), $level);
 
         $records = SwimRecord::where(compact('level', 'pool', 'category'))->get()
             ->sortBy(fn ($r) => SwimRecord::eventOrder($r->event));

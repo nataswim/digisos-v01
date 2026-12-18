@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Coach;
 
 use App\Http\Controllers\Controller;
 use App\Models\SwimRecord;
+use App\Services\ClubRecordCsv;
 use App\Services\FfnRecordParser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -87,7 +88,7 @@ class SwimRecordController extends Controller
         $data = $request->validate([
             'level' => ['required', Rule::in(array_keys(SwimRecord::FFN_LEVELS))],
             'pool' => ['required', Rule::in(array_keys(SwimRecord::POOLS))],
-            'category' => ['required', Rule::in(array_keys(SwimRecord::CATEGORIES))],
+            'category' => ['required', Rule::in(array_keys(SwimRecord::categoriesFor('france')))],
             'text' => ['required', 'string', 'max:200000'],
             'replace' => ['nullable', 'boolean'],
             'confirm' => ['nullable', 'boolean'],
@@ -130,6 +131,106 @@ class SwimRecordController extends Controller
             ->with('success', count($parsed['records']) . ' record(s) importé(s) : ' . SwimRecord::levelLabel($cle['level']) . ', ' . SwimRecord::POOLS[$cle['pool']] . ', ' . SwimRecord::CATEGORIES[$cle['category']] . '.');
     }
 
+    /** Import des records du club depuis un CSV (archives) : aperçu, puis confirmation. */
+    public function clubImportForm(): View
+    {
+        return view('coach.records.club-import', ['text' => '', 'rows' => null, 'errors_csv' => [], 'force' => false, 'updateAll' => true]);
+    }
+
+    public function clubImport(Request $request, ClubRecordCsv $parser): View|RedirectResponse
+    {
+        $request->validate([
+            'file' => ['nullable', 'file', 'mimes:csv,txt', 'max:2048'],
+            'text' => ['nullable', 'string', 'max:500000'],
+        ]);
+        $text = $request->hasFile('file') ? (string) file_get_contents($request->file('file')->getRealPath()) : (string) $request->input('text');
+        if (! mb_check_encoding($text, 'UTF-8')) {
+            $text = mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
+        }
+        if (trim($text) === '') {
+            return back()->withErrors(['text' => 'Choisissez un fichier CSV ou collez les lignes des records.']);
+        }
+
+        $force = $request->boolean('force');
+        $updateAll = $request->boolean('update_all');
+        $parsed = $parser->parse($text);
+        $rows = $this->planClubImport($parsed['records'], $force);
+
+        if (! $request->boolean('confirm') || ! $rows) {
+            return view('coach.records.club-import', [
+                'text' => $text, 'rows' => $rows, 'errors_csv' => $parsed['errors'], 'force' => $force, 'updateAll' => $updateAll,
+            ]);
+        }
+
+        $userId = $request->user()->id;
+        $stats = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'all' => 0];
+
+        DB::transaction(function () use ($rows, $updateAll, $force, $userId, &$stats) {
+            $touched = [];
+            foreach ($rows as $row) {
+                if ($row['status'] === 'skip') {
+                    $stats['skipped']++;
+                    continue;
+                }
+                SwimRecord::updateOrCreate(
+                    ['level' => 'club', 'pool' => $row['pool'], 'category' => $row['category'], 'sex' => $row['sex'], 'event' => $row['event']],
+                    ['time_cs' => $row['time_cs'], 'swimmers' => $row['swimmers'], 'season' => $row['season'], 'record_date' => null,
+                        'birth_year' => null, 'location' => null, 'competition' => null, 'source_url' => null,
+                        'club' => 'CNBB', 'updated_by' => $userId]
+                );
+                $stats[$row['status'] === 'new' ? 'created' : 'updated']++;
+                $touched[$row['sex'] . '|' . $row['pool'] . '|' . $row['event']] = true;
+            }
+
+            if (! $updateAll) {
+                return;
+            }
+            // « Toutes catégories » : meilleur temps toutes catégories d'âge confondues.
+            foreach (array_keys($touched) as $key) {
+                [$sex, $pool, $event] = explode('|', $key);
+                $best = SwimRecord::where(['level' => 'club', 'pool' => (int) $pool, 'sex' => $sex, 'event' => $event])
+                    ->where('category', '!=', 'all')->get()
+                    ->sortBy(fn ($r) => [$r->time_cs, $r->season ?? '9999'])->first();
+                if (! $best) {
+                    continue;
+                }
+                $all = SwimRecord::firstOrNew(['level' => 'club', 'pool' => (int) $pool, 'category' => 'all', 'sex' => $sex, 'event' => $event]);
+                if ($all->exists && $all->time_cs <= $best->time_cs && ! $force) {
+                    continue;
+                }
+                $all->fill($best->only(['time_cs', 'swimmers', 'birth_year', 'club', 'record_date', 'season', 'location', 'competition', 'source_url']) + ['updated_by' => $userId])->save();
+                $stats['all']++;
+            }
+        });
+
+        $message = "{$stats['created']} record(s) ajouté(s), {$stats['updated']} mis à jour";
+        $message .= $stats['skipped'] ? ", {$stats['skipped']} ignoré(s) (record actuel plus rapide)" : '';
+        $message .= $updateAll ? ", {$stats['all']} record(s) « Toutes catégories » mis à jour." : '.';
+
+        return redirect()->route('coach.records.index', ['niveau' => 'club', 'bassin' => 25, 'categorie' => 'all'])->with('success', $message);
+    }
+
+    /** Compare chaque ligne lue avec le record du club déjà enregistré. */
+    private function planClubImport(array $records, bool $force): array
+    {
+        if (! $records) {
+            return [];
+        }
+        $existing = SwimRecord::where('level', 'club')->get()->keyBy(fn ($r) => "{$r->sex}|{$r->pool}|{$r->event}|{$r->category}");
+
+        return array_map(function ($r) use ($existing, $force) {
+            $old = $existing->get("{$r['sex']}|{$r['pool']}|{$r['event']}|{$r['category']}");
+            $r['old'] = $old ? $old->time_label . ' — ' . str_replace("\n", ', ', $old->swimmers) : null;
+            $r['status'] = match (true) {
+                ! $old => 'new',
+                $old->time_cs < $r['time_cs'] && ! $force => 'skip',
+                default => 'update',
+            };
+
+            return $r;
+        }, $records);
+    }
+
     // ------------------------------------------------------------------
 
     private function filters(Request $request, bool $official = false): array
@@ -137,7 +238,7 @@ class SwimRecordController extends Controller
         $levels = $official ? array_keys(SwimRecord::FFN_LEVELS) : array_keys(SwimRecord::LEVELS);
         $level = in_array($request->query('niveau'), $levels, true) ? $request->query('niveau') : ($official ? 'france' : 'club');
         $pool = in_array((int) $request->query('bassin'), [25, 50], true) ? (int) $request->query('bassin') : 25;
-        $category = array_key_exists((string) $request->query('categorie'), SwimRecord::CATEGORIES) ? (string) $request->query('categorie') : 'all';
+        $category = SwimRecord::categoryFrom($request->query('categorie'), $level);
 
         return [$level, $pool, $category];
     }
@@ -160,13 +261,19 @@ class SwimRecordController extends Controller
             'birth_year' => ['nullable', 'integer', 'min:1900', 'max:' . now()->year],
             'club' => ['nullable', 'string', 'max:255'],
             'record_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'season' => ['nullable', 'string', 'regex:/^\d{4}-\d{4}$/'],
             'location' => ['nullable', 'string', 'max:255'],
             'competition' => ['nullable', 'string', 'max:255'],
             'source_url' => ['nullable', 'url:http,https', 'max:500'],
         ], [
             'event.unique' => 'Un record existe déjà pour cette épreuve : modifiez-le.',
             'swimmers.required' => 'Indiquez le nageur (ou les relayeurs, un par ligne).',
+            'season.regex' => 'Saison au format 2014-2015.',
         ]);
+
+        if ($data['level'] !== 'club' && in_array($data['category'], SwimRecord::CLUB_ONLY_CATEGORIES, true)) {
+            abort(back()->withInput()->withErrors(['category' => 'Cette catégorie d\'âge n\'existe que pour les records du club.']));
+        }
 
         if ((int) $data['pool'] === 50 && $data['event'] === '100 4N') {
             abort(back()->withInput()->withErrors(['event' => "Le 100 4 nages ne se nage qu'en bassin de 25 m."]));

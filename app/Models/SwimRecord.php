@@ -26,9 +26,15 @@ class SwimRecord extends Model
     public const POOLS = [25 => 'Bassin de 25 m', 50 => 'Bassin de 50 m'];
 
     public const CATEGORIES = [
-        'all' => 'Toutes catégories', '12' => '12 ans', '13' => '13 ans', '14' => '14 ans',
+        'all' => 'Toutes catégories',
+        '7' => '7 ans', '8' => '8 ans', '9' => '9 ans', '10' => '10 ans', '11' => '11 ans',
+        '12' => '12 ans', '13' => '13 ans', '14' => '14 ans',
         '15' => '15 ans', '16' => '16 ans', '17' => '17 ans', '18' => '18 ans',
+        '19' => '19 ans', '20' => '20 ans', '21' => '21 ans et +',
     ];
+
+    /** Catégories d'âge propres aux records du club (pas de records officiels FFN pour ces âges). */
+    public const CLUB_ONLY_CATEGORIES = ['7', '8', '9', '10', '11', '19', '20', '21'];
 
     public const SEXES = ['F' => 'Dames', 'M' => 'Messieurs', 'X' => 'Mixtes'];
 
@@ -44,7 +50,7 @@ class SwimRecord extends Model
 
     protected $fillable = [
         'level', 'pool', 'category', 'sex', 'event', 'time_cs', 'swimmers', 'birth_year', 'club',
-        'record_date', 'location', 'competition', 'source_url', 'updated_by',
+        'record_date', 'season', 'location', 'competition', 'source_url', 'updated_by',
     ];
 
     protected $casts = ['record_date' => 'date', 'pool' => 'integer', 'time_cs' => 'integer', 'birth_year' => 'integer'];
@@ -80,6 +86,28 @@ class SwimRecord extends Model
         }
 
         return 'https://ffn.extranat.fr/webffn/nat_records.php?' . http_build_query($params);
+    }
+
+    /** Catégories proposées pour un niveau : toutes pour le club, 12–18 ans pour les records officiels. */
+    public static function categoriesFor(string $level): array
+    {
+        return $level === 'club' ? self::CATEGORIES : array_diff_key(self::CATEGORIES, array_flip(self::CLUB_ONLY_CATEGORIES));
+    }
+
+    /** Catégorie lue dans l'URL, ramenée à « Toutes catégories » si elle n'existe pas pour ce niveau. */
+    public static function categoryFrom(?string $value, string $level): string
+    {
+        return array_key_exists((string) $value, self::categoriesFor($level)) ? (string) $value : 'all';
+    }
+
+    /** Date du record, ou à défaut la saison (« Saison 2014-2015 »). */
+    public function getDateLabelAttribute(): string
+    {
+        if ($this->record_date) {
+            return $this->record_date->format('d/m/Y');
+        }
+
+        return $this->season ? 'Saison ' . $this->season : '';
     }
 
     public static function isRelay(string $event): bool

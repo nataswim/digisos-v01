@@ -34,7 +34,7 @@
                 <div class="col-6 col-md-3">
                     <label for="category" class="form-label fw-semibold">Catégorie</label>
                     <select id="category" name="category" class="form-select">
-                        @foreach (R::CATEGORIES as $key => $label)<option value="{{ $key }}" @selected($category === (string) $key)>{{ $label }}</option>@endforeach
+                        @foreach (R::categoriesFor('france') as $key => $label)<option value="{{ $key }}" @selected($category === (string) $key)>{{ $label }}</option>@endforeach
                     </select>
                 </div>
                 <div class="col-12">
