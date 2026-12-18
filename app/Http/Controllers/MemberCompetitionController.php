@@ -88,6 +88,10 @@ class MemberCompetitionController extends Controller
 
         $present = $data['status'] === 'confirme';
         $mode = $present ? ($data['travel_mode'] ?? null) : null;
+        // Déplacement mutualisé organisé par l'encadrement : la famille ne le remplace pas sans choisir un autre mode
+        if ($present && $mode === null && CompetitionAttendance::isShared($attendance->travel_mode)) {
+            $mode = $attendance->travel_mode;
+        }
         $travel = $this->travelData($request, $attendance, $mode, $data);
 
         $attendance->update($travel + [

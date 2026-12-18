@@ -141,7 +141,7 @@ class CompetitionEntryController extends Controller
             'status' => ['required', Rule::in(array_keys(CompetitionAttendance::STATUSES))],
             'seats_offered' => ['nullable', 'integer', 'between:0,8'],
             'seats_return' => ['nullable', 'integer', 'between:0,8'],
-            'travel_mode' => ['nullable', Rule::in(array_keys(CompetitionAttendance::TRAVEL_MODES))],
+            'travel_mode' => ['nullable', Rule::in(array_keys(CompetitionAttendance::TRAVEL_SHORT))],
             'family_comment' => ['nullable', 'string', 'max:500'],
             'staff_note' => ['nullable', 'string', 'max:500'],
             'events' => ['nullable', 'array'],

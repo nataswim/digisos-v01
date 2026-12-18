@@ -39,13 +39,25 @@ class CompetitionAttendance extends Model
         'direct' => 'Nous nous rendons directement au lieu de la compétition',
     ];
 
+    /** Déplacements organisés par l'encadrement (choisis dans l'admin seulement, jamais par la famille). */
+    public const SHARED_MODES = [
+        'mutu_autre_club' => 'Déplacement mutualisé avec un autre club',
+        'mutu_club' => 'Déplacement mutualisé club',
+        'mutu_selection' => 'Déplacement mutualisé sélection',
+    ];
+
     /** Libellés courts (récapitulatifs, admin). */
     public const TRAVEL_SHORT = [
         'cherche_place' => 'Cherche une place',
         'covoiturage' => 'Covoiturage (conducteur)',
         'seul' => 'Part par ses moyens',
         'direct' => 'Directement sur place',
-    ];
+    ] + self::SHARED_MODES;
+
+    public static function isShared(?string $mode): bool
+    {
+        return $mode !== null && isset(self::SHARED_MODES[$mode]);
+    }
 
     protected $casts = [
         'needs_seat' => 'boolean',

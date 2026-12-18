@@ -55,6 +55,9 @@
 <table>
     <tr><th>Par leurs moyens</th><td>{{ $summary['alone']->map(fn ($r) => $nom($r['attendance']) . ($r['with']->isNotEmpty() ? ' (avec ' . T::names($r['with'], true) . ')' : ''))->implode(' ; ') ?: '—' }}</td></tr>
     <tr><th>Directement sur place</th><td>{{ T::names($summary['direct'], true) ?: '—' }}</td></tr>
+    @foreach ($summary['shared'] ?? [] as $sharedMode => $sharedList)
+        <tr><th>{{ \App\Models\CompetitionAttendance::SHARED_MODES[$sharedMode] }}</th><td>{{ T::names($sharedList, true) }}</td></tr>
+    @endforeach
     <tr><th>Non précisé</th><td>{{ T::names($summary['unknown'], true) ?: '—' }}</td></tr>
 </table>
 <p class="muted">Document édité le {{ now('Europe/Paris')->format('d/m/Y à H:i') }} — usage interne du club.</p>

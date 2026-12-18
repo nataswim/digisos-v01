@@ -73,6 +73,10 @@ class CompetitionTravel
                 ->map(fn ($a) => ['attendance' => $a, 'with' => $byId->only((array) $a->travel_with)->values()]),
             'direct' => $attendances->where('travel_mode', 'direct')->values(),
             'unknown' => $attendances->whereNull('travel_mode')->values(),
+            // Déplacements mutualisés (avec un autre club, club, sélection), par mode
+            'shared' => collect(\App\Models\CompetitionAttendance::SHARED_MODES)
+                ->map(fn ($label, $mode) => $attendances->where('travel_mode', $mode)->values())
+                ->filter(fn ($list) => $list->isNotEmpty()),
             'adults' => $attendances->sum('adults_count'),
             'rides' => $rides,
         ];

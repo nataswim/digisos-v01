@@ -148,6 +148,12 @@
                 <p class="mb-0">{{ T::names($summary['direct'], $full) }}</p>
             </div>
         @endif
+        @foreach ($summary['shared'] ?? [] as $sharedMode => $sharedList)
+            <div class="col-md-4">
+                <h4 class="travel-title">{{ \App\Models\CompetitionAttendance::SHARED_MODES[$sharedMode] }}</h4>
+                <p class="mb-0">{{ T::names($sharedList, $full) }}</p>
+            </div>
+        @endforeach
         @if ($summary['unknown']->isNotEmpty())
             <div class="col-md-4">
                 <h4 class="travel-title">Déplacement non précisé</h4>

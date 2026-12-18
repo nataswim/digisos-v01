@@ -151,6 +151,8 @@ class DailyPushReminders extends Command
                         ? 'voiture de la famille de ' . $d->swimmer->first_name : 'pas encore de place à l\'aller, contactez l\'encadrement'),
                     'seul' => $a->swimmer->first_name . ' : départ par vos moyens',
                     'direct' => $a->swimmer->first_name . ' : rendez-vous sur place',
+                    'mutu_autre_club', 'mutu_club', 'mutu_selection' => $a->swimmer->first_name . ' : '
+                        . mb_strtolower(\App\Models\CompetitionAttendance::SHARED_MODES[$a->travel_mode]) . ', voir les infos de l\'encadrement',
                     default => $a->swimmer->first_name . ' : déplacement non précisé',
                 };
                 foreach ($a->swimmer->users as $u) {

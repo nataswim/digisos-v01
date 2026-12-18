@@ -73,9 +73,16 @@
                         <label for="travel_mode" class="form-label">Déplacement</label>
                         <select id="travel_mode" name="travel_mode" class="form-select mb-2">
                             <option value="">Non précisé</option>
-                            @foreach (\App\Models\CompetitionAttendance::TRAVEL_SHORT as $code => $libelle)
-                                <option value="{{ $code }}" @selected(old('travel_mode', $attendance->travel_mode) === $code)>{{ $libelle }}</option>
-                            @endforeach
+                            <optgroup label="Choix de la famille">
+                                @foreach (\App\Models\CompetitionAttendance::TRAVEL_MODES as $code => $long)
+                                    <option value="{{ $code }}" @selected(old('travel_mode', $attendance->travel_mode) === $code)>{{ \App\Models\CompetitionAttendance::TRAVEL_SHORT[$code] }}</option>
+                                @endforeach
+                            </optgroup>
+                            <optgroup label="Organisé par l'encadrement">
+                                @foreach (\App\Models\CompetitionAttendance::SHARED_MODES as $code => $libelle)
+                                    <option value="{{ $code }}" @selected(old('travel_mode', $attendance->travel_mode) === $code)>{{ $libelle }}</option>
+                                @endforeach
+                            </optgroup>
                         </select>
                         <div class="d-flex flex-wrap gap-3 mb-2">
                             <div class="form-check">

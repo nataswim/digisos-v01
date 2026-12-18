@@ -199,6 +199,37 @@ class CompetitionTravelTest extends TestCase
         $this->actingAs($this->account('user', 'Parent'))->get(route('admin.competitions.travel.show', $this->c))->assertForbidden();
     }
 
+    public function test_deplacements_mutualises_choisis_par_l_encadrement(): void
+    {
+        $admin = $this->account('admin', 'Admin');
+        [$uZoe, $zoe] = $this->family('Zoé', 'Fictif');
+        [, $leo] = $this->family('Léo', 'Martin');
+
+        // Fiche admin : les trois déplacements mutualisés sont proposés
+        $this->actingAs($admin)->get(route('admin.competitions.entries.edit', [$this->c, $zoe]))->assertOk()
+            ->assertSee('Déplacement mutualisé avec un autre club')->assertSee('Déplacement mutualisé club')->assertSee('Déplacement mutualisé sélection')
+            ->assertSee('label="Organisé par l\'encadrement"', false);
+        $this->put(route('admin.competitions.entries.update', [$this->c, $zoe]), ['status' => 'confirme', 'travel_mode' => 'mutu_selection'])->assertRedirect();
+        $this->put(route('admin.competitions.entries.update', [$this->c, $leo]), ['status' => 'confirme', 'travel_mode' => 'mutu_autre_club'])->assertRedirect();
+        $this->assertSame('mutu_selection', $zoe->fresh()->travel_mode);
+
+        // Récapitulatif, PDF et CSV
+        $this->get(route('admin.competitions.travel.show', $this->c))->assertOk()
+            ->assertSee('Déplacement mutualisé sélection')->assertSee('Déplacement mutualisé avec un autre club');
+        $this->get(route('admin.competitions.travel.pdf', $this->c))->assertOk();
+        $this->assertStringContainsString('Déplacement mutualisé sélection', $this->get(route('admin.competitions.entries.export', $this->c))->getContent());
+
+        // Famille : l'information s'affiche ; elle ne peut pas choisir ce mode elle-même, et une réponse sans mode le garde
+        $this->actingAs($uZoe)->get(route('user.competitions.index'))->assertOk()
+            ->assertSee('Déplacement organisé par l\'encadrement', false)->assertSee('Déplacement mutualisé sélection');
+        $this->put(route('user.competitions.respond', $zoe), ['status' => 'confirme', 'travel_mode' => 'mutu_club'])->assertSessionHasErrors('travel_mode');
+        $this->put(route('user.competitions.respond', $zoe), ['status' => 'confirme'])->assertSessionHas('success');
+        $this->assertSame('mutu_selection', $zoe->fresh()->travel_mode);
+        // … mais elle peut choisir un autre déplacement
+        $this->put(route('user.competitions.respond', $zoe), ['status' => 'confirme', 'travel_mode' => 'direct'])->assertSessionHas('success');
+        $this->assertSame('direct', $zoe->fresh()->travel_mode);
+    }
+
     public function test_rappels_trois_jours_avant_et_la_veille(): void
     {
         [$uLeo, $leo] = $this->family('Léo', 'Martin');

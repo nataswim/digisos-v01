@@ -23,6 +23,14 @@
         </p>
     @endif
 
+    @if (A::isShared($convocation->travel_mode))
+        <p class="alert alert-info small py-2 mb-2" role="status">
+            <i class="fas fa-bus me-1" aria-hidden="true"></i>
+            Déplacement organisé par l'encadrement : <strong>{{ A::SHARED_MODES[$convocation->travel_mode] }}</strong>.
+            Vous n'avez rien à choisir ci-dessous, sauf si votre nageur se déplace autrement.
+        </p>
+    @endif
+
     <div class="member-travel-options">
         {{-- 1. Cherche une place --}}
         <div class="member-travel-option">
