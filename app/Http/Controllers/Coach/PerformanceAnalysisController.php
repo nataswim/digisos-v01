@@ -19,6 +19,12 @@ class PerformanceAnalysisController extends Controller
 {
     public function __invoke(Request $request, PerformanceSeasonAnalysis $analysis): View
     {
+        return view('coach.performances.analysis', self::data($request, $analysis));
+    }
+
+    /** Données de la page (partagées avec la page complète du comité directeur). */
+    public static function data(Request $request, PerformanceSeasonAnalysis $analysis): array
+    {
         $season = CommitteeReport::isValid($request->query('saison')) ? $request->query('saison') : Membership::currentSeason();
         $f = [
             'groupe' => $request->integer('groupe') ?: null,
@@ -42,7 +48,7 @@ class PerformanceAnalysisController extends Controller
             }
         }
 
-        return view('coach.performances.analysis', $data + [
+        return $data + [
             'season' => $season,
             'previousSeason' => CommitteeReport::previous($season),
             'seasons' => $seasons->unique()->sortDesc()->values(),
@@ -54,6 +60,6 @@ class PerformanceAnalysisController extends Controller
             'qualif' => $grid ? $analysis->qualification($grid, $data['swimmers'], $seuil, $f['bassin']) : collect(),
             'groupes' => PlanningGroup::active()->ordered()->get(['id', 'name']),
             'years' => PlanningSwimmer::whereNotNull('birth_year')->distinct()->orderByDesc('birth_year')->pluck('birth_year'),
-        ]);
+        ];
     }
 }

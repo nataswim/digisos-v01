@@ -48,6 +48,7 @@ class CommitteeController extends Controller
         'members' => ['Adhérents et licences', 'fa-address-book'],
         'roster' => ['Liste des adhérents', 'fa-users'],
         'sport' => ['Sportif / compétition', 'fa-trophy'],
+        'performances' => ['Analyse des performances', 'fa-chart-line'],
         'swimmers' => ['Nageurs par compétition', 'fa-person-swimming'],
         'attendance' => ['Assiduité', 'fa-clipboard-check'],
         'club' => ['Vie du club et site', 'fa-globe'],
@@ -189,6 +190,21 @@ class CommitteeController extends Controller
             // Analyse des performances (compétitions et meetings, progression par rapport à la saison précédente)
             'perf' => app(\App\Services\PerformanceSeasonAnalysis::class)->analyse($s),
         ]);
+    }
+
+    /**
+     * Analyse des performances : même page complète que les coachs, noms complets,
+     * chaque nom renvoie à la fiche publique du nageur (ranking du club) quand elle existe.
+     */
+    public function performances(Request $request, \App\Services\PerformanceSeasonAnalysis $analysis): View
+    {
+        return $this->page($request, 'performances', function ($s) use ($request, $analysis) {
+            $request->query->set('saison', $s);
+            $data = \App\Http\Controllers\Coach\PerformanceAnalysisController::data($request, $analysis);
+            unset($data['seasons'], $data['season']);
+
+            return $data + ['profiles' => $analysis->publicProfiles($data['swimmers'])];
+        });
     }
 
     public function swimmers(Request $request): View

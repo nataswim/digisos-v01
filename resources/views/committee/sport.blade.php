@@ -92,7 +92,10 @@
     $pctf = fn ($v) => $v === null ? '—' : ($v > 0 ? '+' : '') . number_format($v, 1, ',', ' ') . ' %';
 @endphp
 <div class="cd-card mt-3" id="performances">
-    <h2><i class="fas fa-chart-line text-primary me-2" aria-hidden="true"></i>Performances de la saison</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <h2><i class="fas fa-chart-line text-primary me-2" aria-hidden="true"></i>Performances de la saison</h2>
+        <a href="{{ route('committee.performances', ['saison' => $season]) }}" class="btn btn-sm btn-primary cd-noprint">Analyse complète <span aria-hidden="true">→</span></a>
+    </div>
     <p class="small text-muted">Compétitions et meetings de la saison. Progression : meilleur temps de la saison comparé à celui de la saison précédente (même épreuve, même bassin).</p>
     <div class="row g-3 mb-3">
         @foreach ([

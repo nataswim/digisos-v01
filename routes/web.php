@@ -334,6 +334,7 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::get('/adherents', 'members')->name('members');
         Route::get('/liste-des-adherents', 'roster')->name('roster');
         Route::get('/sportif', 'sport')->name('sport');
+        Route::get('/analyse-performances', 'performances')->name('performances');
         Route::get('/nageurs-par-competition', 'swimmers')->name('swimmers');
         Route::get('/nageurs-par-competition/export.csv', 'swimmersCsv')->name('swimmers.csv');
         Route::get('/nageurs-par-competition/{competition}/bilan.pdf', 'swimmersPdf')->name('swimmers.pdf');

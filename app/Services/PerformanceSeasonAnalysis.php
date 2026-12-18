@@ -70,6 +70,26 @@ class PerformanceSeasonAnalysis
         ];
     }
 
+    /**
+     * Adresse de la fiche publique (ranking du club) de chaque nageur qui en a une : id du nageur => URL.
+     * Fiche trouvée par le lien du ranking vers la fiche nageur, sinon par prénom + nom + année.
+     */
+    public function publicProfiles(Collection $swimmers): array
+    {
+        $rows = \App\Models\ClubRanking::visible()->get(['first_name', 'last_name', 'birth_year', 'planning_swimmer_id']);
+        $bySwimmer = $rows->whereNotNull('planning_swimmer_id')->mapWithKeys(fn ($r) => [$r->planning_swimmer_id => $r->slug]);
+        $slugs = $rows->map->slug->flip();
+        $urls = [];
+        foreach ($swimmers as $s) {
+            $slug = $bySwimmer[$s->id] ?? \App\Models\ClubRanking::slugFor((string) $s->first_name, (string) $s->last_name, $s->birth_year);
+            if (isset($bySwimmer[$s->id]) || isset($slugs[$slug])) {
+                $urls[$s->id] = route('club-rankings.profile', $slug);
+            }
+        }
+
+        return $urls;
+    }
+
     /** « Proches d'une qualification » : nageurs (filtrés) d'une grille, qualifiés ou à moins de $pct %. */
     public function qualification(QualificationGrid $grid, Collection $swimmers, float $pct, ?int $pool): Collection
     {

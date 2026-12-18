@@ -106,7 +106,19 @@ class PerformanceAnalysisTest extends TestCase
         $this->actingAs($this->account('user', 'membre'))->get(route('committee.sport', ['saison' => '2026-2027']))->assertOk()
             ->assertSee('Performances de la saison')->assertSee('Léo P.')->assertDontSee('Léo PROGRES</td>', false)->assertSee('Groupe fictif');
 
-        // Adhérent : refusé
+        // Comité : page complète, noms complets, lien vers la fiche publique du ranking (si elle existe)
+        \App\Models\ClubRanking::create(['season' => 2027, 'sex' => 'M', 'pool' => 25, 'event' => '50 NL', 'rank' => 1, 'last_name' => 'PROGRES', 'first_name' => 'Léo',
+            'birth_year' => 2010, 'time_cs' => 3100, 'swum_on' => '2026-10-05', 'is_hidden' => false]);
+        $html = $this->get(route('committee.performances', ['saison' => '2026-2027']))->assertOk()
+            ->assertSee('Analyse des performances')->assertSee('Léo PROGRES')->assertSee('Inès STABLE')->assertSee('Polyvalence')->assertSee('Grille fictive')
+            ->assertSee(route('club-rankings.profile', 'leo-progres-2010'))->assertDontSee(route('coach.performances.swimmer', $leo))
+            ->assertDontSee('page Qualifiés')->getContent();
+        $this->assertStringNotContainsString('ranking-club/nageur/ines', $html);
+        $this->get(route('committee.performances', ['saison' => '2026-2027', 'sexe' => 'F']))->assertOk()->assertSee('Inès STABLE')->assertDontSee('Léo PROGRES</a>', false);
+        $this->get(route('committee.sport', ['saison' => '2026-2027']))->assertSee(route('committee.performances', ['saison' => '2026-2027']), false);
+
+        // Adhérent : refusé (coach et comité)
         $this->actingAs($this->account('user'))->get(route('coach.performances.analysis'))->assertForbidden();
+        $this->get(route('committee.performances'))->assertForbidden();
     }
 }

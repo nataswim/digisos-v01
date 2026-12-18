@@ -426,6 +426,7 @@ class EspaceMenu
                 ['Adhérents et licences', 'fa-address-book', 'committee.members', ['committee.members']],
                 ['Liste des adhérents', 'fa-users', 'committee.roster', ['committee.roster']],
                 ['Sportif / compétition', 'fa-trophy', 'committee.sport', ['committee.sport']],
+                ['Analyse des performances', 'fa-chart-line', 'committee.performances', ['committee.performances']],
                 ['Nageurs par compétition', 'fa-person-swimming', 'committee.swimmers', ['committee.swimmers']],
                 ['Assiduité', 'fa-clipboard-check', 'committee.attendance', ['committee.attendance']],
                 ['Vie du club et site', 'fa-globe', 'committee.club', ['committee.club']],
