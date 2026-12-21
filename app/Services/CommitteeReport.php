@@ -206,7 +206,27 @@ class CommitteeReport
             'competitions' => $competitions,
             'reports' => $reports,
             'summary' => $fees->summary($reports->values()),
+            'topCost' => self::topCost($reports),
         ];
+    }
+
+    /**
+     * Les nageurs qui ont coûté le plus en engagements individuels sur la saison
+     * (les relais sont facturés par équipe et ne sont pas répartis entre les nageurs).
+     */
+    public static function topCost(Collection $reports, int $limit = 10): Collection
+    {
+        return $reports->flatMap(fn ($r) => $r['swimmers']->map(fn ($s) => $s + ['competition_id' => $r['competition']->id]))
+            ->groupBy('id')
+            ->map(fn ($rows) => [
+                'name' => $rows->first()['name'],
+                'competitions' => $rows->pluck('competition_id')->unique()->count(),
+                'entries' => $rows->sum('count'),
+                'amount' => $rows->sum('amount'),
+            ])
+            ->filter(fn ($r) => $r['amount'] > 0)
+            ->sort(fn ($a, $b) => [$b['amount'], $b['entries'], $a['name']] <=> [$a['amount'], $a['entries'], $b['name']])
+            ->take($limit)->values();
     }
 
     // ------------------------------------------------------------------

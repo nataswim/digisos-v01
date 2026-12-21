@@ -25,13 +25,15 @@
     </div>
 </div>
 
+@unless ($hideTabs ?? false)
 <nav class="cd-tabs cd-noprint mb-4" aria-label="Bilans">
     @foreach (\App\Http\Controllers\Committee\CommitteeController::PAGES as $key => [$label, $icon])
-        <a href="{{ route('committee.' . $key, ['saison' => $season]) }}" class="cd-tab {{ $key === 'swimmers' ? 'cd-tab--red' : '' }} {{ $key === $page ? 'is-active' : '' }}" @if ($key === $page) aria-current="page" @endif>
+        <a href="{{ route('committee.' . $key, ['saison' => $season]) }}" class="cd-tab {{ $key === $page ? 'is-active' : '' }}" @if ($key === $page) aria-current="page" @endif>
             <i class="fas {{ $icon }} me-1" aria-hidden="true"></i>{{ $label }}
         </a>
     @endforeach
 </nav>
+@endunless
 
 @include('committee._styles')
 

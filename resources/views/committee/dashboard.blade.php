@@ -3,7 +3,8 @@
 @section('title', 'Tableau de bord')
 
 @section('content')
-@include('committee._head')
+{{-- Pas d'onglets ici : le menu latéral et la carte « Bilans » donnent déjà les mêmes liens. --}}
+@include('committee._head', ['hideTabs' => true])
 
 <div class="cd-guide-strip cd-noprint mb-3">
     <i class="fas fa-circle-question" aria-hidden="true"></i>
@@ -120,9 +121,9 @@
     $C = \App\Http\Controllers\Committee\CommitteeController::class;
     $nav = [
         ['Bilans', 'fa-chart-column', '#e3f0f9', '#2f80b8', collect($C::PAGES)->except('dashboard')
-            ->map(fn ($p, $key) => [$p[0], $p[1], route('committee.' . $key, ['saison' => $season]), $key === 'swimmers' ? 'cd-nav-btn--red' : '', false])->values()],
+            ->map(fn ($p, $key) => [$p[0], $p[1], route('committee.' . $key, ['saison' => $season]), '', false])->values()],
         ['Travail du comité', 'fa-people-roof', '#e6f4ec', '#157a5a', collect($C::WORK)
-            ->filter(fn ($w, $route) => Route::has($route) && ($route !== 'committee.hr.index' || \App\Support\CoachHr::canViewAll(auth()->user())))
+            ->filter(fn ($w, $route) => Route::has($route) && $route !== 'committee.hr.index') // déjà dans « Ressources humaines »
             ->map(fn ($w, $route) => [$w[0], $w[1], route($route), '', false])->values()],
         // Ressources humaines : heures et simulations (accès RH), créneaux et calendrier du site public
         ['Ressources humaines', 'fa-user-clock', '#fde8ef', '#b0305c', collect([

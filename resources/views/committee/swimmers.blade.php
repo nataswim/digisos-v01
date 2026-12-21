@@ -36,6 +36,32 @@
         </div>
     </div>
 
+    {{-- Les 10 nageurs avec le plus de frais d'engagement --}}
+    @if ($data['topCost']->isNotEmpty())
+        @php $max = max(1, $data['topCost']->max('amount')); @endphp
+        <section class="cd-card mb-4" style="height: auto;" aria-labelledby="top-frais">
+            <h2 id="top-frais"><i class="fas fa-ranking-star text-primary me-2" aria-hidden="true"></i>Les {{ $data['topCost']->count() }} nageurs avec le plus de frais de compétition</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-1 cd-table">
+                    <thead><tr><th scope="col" style="width: 2.5rem;">#</th><th scope="col">Nageur</th><th scope="col" class="text-center">Compétitions</th><th scope="col" class="text-center">Épreuves</th><th scope="col" class="text-end">Frais</th><th scope="col" style="width: 28%;"><span class="visually-hidden">Part</span></th></tr></thead>
+                    <tbody>
+                        @foreach ($data['topCost'] as $i => $t)
+                            <tr>
+                                <td class="fw-bold text-muted">{{ $i + 1 }}</td>
+                                <th scope="row" class="fw-semibold">{{ $t['name'] }}</th>
+                                <td class="text-center">{{ $t['competitions'] }}</td>
+                                <td class="text-center">{{ $t['entries'] }}</td>
+                                <td class="text-end fw-bold">{{ $m($t['amount']) }}</td>
+                                <td><div class="progress" style="height: .5rem;" role="presentation"><div class="progress-bar" style="width: {{ round($t['amount'] * 100 / $max) }}%; background: #0d47a1;"></div></div></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mb-0">Engagements individuels seulement : les relais sont facturés par équipe et ne sont pas répartis entre les nageurs.</p>
+        </section>
+    @endif
+
     {{-- Une fiche par compétition --}}
     @foreach ($data['competitions'] as $c)
         @php

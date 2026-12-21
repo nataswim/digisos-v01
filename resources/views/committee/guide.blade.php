@@ -96,7 +96,7 @@
         {{-- 3 --}}
         <section id="bilans" class="cg-section">
             <h2><span class="cg-num">3</span>Les bilans de la saison</h2>
-            <p>Les onglets du haut (Adhérents et licences, Sportif / compétition, Assiduité, Vie du club et site…) présentent des <strong>chiffres calculés automatiquement</strong> à partir des données du site. Vous n'avez rien à saisir.</p>
+            <p>Les bilans (Adhérents et licences, Sportif / compétition, Assiduité, Vie du club et site…), accessibles par le menu de gauche, la carte « Bilans » du tableau de bord ou les onglets en haut de chaque bilan, présentent des <strong>chiffres calculés automatiquement</strong> à partir des données du site. Vous n'avez rien à saisir.</p>
             <ol class="cg-steps">
                 <li>Choisissez la <strong>saison</strong> en haut à droite. Une saison va du <strong>1<sup>er</sup> septembre au 31 août</strong> (ex. 2026-2027).</li>
                 <li>Parcourez les onglets. Les comparaisons avec la saison précédente vous aident à repérer les évolutions.</li>
@@ -122,7 +122,7 @@
         {{-- 5 --}}
         <section id="competitions" class="cg-section">
             <h2><span class="cg-num">5</span>Nageurs, frais et bilan des compétitions</h2>
-            <p>L'onglet <strong>« Nageurs par compétition »</strong> liste les compétitions de la saison. Pour chacune :</p>
+            <p>L'onglet <strong>« Nageurs par compétition »</strong> commence par le récapitulatif de la saison et la liste des <strong>10 nageurs avec le plus de frais d'engagement</strong> (épreuves individuelles ; les relais sont facturés par équipe). Il liste ensuite les compétitions de la saison. Pour chacune :</p>
             <ul>
                 <li>les nageurs <strong>présents</strong>, <strong>absents</strong> et <strong>sans réponse</strong> à la convocation ;</li>
                 <li>le tableau des <strong>frais</strong> (engagements, relais, déplacements…) et le <strong>bilan</strong> de la compétition ;</li>
@@ -249,6 +249,7 @@
                 <li>Le tableau <strong>Budget par catégorie</strong> compare le dépensé au budget de la saison ; un dépassement s'affiche en rouge. Le budget est fixé par le·la président·e, le·la trésorier·e (ou adjoint·e) et l'administrateur.</li>
                 <li>Une dépense validée ou payée ne peut plus être modifiée par son auteur.</li>
                 <li>Exports de la saison : <strong>PDF</strong> et <strong>CSV</strong> pour la comptabilité.</li>
+                <li>Le bloc <strong>Frais d'engagement en compétition</strong> rappelle les frais de la saison (nageurs, relais, coût moyen) ; le bouton « Nageurs par compétition » ouvre le détail.</li>
             </ul>
             <div class="cg-tip"><i class="fas fa-lock" aria-hidden="true"></i><div>Tous les membres du comité voient toutes les dépenses et leurs justificatifs ; chaque ouverture d'un justificatif est notée dans le journal de la dépense.</div></div>
             {!! $go('committee.spending.index', 'Ouvrir les dépenses') !!}

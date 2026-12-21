@@ -24,6 +24,25 @@
         <div class="small text-muted mt-1">Payé : {{ $m($totals['paid']) }}</div></div>
 </div>
 
+{{-- Frais de compétition (engagements), détaillés sur « Nageurs par compétition » --}}
+@php $cf = $competitionFees; $cm = fn ($c) => \App\Services\CompetitionFees::money($c); @endphp
+<section class="cd-card mb-3" style="height: auto;" aria-labelledby="frais-competitions">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 id="frais-competitions" class="mb-0"><i class="fas fa-person-swimming text-primary me-2" aria-hidden="true"></i>Frais d'engagement en compétition</h2>
+        <a href="{{ route('committee.swimmers', ['saison' => $season]) }}" class="btn btn-sm btn-outline-primary cd-noprint">
+            Nageurs par compétition <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Frais de la saison', 'value' => $cm($cf['total']), 'color' => '#0d47a1', 'icon' => 'fa-euro-sign'])</div>
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Dont nageurs · relais', 'value' => $cm($cf['swimmersTotal']), 'color' => '#157a5a'])
+            <div class="small text-muted mt-1">Relais : {{ $cm($cf['relaysTotal']) }}</div></div>
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Épreuves engagées · équipes de relais', 'value' => $cf['entries'] . ' · ' . $cf['teams'], 'color' => '#b84d0e'])</div>
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Coût moyen par nageur', 'value' => $cm($cf['average']), 'color' => '#7b1fa2'])
+            <div class="small text-muted mt-1">{{ $cf['swimmers'] }} nageur(s)</div></div>
+    </div>
+</section>
+
 <div class="row g-3 mb-3">
     <div class="col-lg-8">
         <div class="cd-card" style="height: auto;">

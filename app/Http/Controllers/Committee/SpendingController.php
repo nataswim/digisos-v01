@@ -73,6 +73,7 @@ class SpendingController extends Controller
         ])->filter(fn ($r) => $r['category']->is_active || $r['spent'] || $r['budget'])->values();
 
         return view('committee.spendings.index', [
+            'competitionFees' => app(CommitteeReport::class)->swimmers($season)['summary'],
             'season' => $season,
             'seasons' => $this->seasons($season),
             'months' => $this->months($season),

@@ -82,6 +82,7 @@ class CompetitionFees
                     ->sortBy(fn ($e) => $e->event->sort_order)->map(fn ($e) => $e->event->label)->values();
 
                 return [
+                    'id' => $a->swimmer->id,
                     'name' => trim(mb_strtoupper((string) $a->swimmer->last_name) . ' ' . $a->swimmer->first_name),
                     'events' => $events->all(),
                     'count' => $events->count(),

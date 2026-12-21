@@ -120,6 +120,21 @@ class CompetitionFeesTest extends TestCase
             ->assertSee('Penser aux bonnets.')->assertSee('Reste à payer')
             ->assertSee(route('committee.swimmers.pdf', $c), false)->assertDontSee(route('admin.competitions.fees.edit', $c), false);
 
+        // Les nageurs avec le plus de frais (engagements individuels) : Zoé (2 épreuves) avant Léa ; Hugo absent exclu
+        $this->get(route('committee.swimmers', ['saison' => $season]))
+            ->assertSee('nageurs avec le plus de frais de compétition')
+            ->assertSeeInOrder(['nageurs avec le plus de frais', 'FICTIF Zoé', '10,00 €', 'FICTIF Léa', '5,00 €']);
+        $this->assertSame(['FICTIF Zoé', 'FICTIF Léa'], \App\Services\CommitteeReport::topCost(app(\App\Services\CommitteeReport::class)->swimmers($season)['reports'])->pluck('name')->all());
+
+        // Dépenses du club : frais d'engagement de la saison et lien vers « Nageurs par compétition »
+        $this->get(route('committee.spending.index', ['saison' => $season]))->assertOk()
+            ->assertSee("Frais d'engagement en compétition", false)->assertSee('32,00 €')->assertSee('Relais : 17,00 €')
+            ->assertSee(route('committee.swimmers', ['saison' => $season]), false);
+
+        // Tableau de bord : plus d'onglets des bilans (menu latéral et carte « Bilans » suffisent)
+        $this->get(route('committee.dashboard', ['saison' => $season]))->assertOk()->assertDontSee('<nav class="cd-tabs', false)->assertDontSee('cd-nav-btn cd-nav-btn--red', false);
+        $this->get(route('committee.sport', ['saison' => $season]))->assertSee('<nav class="cd-tabs', false)->assertDontSee('class="cd-tab cd-tab--red', false);
+
         $pdf = $this->get(route('committee.swimmers.pdf', $c))->assertOk();
         $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
         $csv = $this->get(route('committee.swimmers.csv', ['saison' => $season]))->assertOk()->getContent();
