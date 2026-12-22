@@ -433,7 +433,7 @@ class EspaceMenu
             ]],
             ['heading' => 'Travail du comité', 'items' => collect(\App\Http\Controllers\Committee\CommitteeController::WORK)
                 ->reject(fn ($w, $route) => $route === 'committee.hr.index' && ! \App\Support\CoachHr::canViewAll(auth()->user()))
-                ->map(fn ($w, $route) => [$w[0], $w[1], $route, [\Illuminate\Support\Str::beforeLast($route, '.') . '.*']])->values()->all()],
+                ->map(fn ($w, $route) => [$w[0], $w[1], $route, \App\Http\Controllers\Committee\CommitteeController::workPatterns($route)])->values()->all()],
             ['heading' => 'Liens utiles', 'items' => array_map(
                 fn ($l) => [$l[0], $l[1], $l[2], []],
                 \App\Http\Controllers\Committee\CommitteeController::LINKS

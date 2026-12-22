@@ -13,13 +13,17 @@
 <nav class="cw-subnav cd-noprint mb-4" aria-label="Travail du comité">
     @foreach (\App\Http\Controllers\Committee\CommitteeController::WORK as $route => [$label, $ic])
         @if (Route::has($route) && ($route !== 'committee.hr.index' || \App\Support\CoachHr::canViewAll(auth()->user())))
-            @php $actif = request()->routeIs(\Illuminate\Support\Str::beforeLast($route, '.') . '.*'); @endphp
+            @php $actif = request()->routeIs(...\App\Http\Controllers\Committee\CommitteeController::workPatterns($route)); @endphp
             <a href="{{ route($route) }}" class="cd-tab {{ $actif ? 'is-active' : '' }}" @if ($actif) aria-current="page" @endif>
                 <i class="fas {{ $ic }} me-1" aria-hidden="true"></i>{{ $label }}
             </a>
         @endif
     @endforeach
 </nav>
+
+@if (request()->routeIs('committee.treasury.*', 'committee.spending.*'))
+    @include('committee.treasury._tabs')
+@endif
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>

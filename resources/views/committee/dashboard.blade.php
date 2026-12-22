@@ -41,6 +41,15 @@
         <a href="{{ route('committee.spending.index', ['statut' => 'a_valider']) }}" class="ms-1">Voir les dépenses</a>
     </div>
 @endif
+@if (\App\Models\Quote::canDecide(auth()->user()))
+    @php $devisADecider = \App\Models\Quote::where('status', 'a_decider')->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', today()))->count(); @endphp
+    @if ($devisADecider)
+        <div class="alert alert-info cd-noprint" role="status">
+            <i class="fas fa-file-signature me-1" aria-hidden="true"></i><strong>{{ $devisADecider }} devis à décider</strong> (acceptation par le bureau).
+            <a href="{{ route('committee.treasury.quotes.index', ['statut' => 'a_decider']) }}" class="ms-1">Voir les devis</a>
+        </div>
+    @endif
+@endif
 
 {{-- Travail du comité : prochaine réunion, votes à faire, mes actions --}}
 <div class="row g-3 mb-4">

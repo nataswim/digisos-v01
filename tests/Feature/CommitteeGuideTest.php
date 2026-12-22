@@ -48,8 +48,8 @@ class CommitteeGuideTest extends TestCase
         $membre = $this->account('user', 'secretaire');
         $this->actingAs($membre)->get(route('committee.guide'))->assertOk()
             ->assertSee("Mode d'emploi de l'espace comité directeur", false)
-            ->assertSee('Préparer et tenir une réunion')->assertSee('Les dépenses du club')->assertSee('Questions fréquentes')
-            ->assertSee(route('committee.spending.index'))->assertSee('Vous n\'avez pas l\'accès RH', false)
+            ->assertSee('Préparer et tenir une réunion')->assertSee('La trésorerie : dépenses, recettes, devis')->assertSee('Questions fréquentes')
+            ->assertSee(route('committee.treasury.index'))->assertSee('Vous n\'avez pas l\'accès RH', false)
             ->assertDontSee(route('committee.hr.index') . '"', false);
 
         // Liens : bandeau du tableau de bord et menu de l'espace

@@ -36,12 +36,20 @@ class CommitteeController extends Controller
         'committee.volunteers.index' => ['Fiches bénévoles', 'fa-id-badge'],
         'committee.suggestions.index' => ['Suggestions', 'fa-lightbulb'],
         'committee.documents.index' => ['Documents', 'fa-folder-open'],
-        'committee.spending.index' => ['Dépenses', 'fa-receipt'],
+        'committee.treasury.index' => ['Trésorerie', 'fa-coins'],
         'committee.deadlines.index' => ['Échéancier', 'fa-calendar-day'],
         'committee.ag.index' => ['Assemblée générale', 'fa-users-rectangle'],
         'committee.discussion.index' => ['Discussion', 'fa-comments'],
         'committee.hr.index' => ['Heures des coachs', 'fa-user-clock'],
     ];
+
+    /** Routes qui rendent actif un lien du « Travail du comité » (la Trésorerie regroupe synthèse, dépenses, recettes, devis). */
+    public static function workPatterns(string $route): array
+    {
+        return $route === 'committee.treasury.index'
+            ? ['committee.treasury.*', 'committee.spending.*']
+            : [\Illuminate\Support\Str::beforeLast($route, '.') . '.*'];
+    }
 
     public const PAGES = [
         'dashboard' => ['Tableau de bord', 'fa-gauge-high'],

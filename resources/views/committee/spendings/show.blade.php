@@ -25,6 +25,7 @@
                 <dt class="col-sm-4">Moyen de paiement</dt><dd class="col-sm-8">{{ S::PAYMENT_METHODS[$s->payment_method] ?? '—' }}</dd>
                 @if ($s->competition)<dt class="col-sm-4">Compétition</dt><dd class="col-sm-8">{{ $s->competition->title }}</dd>@endif
                 @if ($s->project)<dt class="col-sm-4">Projet</dt><dd class="col-sm-8">{{ $s->project->title }}</dd>@endif
+                @if ($quote)<dt class="col-sm-4">Devis</dt><dd class="col-sm-8"><a href="{{ route('committee.treasury.quotes.show', $quote) }}">{{ $quote->supplier }} · accepté le {{ $quote->decided_at?->format('d/m/Y') }}</a></dd>@endif
                 <dt class="col-sm-4">Ajoutée par</dt><dd class="col-sm-8">{{ $s->author?->display_name ?? '—' }}, le {{ $s->created_at->timezone('Europe/Paris')->format('d/m/Y') }}</dd>
                 @if ($s->validator)<dt class="col-sm-4">{{ $s->status === 'refusee' ? 'Refusée' : 'Validée' }} par</dt><dd class="col-sm-8">{{ $s->validator->display_name }}, le {{ $s->validated_at?->timezone('Europe/Paris')->format('d/m/Y') }}</dd>@endif
                 @if ($s->refusal_reason)<dt class="col-sm-4">Motif du refus</dt><dd class="col-sm-8 text-danger">{{ $s->refusal_reason }}</dd>@endif

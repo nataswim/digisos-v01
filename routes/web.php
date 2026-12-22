@@ -477,6 +477,46 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::delete('/{spending}/justificatifs/{file}', 'destroyFile')->whereNumber('spending')->whereNumber('file')->name('file.destroy');
     });
 
+    // Trésorerie : synthèse, recettes (attendue → encaissée), devis (acceptés par le bureau, transformables en dépense)
+    Route::prefix('tresorerie')->name('treasury.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Committee\TreasuryController::class, 'index'])->name('index');
+        Route::get('/synthese.pdf', [\App\Http\Controllers\Committee\TreasuryController::class, 'pdf'])->name('pdf');
+
+        Route::controller(\App\Http\Controllers\Committee\ReceiptController::class)->prefix('recettes')->name('receipts.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/nouvelle', 'create')->name('create');
+            Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+            Route::get('/export.csv', 'csv')->name('csv');
+            Route::get('/export.pdf', 'pdf')->name('pdf');
+            Route::put('/objectifs', 'targets')->name('targets');
+            Route::post('/categories', 'storeCategory')->name('categories.store');
+            Route::put('/categories/{category}', 'updateCategory')->whereNumber('category')->name('categories.update');
+            Route::delete('/categories/{category}', 'destroyCategory')->whereNumber('category')->name('categories.destroy');
+            Route::get('/{receipt}', 'show')->whereNumber('receipt')->name('show');
+            Route::get('/{receipt}/modifier', 'edit')->whereNumber('receipt')->name('edit');
+            Route::put('/{receipt}', 'update')->whereNumber('receipt')->middleware('throttle:30,1')->name('update');
+            Route::delete('/{receipt}', 'destroy')->whereNumber('receipt')->name('destroy');
+            Route::post('/{receipt}/statut', 'status')->whereNumber('receipt')->name('status');
+            Route::get('/{receipt}/justificatifs/{file}', 'file')->whereNumber('receipt')->whereNumber('file')->name('file');
+            Route::delete('/{receipt}/justificatifs/{file}', 'destroyFile')->whereNumber('receipt')->whereNumber('file')->name('file.destroy');
+        });
+
+        Route::controller(\App\Http\Controllers\Committee\QuoteController::class)->prefix('devis')->name('quotes.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/nouveau', 'create')->name('create');
+            Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+            Route::get('/export.csv', 'csv')->name('csv');
+            Route::get('/{quote}', 'show')->whereNumber('quote')->name('show');
+            Route::get('/{quote}/modifier', 'edit')->whereNumber('quote')->name('edit');
+            Route::put('/{quote}', 'update')->whereNumber('quote')->middleware('throttle:30,1')->name('update');
+            Route::delete('/{quote}', 'destroy')->whereNumber('quote')->name('destroy');
+            Route::post('/{quote}/decision', 'decide')->whereNumber('quote')->name('decide');
+            Route::post('/{quote}/depense', 'convert')->whereNumber('quote')->name('convert');
+            Route::get('/{quote}/fichiers/{file}', 'file')->whereNumber('quote')->whereNumber('file')->name('file');
+            Route::delete('/{quote}/fichiers/{file}', 'destroyFile')->whereNumber('quote')->whereNumber('file')->name('file.destroy');
+        });
+    });
+
     Route::controller(\App\Http\Controllers\Committee\ToolsController::class)->group(function () {
         Route::get('/documents', 'documents')->name('documents.index');
         Route::post('/documents', 'storeDocument')->middleware('throttle:30,1')->name('documents.store');

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Guide d\'utilisation : bénévoles du comité directeur')
-@section('meta_description', 'Guide pas à pas de l\'espace comité directeur du CNBB pour les bénévoles : accès, tableau de bord, réunions, votes, projets, dépenses, documents. Questions fréquentes.')
+@section('meta_description', 'Guide pas à pas de l\'espace comité directeur du CNBB pour les bénévoles : accès, tableau de bord, réunions, votes, projets, trésorerie (dépenses, recettes, devis), documents. Questions fréquentes.')
 
 @section('content')
 @php
@@ -55,11 +55,13 @@
             ],
             'tip' => 'Danger pour un enfant : appelez d\'abord le **17**, le **112** ou le **119**, puis signalez à signal-sports@sports.gouv.fr.',
         ],
-        ['id' => 'depenses', 'icon' => 'fa-receipt', 'color' => '#7d3c98', 'title' => 'Dépenses et documents',
+        ['id' => 'depenses', 'icon' => 'fa-coins', 'color' => '#7d3c98', 'title' => 'Trésorerie et documents',
             'steps' => [
                 ['Ajoutez une dépense', 'Date, libellé, montant, type, catégorie et **justificatif PDF**.'],
                 ['Validation', 'Un **autre membre** du comité vérifie et valide (ou refuse avec un motif), puis la dépense est marquée **payée**.'],
-                ['Budget', 'Chaque catégorie a son budget pour la saison ; les dépassements s\'affichent en rouge.'],
+                ['Recettes', 'Subventions, partenaires, manifestations… : **attendue**, puis **encaissée** ; les cotisations des adhérents s\'ajoutent en un seul total.'],
+                ['Devis', 'Comparez plusieurs devis pour un même besoin ; le **bureau** accepte, puis le devis devient une dépense en un clic.'],
+                ['Budget et synthèse', 'Budget des dépenses, objectifs des recettes, solde de la saison et PDF pour l\'assemblée générale.'],
                 ['Documents', 'Statuts, comptes rendus, conventions : rangés par dossier, privés, réservés au comité.'],
             ],
         ],

@@ -70,7 +70,7 @@ class CommitteeSpendingTest extends TestCase
 
         $this->actingAs($this->account('user', 'Adherent'))->get(route('committee.spending.index'))->assertForbidden();
         $this->actingAs($this->account('user', 'Membre', 'membre'))->get(route('committee.spending.index'))->assertOk()
-            ->assertSee('Dépenses du club')->assertSee('Matériel sportif')->assertDontSee('Réglages (administrateur)');
+            ->assertSee('Trésorerie — Dépenses')->assertSee('Matériel sportif')->assertDontSee('Réglages (administrateur)');
     }
 
     public function test_circuit_ajout_validation_paiement_et_justificatif_prive(): void

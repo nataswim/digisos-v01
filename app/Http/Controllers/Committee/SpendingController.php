@@ -120,6 +120,7 @@ class SpendingController extends Controller
     {
         return view('committee.spendings.show', [
             's' => $spending->load(['type', 'category', 'files.uploader', 'logs.user', 'author', 'validator', 'competition', 'project']),
+            'quote' => \App\Models\Quote::where('spending_id', $spending->id)->first(),
             'canEdit' => $spending->canEdit($request->user()),
             'canReview' => $spending->canReview($request->user()),
             'isAdmin' => $request->user()->hasRole('admin'),

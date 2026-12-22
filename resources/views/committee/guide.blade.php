@@ -17,7 +17,7 @@
         'benevoles' => ['Fiches bénévoles et charte', 'fa-id-badge'],
         'suggestions' => ['Suggestions et situations critiques', 'fa-lightbulb'],
         'documents' => ['Les documents du comité', 'fa-folder-open'],
-        'depenses' => ['Les dépenses du club', 'fa-receipt'],
+        'depenses' => ['La trésorerie : dépenses, recettes, devis', 'fa-coins'],
         'rh' => ['Ressources humaines (coachs)', 'fa-user-clock'],
         'ag' => ['L\'assemblée générale', 'fa-users-rectangle'],
         'discussion' => ['La discussion du comité', 'fa-comments'],
@@ -236,7 +236,9 @@
 
         {{-- 13 --}}
         <section id="depenses" class="cg-section">
-            <h2><span class="cg-num">13</span>Les dépenses du club</h2>
+            <h2><span class="cg-num">13</span>La trésorerie : dépenses, recettes, devis</h2>
+            <p>Le menu <strong>Trésorerie</strong> a quatre onglets : <strong>Synthèse</strong>, <strong>Dépenses</strong>, <strong>Recettes</strong> et <strong>Devis</strong>. Sur chaque page, la liste vient en premier, les chiffres de la saison en bas.</p>
+            <h3 class="h6 fw-bold mt-3">Dépenses</h3>
             <p>Chaque dépense du club est enregistrée avec son justificatif, puis validée par un autre membre et marquée payée.</p>
             <ol class="cg-steps">
                 <li>Cliquez sur <strong>« Ajouter une dépense »</strong> : date, libellé, montant TTC, fournisseur, <strong>type</strong> (facture, achat, note de frais…) et <strong>catégorie</strong> (matériel, déplacements…). Vous pouvez la relier à une compétition ou à un projet.</li>
@@ -251,8 +253,27 @@
                 <li>Exports de la saison : <strong>PDF</strong> et <strong>CSV</strong> pour la comptabilité.</li>
                 <li>Le bloc <strong>Frais d'engagement en compétition</strong> rappelle les frais de la saison (nageurs, relais, coût moyen) ; le bouton « Nageurs par compétition » ouvre le détail.</li>
             </ul>
-            <div class="cg-tip"><i class="fas fa-lock" aria-hidden="true"></i><div>Tous les membres du comité voient toutes les dépenses et leurs justificatifs ; chaque ouverture d'un justificatif est notée dans le journal de la dépense.</div></div>
-            {!! $go('committee.spending.index', 'Ouvrir les dépenses') !!}
+            <h3 class="h6 fw-bold mt-3">Recettes</h3>
+            <ol class="cg-steps">
+                <li>Cliquez sur <strong>« Ajouter une recette »</strong> : date prévue, libellé, montant, <strong>payeur</strong> (mairie, partenaire…), <strong>catégorie</strong> (subventions, partenariats, manifestations, stages, boutique, dons…), et un justificatif PDF si vous en avez un (attestation, facture émise).</li>
+                <li>La recette est <strong>« attendue »</strong>. Si l'argent est déjà arrivé, cochez <strong>« Déjà encaissée »</strong>.</li>
+                <li>À réception, ouvrez-la et cliquez sur <strong>« Marquer encaissée »</strong> avec la date et le mode. Une recette attendue dont la date est passée s'affiche <strong>« En retard »</strong> : pensez à relancer.</li>
+            </ol>
+            <ul>
+                <li>Les <strong>cotisations des adhérents</strong> sont ajoutées automatiquement en <strong>un seul total</strong> (règlements encaissés de la saison), sans aucun nom.</li>
+                <li>Le tableau <strong>Objectifs par catégorie</strong> compare l'encaissé à l'objectif, fixé par le bureau (président·e, trésorier·e, adjoint·e) et l'administrateur.</li>
+            </ul>
+            <h3 class="h6 fw-bold mt-3">Devis</h3>
+            <ol class="cg-steps">
+                <li>Cliquez sur <strong>« Ajouter un devis »</strong> : fournisseur, objet, montant, catégorie, <strong>date de validité</strong> et le PDF du devis.</li>
+                <li>Pour comparer, donnez le <strong>même « besoin »</strong> à tous les devis d'un même achat (ex. « Bonnets du club 2027 ») : ils s'affichent ensemble, le moins cher signalé.</li>
+                <li>Le <strong>bureau</strong> (président·e, trésorier·e, adjoint·e) <strong>accepte</strong> ou <strong>refuse</strong>. Accepter un devis refuse automatiquement les autres devis du même besoin. Un devis dont la date de validité est passée est « expiré » et ne peut plus être accepté.</li>
+                <li>Sur un devis accepté, cliquez sur <strong>« Créer la dépense »</strong> : la dépense est pré-remplie avec le PDF du devis ; ajoutez la facture et faites-la valider comme d'habitude.</li>
+            </ol>
+            <h3 class="h6 fw-bold mt-3">Synthèse</h3>
+            <p>Recettes encaissées, dépenses payées, <strong>solde réalisé</strong> et <strong>solde prévisionnel</strong>, prévu / réalisé, mois par mois, répartition par catégorie, recettes en retard et devis à décider. Le bouton <strong>« PDF pour l'assemblée générale »</strong> imprime le tout.</p>
+            <div class="cg-tip"><i class="fas fa-lock" aria-hidden="true"></i><div>Tous les membres du comité voient toutes les dépenses, recettes et devis et leurs fichiers ; chaque ouverture d'un fichier est notée dans le journal.</div></div>
+            {!! $go('committee.treasury.index', 'Ouvrir la trésorerie') !!}
         </section>
 
         {{-- 14 --}}

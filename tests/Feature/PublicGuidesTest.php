@@ -38,7 +38,7 @@ class PublicGuidesTest extends TestCase
 
         // Public : pas d'encadré ni de lien vers le mode d'emploi interne
         $this->get(route('guide.committee'))->assertOk()
-            ->assertSee('Guide des bénévoles du comité directeur')->assertSee('Dépenses et documents')
+            ->assertSee('Guide des bénévoles du comité directeur')->assertSee('Trésorerie et documents')
             ->assertDontSee(route('committee.guide'));
 
         // Membre du comité : encadré vers le mode d'emploi détaillé

@@ -1,10 +1,10 @@
 @extends('layouts.committee')
 
-@section('title', 'Dépenses du club')
+@section('title', 'Trésorerie — Dépenses')
 
 @section('content')
 @php use App\Models\Spending as S; $m = fn ($c) => S::money($c); $q = array_filter($filters + ['saison' => $season]); @endphp
-@include('committee.work._head', ['title' => 'Dépenses du club — saison ' . $season, 'icon' => 'fa-receipt', 'lead' => 'Chaque membre du comité ajoute les dépenses avec leurs justificatifs PDF ; un autre membre les valide, puis elles sont marquées payées.'])
+@include('committee.work._head', ['title' => 'Trésorerie — Dépenses · saison ' . $season, 'icon' => 'fa-receipt', 'lead' => 'Chaque membre du comité ajoute les dépenses avec leurs justificatifs PDF ; un autre membre les valide, puis elles sont marquées payées.'])
 
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 cd-noprint">
     <a href="{{ route('committee.spending.create') }}" class="btn btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>Ajouter une dépense</a>
@@ -14,7 +14,58 @@
     </div>
 </div>
 
-<div class="row g-3 mb-3">
+<form method="GET" class="cd-card mb-3 cd-noprint" style="height: auto;">
+    <div class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label for="saison" class="form-label small fw-semibold mb-1">Saison</label>
+            <select id="saison" name="saison" class="form-select form-select-sm">@foreach ($seasons as $s)<option value="{{ $s }}" @selected($s === $season)>{{ $s }}</option>@endforeach</select></div>
+        <div><label for="mois" class="form-label small fw-semibold mb-1">Mois</label>
+            <select id="mois" name="mois" class="form-select form-select-sm"><option value="">Tous</option>@foreach ($months as $k => $l)<option value="{{ $k }}" @selected($filters['mois'] === $k)>{{ $l }}</option>@endforeach</select></div>
+        <div><label for="type" class="form-label small fw-semibold mb-1">Type</label>
+            <select id="type" name="type" class="form-select form-select-sm"><option value="">Tous</option>@foreach ($types as $t)<option value="{{ $t->id }}" @selected($filters['type'] === $t->id)>{{ $t->name }}</option>@endforeach</select></div>
+        <div><label for="categorie" class="form-label small fw-semibold mb-1">Catégorie</label>
+            <select id="categorie" name="categorie" class="form-select form-select-sm"><option value="">Toutes</option>@foreach ($categories as $c)<option value="{{ $c->id }}" @selected($filters['categorie'] === $c->id)>{{ $c->name }}</option>@endforeach</select></div>
+        <div><label for="statut" class="form-label small fw-semibold mb-1">Statut</label>
+            <select id="statut" name="statut" class="form-select form-select-sm"><option value="">Tous</option>@foreach (S::STATUSES as $k => [$l])<option value="{{ $k }}" @selected($filters['statut'] === $k)>{{ $l }}</option>@endforeach</select></div>
+        <div><label for="auteur" class="form-label small fw-semibold mb-1">Ajoutée par</label>
+            <select id="auteur" name="auteur" class="form-select form-select-sm"><option value="">Tous</option>@foreach ($authors as $a)<option value="{{ $a->id }}" @selected($filters['auteur'] === $a->id)>{{ $a->display_name }}</option>@endforeach</select></div>
+        <div><label for="q" class="form-label small fw-semibold mb-1">Rechercher</label>
+            <input type="search" id="q" name="q" value="{{ $filters['q'] }}" class="form-control form-control-sm" placeholder="Libellé, fournisseur"></div>
+        <button class="btn btn-sm btn-primary">Filtrer</button>
+        @if (array_filter($filters))<a href="{{ route('committee.spending.index', ['saison' => $season]) }}" class="btn btn-sm btn-link">Effacer</a>@endif
+    </div>
+</form>
+
+<div class="cd-card mb-4" style="height: auto;">
+    <h2>{{ $list->count() }} dépense(s) @if (array_filter($filters))<span class="small fw-normal text-muted">· {{ $m($totals['listed']) }} hors refusées</span>@endif</h2>
+    @if ($list->isEmpty())
+        <p class="text-muted small mb-0">Aucune dépense.</p>
+    @else
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 cd-table">
+                <thead><tr><th scope="col">Date</th><th scope="col">Libellé</th><th scope="col">Type</th><th scope="col">Catégorie</th><th scope="col" class="text-end">Montant</th><th scope="col" class="text-center">PDF</th><th scope="col">Statut</th><th scope="col">Ajoutée par</th></tr></thead>
+                <tbody>
+                    @foreach ($list as $s)
+                        <tr class="{{ $s->status === 'refusee' ? 'text-muted' : '' }}">
+                            <td class="text-nowrap">{{ $s->date->format('d/m/Y') }}</td>
+                            <td><a href="{{ route('committee.spending.show', $s) }}" class="fw-semibold">{{ $s->label }}</a>@if ($s->supplier)<span class="d-block small text-muted">{{ $s->supplier }}</span>@endif</td>
+                            <td class="small">{{ $s->type?->name }}</td>
+                            <td class="small"><span class="sp-dot" style="background: {{ $s->category?->color }};"></span>{{ $s->category?->name }}</td>
+                            <td class="text-end fw-bold text-nowrap">{{ $m($s->amount_cents) }}</td>
+                            <td class="text-center">{!! $s->files->count() ? '<i class="fas fa-file-pdf text-danger" aria-hidden="true"></i> ' . $s->files->count() : '<span class="badge text-bg-light border" title="Aucun justificatif">aucun</span>' !!}</td>
+                            <td><span class="badge text-bg-{{ $s->status_color }}">{{ $s->status_label }}</span>@if ($s->paid_on)<span class="d-block small text-muted">le {{ $s->paid_on->format('d/m/Y') }}</span>@endif</td>
+                            <td class="small">{{ $s->author?->display_name ?? '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+    <p class="small text-muted mt-3 mb-0"><i class="fas fa-lock me-1" aria-hidden="true"></i>Justificatifs privés : ouverts seulement depuis cet espace, chaque ouverture est enregistrée.</p>
+</div>
+
+{{-- Chiffres de la saison : en bas de page, après la liste --}}
+<h2 class="h5 fw-bold mt-2 mb-3">Chiffres de la saison {{ $season }}</h2>
+<div class="row g-3 mb-3 tr-kpis">
     <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Dépenses de la saison', 'value' => $m($totals['total']), 'color' => '#0d47a1', 'icon' => 'fa-receipt'])
         <div class="small text-muted mt-1">hors dépenses refusées</div></div>
     <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Budget de la saison', 'value' => $totals['budget'] ? $m($totals['budget']) : '–', 'color' => '#157a5a', 'icon' => 'fa-scale-balanced'])
@@ -23,25 +74,6 @@
     <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Validées, à payer', 'value' => $m($totals['toPay']), 'color' => '#b02a37', 'icon' => 'fa-money-check'])
         <div class="small text-muted mt-1">Payé : {{ $m($totals['paid']) }}</div></div>
 </div>
-
-{{-- Frais de compétition (engagements), détaillés sur « Nageurs par compétition » --}}
-@php $cf = $competitionFees; $cm = fn ($c) => \App\Services\CompetitionFees::money($c); @endphp
-<section class="cd-card mb-3" style="height: auto;" aria-labelledby="frais-competitions">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 id="frais-competitions" class="mb-0"><i class="fas fa-person-swimming text-primary me-2" aria-hidden="true"></i>Frais d'engagement en compétition</h2>
-        <a href="{{ route('committee.swimmers', ['saison' => $season]) }}" class="btn btn-sm btn-outline-primary cd-noprint">
-            Nageurs par compétition <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
-        </a>
-    </div>
-    <div class="row g-3">
-        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Frais de la saison', 'value' => $cm($cf['total']), 'color' => '#0d47a1', 'icon' => 'fa-euro-sign'])</div>
-        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Dont nageurs · relais', 'value' => $cm($cf['swimmersTotal']), 'color' => '#157a5a'])
-            <div class="small text-muted mt-1">Relais : {{ $cm($cf['relaysTotal']) }}</div></div>
-        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Épreuves engagées · équipes de relais', 'value' => $cf['entries'] . ' · ' . $cf['teams'], 'color' => '#b84d0e'])</div>
-        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Coût moyen par nageur', 'value' => $cm($cf['average']), 'color' => '#7b1fa2'])
-            <div class="small text-muted mt-1">{{ $cf['swimmers'] }} nageur(s)</div></div>
-    </div>
-</section>
 
 <div class="row g-3 mb-3">
     <div class="col-lg-8">
@@ -55,7 +87,7 @@
                         @php $pct = $r['budget'] ? min(100, round($r['spent'] * 100 / $r['budget'])) : null; $over = $r['budget'] && $r['spent'] > $r['budget']; @endphp
                         <tr>
                             <td><span class="sp-dot" style="background: {{ $r['category']->color }};"></span>{{ $r['category']->name }} <span class="small text-muted">({{ $r['count'] }})</span></td>
-                            <td class="text-end fw-semibold {{ $over ? 'text-danger' : '' }}">{{ $m($r['spent']) }}</td>
+                            <td class="text-end fw-semibold text-nowrap {{ $over ? 'text-danger' : '' }}">{{ $m($r['spent']) }}</td>
                             <td class="text-end">
                                 @if ($canBudget)
                                     <label class="visually-hidden" for="budget-{{ $r['category']->id }}">Budget {{ $r['category']->name }}</label>
@@ -99,54 +131,24 @@
     </div>
 </div>
 
-<form method="GET" class="cd-card mb-3 cd-noprint" style="height: auto;">
-    <div class="d-flex flex-wrap gap-2 align-items-end">
-        <div><label for="saison" class="form-label small fw-semibold mb-1">Saison</label>
-            <select id="saison" name="saison" class="form-select form-select-sm">@foreach ($seasons as $s)<option value="{{ $s }}" @selected($s === $season)>{{ $s }}</option>@endforeach</select></div>
-        <div><label for="mois" class="form-label small fw-semibold mb-1">Mois</label>
-            <select id="mois" name="mois" class="form-select form-select-sm"><option value="">Tous</option>@foreach ($months as $k => $l)<option value="{{ $k }}" @selected($filters['mois'] === $k)>{{ $l }}</option>@endforeach</select></div>
-        <div><label for="type" class="form-label small fw-semibold mb-1">Type</label>
-            <select id="type" name="type" class="form-select form-select-sm"><option value="">Tous</option>@foreach ($types as $t)<option value="{{ $t->id }}" @selected($filters['type'] === $t->id)>{{ $t->name }}</option>@endforeach</select></div>
-        <div><label for="categorie" class="form-label small fw-semibold mb-1">Catégorie</label>
-            <select id="categorie" name="categorie" class="form-select form-select-sm"><option value="">Toutes</option>@foreach ($categories as $c)<option value="{{ $c->id }}" @selected($filters['categorie'] === $c->id)>{{ $c->name }}</option>@endforeach</select></div>
-        <div><label for="statut" class="form-label small fw-semibold mb-1">Statut</label>
-            <select id="statut" name="statut" class="form-select form-select-sm"><option value="">Tous</option>@foreach (S::STATUSES as $k => [$l])<option value="{{ $k }}" @selected($filters['statut'] === $k)>{{ $l }}</option>@endforeach</select></div>
-        <div><label for="auteur" class="form-label small fw-semibold mb-1">Ajoutée par</label>
-            <select id="auteur" name="auteur" class="form-select form-select-sm"><option value="">Tous</option>@foreach ($authors as $a)<option value="{{ $a->id }}" @selected($filters['auteur'] === $a->id)>{{ $a->display_name }}</option>@endforeach</select></div>
-        <div><label for="q" class="form-label small fw-semibold mb-1">Rechercher</label>
-            <input type="search" id="q" name="q" value="{{ $filters['q'] }}" class="form-control form-control-sm" placeholder="Libellé, fournisseur"></div>
-        <button class="btn btn-sm btn-primary">Filtrer</button>
-        @if (array_filter($filters))<a href="{{ route('committee.spending.index', ['saison' => $season]) }}" class="btn btn-sm btn-link">Effacer</a>@endif
+{{-- Frais de compétition (engagements), détaillés sur « Nageurs par compétition » --}}
+@php $cf = $competitionFees; $cm = fn ($c) => \App\Services\CompetitionFees::money($c); @endphp
+<section class="cd-card mb-3" style="height: auto;" aria-labelledby="frais-competitions">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 id="frais-competitions" class="mb-0"><i class="fas fa-person-swimming text-primary me-2" aria-hidden="true"></i>Frais d'engagement en compétition</h2>
+        <a href="{{ route('committee.swimmers', ['saison' => $season]) }}" class="btn btn-sm btn-outline-primary cd-noprint">
+            Nageurs par compétition <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
     </div>
-</form>
-
-<div class="cd-card" style="height: auto;">
-    <h2>{{ $list->count() }} dépense(s) @if (array_filter($filters))<span class="small fw-normal text-muted">· {{ $m($totals['listed']) }} hors refusées</span>@endif</h2>
-    @if ($list->isEmpty())
-        <p class="text-muted small mb-0">Aucune dépense.</p>
-    @else
-        <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle mb-0 cd-table">
-                <thead><tr><th scope="col">Date</th><th scope="col">Libellé</th><th scope="col">Type</th><th scope="col">Catégorie</th><th scope="col" class="text-end">Montant</th><th scope="col" class="text-center">PDF</th><th scope="col">Statut</th><th scope="col">Ajoutée par</th></tr></thead>
-                <tbody>
-                    @foreach ($list as $s)
-                        <tr class="{{ $s->status === 'refusee' ? 'text-muted' : '' }}">
-                            <td class="text-nowrap">{{ $s->date->format('d/m/Y') }}</td>
-                            <td><a href="{{ route('committee.spending.show', $s) }}" class="fw-semibold">{{ $s->label }}</a>@if ($s->supplier)<span class="d-block small text-muted">{{ $s->supplier }}</span>@endif</td>
-                            <td class="small">{{ $s->type?->name }}</td>
-                            <td class="small"><span class="sp-dot" style="background: {{ $s->category?->color }};"></span>{{ $s->category?->name }}</td>
-                            <td class="text-end fw-bold text-nowrap">{{ $m($s->amount_cents) }}</td>
-                            <td class="text-center">{!! $s->files->count() ? '<i class="fas fa-file-pdf text-danger" aria-hidden="true"></i> ' . $s->files->count() : '<span class="badge text-bg-light border" title="Aucun justificatif">aucun</span>' !!}</td>
-                            <td><span class="badge text-bg-{{ $s->status_color }}">{{ $s->status_label }}</span>@if ($s->paid_on)<span class="d-block small text-muted">le {{ $s->paid_on->format('d/m/Y') }}</span>@endif</td>
-                            <td class="small">{{ $s->author?->display_name ?? '—' }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-    <p class="small text-muted mt-3 mb-0"><i class="fas fa-lock me-1" aria-hidden="true"></i>Justificatifs privés : ouverts seulement depuis cet espace, chaque ouverture est enregistrée.</p>
-</div>
+    <div class="row g-3 mb-3 tr-kpis">
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Frais de la saison', 'value' => $cm($cf['total']), 'color' => '#0d47a1', 'icon' => 'fa-euro-sign'])</div>
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Dont nageurs · relais', 'value' => $cm($cf['swimmersTotal']), 'color' => '#157a5a'])
+            <div class="small text-muted mt-1">Relais : {{ $cm($cf['relaysTotal']) }}</div></div>
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Épreuves engagées · équipes de relais', 'value' => $cf['entries'] . ' · ' . $cf['teams'], 'color' => '#b84d0e'])</div>
+        <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Coût moyen par nageur', 'value' => $cm($cf['average']), 'color' => '#7b1fa2'])
+            <div class="small text-muted mt-1">{{ $cf['swimmers'] }} nageur(s)</div></div>
+    </div>
+</section>
 
 @if ($isAdmin)
     <details class="cd-card mt-3 cd-noprint" style="height: auto;">
