@@ -20,8 +20,8 @@ use Illuminate\View\View;
  */
 class MemberPresenceIntentController extends Controller
 {
-    /** Jours affichés sur la page « Mes présences / absences » (2 semaines). */
-    public const PAGE_DAYS = 14;
+    /** Jours affichés sur la page « Mes présences / absences » (4 semaines). */
+    public const PAGE_DAYS = 28;
 
     public function index(Request $request): View|RedirectResponse
     {

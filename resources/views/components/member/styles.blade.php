@@ -3,6 +3,7 @@
 @push('styles')
 <style>
     .member-head { background: linear-gradient(135deg, #0b3a5b 0%, #0090D4 100%); color: #fff; }
+    .member-head.member-head--dark { background: #111 !important; }
     .member-head .member-head-eyebrow { letter-spacing: .08em; font-size: .8rem; opacity: .85; }
     .member-head h1 { color: #fff; }
     .member-head .lead { color: rgba(255, 255, 255, .9); font-size: 1.05rem; }

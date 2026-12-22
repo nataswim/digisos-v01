@@ -6,13 +6,13 @@
         <a href="…" class="btn btn-outline-light">Bouton</a>
     </x-member.header>
 --}}
-@props(['title', 'icon' => null, 'lead' => null])
+@props(['title', 'icon' => null, 'lead' => null, 'dark' => false])
 @php
     $user = auth()->user();
     $nageurs = \App\Models\PlanningSwimmer::ofUser($user?->id)->get();
 @endphp
 <x-member.styles />
-<section class="member-head py-4 py-lg-5">
+<section class="member-head {{ $dark ? 'member-head--dark' : '' }} py-4 py-lg-5">
     <div class="container-lg">
         <p class="member-head-eyebrow text-uppercase fw-semibold mb-2">Espace adhérent</p>
         <div class="row g-4 align-items-center">

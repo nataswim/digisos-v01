@@ -33,6 +33,8 @@
         .espace--shell .card.convoc-card > .convoc-head { background: #d62839 !important; color: #fff; border-bottom: 0 !important; border-radius: 14px 14px 0 0 !important; }
         .espace--shell .card.convoc-card .convoc-head h2, .espace--shell .card.convoc-card .convoc-head .h5 { color: #fff !important; }
         .espace .convoc-head .convoc-link { color: #fff !important; text-decoration: underline; }
+        .espace--shell .card.convoc-card.pres-card { border-color: #111 !important; }
+        .espace--shell .card.convoc-card.pres-card > .convoc-head { background: #111 !important; }
         .convoc-icon { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .2); }
         .convoc-icon i { animation: convoc-tourne 2.4s linear infinite; }
         @keyframes convoc-tourne { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
@@ -92,6 +94,26 @@
         </section>
     @endif
 
+    {{-- Mes présences / absences : juste sous les convocations, même style en noir --}}
+    @if ($swimmers->isNotEmpty())
+        <section class="card border-0 shadow-sm mb-4 convoc-card pres-card" aria-labelledby="mes-presences-card">
+            <div class="card-header convoc-head p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h2 id="mes-presences-card" class="h5 fw-bold mb-0">
+                    <span class="convoc-icon me-2" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
+                    <a href="{{ route('user.presence-intents.index') }}" class="text-white text-decoration-none">Mes présences / absences</a>
+                </h2>
+                <a href="{{ route('user.presence-intents.index') }}" class="convoc-link small">Les 4 prochaines semaines</a>
+            </div>
+            <div class="card-body p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <p class="mb-0">
+                    <a href="{{ route('user.presence-intents.index') }}" class="text-body">Prévenez les coachs : présent ou absent aux prochaines séances.</a>
+                    @if ($unanswered)<span class="badge text-bg-warning ms-1">{{ $unanswered }} séance(s) sans réponse cette semaine</span>@endif
+                </p>
+                <a href="{{ route('user.presence-intents.index') }}" class="btn btn-dark"><i class="fas fa-pen-to-square me-2" aria-hidden="true"></i>Indiquer mes présences</a>
+            </div>
+        </section>
+    @endif
+
     {{-- Messages non lus (module Messagerie) --}}
     @if (! $user->hasRole('visitor'))
         @include('messages._dashboard', ['index' => 'user.messages.index', 'show' => 'user.messages.show'])
@@ -106,7 +128,7 @@
             <div class="card-body p-3 p-md-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h2 id="prochains-entrainements" class="h5 fw-bold mb-0"><i class="fas fa-calendar-check text-primary me-2" aria-hidden="true"></i>Prochain entraînement</h2>
-                    <a href="{{ route('user.presence-intents.index') }}" class="btn btn-sm btn-outline-primary">Toutes les séances de la semaine</a>
+                    <a href="{{ route('user.presence-intents.index') }}" class="btn btn-sm btn-outline-primary">Les 4 prochaines semaines</a>
                 </div>
                 <ul class="pi-list">
                     @foreach ($nextTrainings as $swimmerId => $row)
@@ -219,8 +241,6 @@
 
     {{-- Mon espace : dans l'ordre des usages --}}
     @include('layouts.partials.espace-accueil-tuiles', ['titre' => 'Mon espace', 'tuiles' => [
-        ['icon' => 'fa-calendar-check', 'titre' => 'Mes présences / absences', 'texte' => 'Prévenez les coachs : présent ou absent aux prochaines séances.', 'route' => 'user.presence-intents.index',
-            'badge' => $unanswered ? $unanswered . ' séance(s) sans réponse' : null],
         ['icon' => 'fa-chart-column', 'titre' => 'Mes statistiques', 'texte' => 'Présences par mois, compétitions, accompagnements.', 'route' => 'user.presence.index'],
         ['icon' => 'fa-trophy', 'titre' => 'Mes compétitions', 'texte' => 'Les convocations de vos nageurs et vos réponses.', 'route' => 'user.competitions.index'],
         ['icon' => 'fa-person-swimming', 'titre' => 'Mes entraînements', 'texte' => 'Les séances préparées par les entraîneurs.', 'route' => 'user.training.index'],

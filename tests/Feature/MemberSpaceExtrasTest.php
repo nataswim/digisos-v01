@@ -89,8 +89,8 @@ class MemberSpaceExtrasTest extends TestCase
     {
         $this->actingAs($this->parent)->get(route('user.presence-intents.index'))->assertOk()
             ->assertSee('Mes présences / absences')->assertSee('Mardi 24 novembre')->assertSee('Mardi 1 décembre')
-            ->assertSee('2 séance(s) sans réponse');
-        $this->get(route('user.dashboard'))->assertSee('1 séance(s) sans réponse'); // badge : 7 jours
+            ->assertSee('4 séance(s) sans réponse')->assertSee('member-head--dark', false)->assertDontSee('Sans réponse, le nageur est attendu');
+        $this->get(route('user.dashboard'))->assertSeeInOrder(['Mes convocations', 'Mes présences / absences', '1 séance(s) sans réponse cette semaine', 'Indiquer mes présences']); // carte noire : 7 jours
     }
 
     public function test_statistiques_par_mois_groupe_competitions_et_accompagnements(): void

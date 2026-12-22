@@ -126,8 +126,7 @@ class PresenceIntentTest extends TestCase
 
         // Pendant les vacances de Noël : planning des vacances (mercredi 10 h), plus les créneaux scolaires
         Carbon::setTestNow(Carbon::parse('2026-12-21 08:00:00'));
-        $this->get(route('user.presence-intents.index'))->assertOk()->assertSee('Mercredi 23 décembre')->assertDontSee('Mardi 22 décembre')
-            ->assertSee('planning des vacances : Noël');
+        $this->get(route('user.presence-intents.index'))->assertOk()->assertSee('Mercredi 23 décembre')->assertDontSee('Mardi 22 décembre');
     }
 
     public function test_le_coach_voit_les_previsions_et_la_feuille_pre_remplie(): void

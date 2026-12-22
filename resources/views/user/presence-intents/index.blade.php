@@ -7,7 +7,8 @@
 <x-member.header
     title="Mes présences / absences"
     icon="fa-calendar-check"
-    lead="Indiquez à l'avance si votre nageur vient aux séances des 2 prochaines semaines : votre réponse est transmise aux coachs.">
+    :dark="true"
+    lead="Merci de préciser vos présences / absences aux 4 prochaines semaines. Vous pourrez les modifier par la suite en cas d'absence ou autre.">
     <a href="{{ route('user.dashboard') }}" class="btn btn-outline-light">
         <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Mon espace
     </a>
@@ -25,20 +26,12 @@
                 </div>
             </div>
         @else
-            @php $vac = \App\Support\TrainingCalendar::holidayName(today()); @endphp
             @if ($unanswered)
                 <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="status">
                     <i class="fas fa-bell" aria-hidden="true"></i>
-                    <span><strong>{{ $unanswered }} séance(s) sans réponse</strong> dans les 2 prochaines semaines. Un clic sur « Présent » ou « Absent » aide les coachs à préparer la séance.</span>
+                    <span><strong>{{ $unanswered }} séance(s) sans réponse</strong> dans les 4 prochaines semaines. Un clic sur « Présent » ou « Absent » aide les coachs à préparer la séance.</span>
                 </div>
             @endif
-            <div class="alert alert-info d-flex gap-3 align-items-start" role="note">
-                <i class="fas fa-circle-info mt-1" aria-hidden="true"></i>
-                <div class="small">
-                    <strong>Sans réponse, le nageur est attendu.</strong> Signalez surtout les absences ; vous pouvez aussi confirmer la présence.
-                    La réponse reste modifiable jusqu'au début de la séance. Séances des {{ $horizon }} prochains jours, selon les créneaux de ses groupes{{ $vac ? ' (planning des vacances : ' . $vac . ')' : '' }}.
-                </div>
-            </div>
 
             @foreach ($swimmers as $swimmer)
                 @php $rows = $sessions->get($swimmer->id, collect()); @endphp

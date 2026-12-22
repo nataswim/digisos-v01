@@ -58,7 +58,7 @@
         ['id' => 'presences', 'icon' => 'fa-calendar-check', 'color' => '#7d3c98', 'title' => 'Annoncer sa présence ou son absence aux séances',
             'intro' => 'Sans réponse, votre nageur est **attendu** à la séance. Prévenez surtout quand il sera absent : le coach le voit tout de suite sur sa feuille d\'appel.',
             'steps' => [
-                ['Ouvrez « Mes présences / absences »', 'Dans votre espace : **Mon nageur → Mes présences / absences**. Les séances des **2 prochaines semaines** s\'affichent, avec le nombre de séances sans réponse.'],
+                ['Ouvrez « Mes présences / absences »', 'Dans votre espace : **Mon nageur → Mes présences / absences**. Les séances des **4 prochaines semaines** s\'affichent, avec le nombre de séances sans réponse.'],
                 ['Absent ? Dites-le', 'Touchez **Absent**, choisissez le motif (malade, blessure, scolaire, familial, autre) et, si vous voulez, un message, puis **Confirmer l\'absence**.'],
                 ['Présent ? Confirmez', 'Touchez **Présent** pour confirmer : c\'est facultatif mais très utile au coach.'],
                 ['Absence longue', 'Voyage, blessure… Utilisez **Absent sur une période** (jusqu\'à 90 jours). Le bouton **Annuler** efface ces annonces si les plans changent.'],
