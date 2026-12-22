@@ -134,6 +134,14 @@
         ['Travail du comité', 'fa-people-roof', '#e6f4ec', '#157a5a', collect($C::WORK)
             ->filter(fn ($w, $route) => Route::has($route) && $route !== 'committee.hr.index') // déjà dans « Ressources humaines »
             ->map(fn ($w, $route) => [$w[0], $w[1], route($route), '', false])->values()],
+        // Documents, factures, devis : trésorerie et documents du comité
+        ['Documents, factures, devis…', 'fa-folder-open', '#e7f4f6', '#0f7c8c', collect([
+            ['Trésorerie', 'fa-coins', 'committee.treasury.index'],
+            ['Documents', 'fa-folder-open', 'committee.documents.index'],
+            ['Dépenses', 'fa-receipt', 'committee.spending.index'],
+            ['Recettes', 'fa-hand-holding-dollar', 'committee.treasury.receipts.index'],
+            ['Devis', 'fa-file-signature', 'committee.treasury.quotes.index'],
+        ])->filter(fn ($l) => Route::has($l[2]))->map(fn ($l) => [$l[0], $l[1], route($l[2]), '', false])->values()],
         // Ressources humaines : heures et simulations (accès RH), créneaux et calendrier du site public
         ['Ressources humaines', 'fa-user-clock', '#fde8ef', '#b0305c', collect([
             ['Heures des coachs', 'fa-user-clock', 'committee.hr.index', true],

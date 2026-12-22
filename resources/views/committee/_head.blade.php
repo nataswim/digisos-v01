@@ -8,6 +8,9 @@
         <p class="text-muted mb-0 small">Saison {{ $season }} (1<sup>er</sup> septembre → 31 août) · données du site au {{ now()->format('d/m/Y') }}</p>
     </div>
     <div class="d-flex flex-wrap gap-2 align-items-end cd-noprint">
+        @if ($page !== 'dashboard')
+            @include('committee._home-button')
+        @endif
         <form method="GET" action="{{ route('committee.' . $page) }}" class="d-flex gap-2 align-items-end">
             <div>
                 <label for="saison" class="form-label small fw-semibold mb-1">Saison</label>
@@ -25,15 +28,7 @@
     </div>
 </div>
 
-@unless ($hideTabs ?? false)
-<nav class="cd-tabs cd-noprint mb-4" aria-label="Bilans">
-    @foreach (\App\Http\Controllers\Committee\CommitteeController::PAGES as $key => [$label, $icon])
-        <a href="{{ route('committee.' . $key, ['saison' => $season]) }}" class="cd-tab {{ $key === $page ? 'is-active' : '' }}" @if ($key === $page) aria-current="page" @endif>
-            <i class="fas {{ $icon }} me-1" aria-hidden="true"></i>{{ $label }}
-        </a>
-    @endforeach
-</nav>
-@endunless
+{{-- Plus de menu horizontal des bilans : bouton « Accueil · voir plus » ci-dessus, liens dans le menu de gauche et sur le tableau de bord --}}
 
 @include('committee._styles')
 

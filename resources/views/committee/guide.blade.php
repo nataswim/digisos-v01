@@ -96,10 +96,10 @@
         {{-- 3 --}}
         <section id="bilans" class="cg-section">
             <h2><span class="cg-num">3</span>Les bilans de la saison</h2>
-            <p>Les bilans (Adhérents et licences, Sportif / compétition, Assiduité, Vie du club et site…), accessibles par le menu de gauche, la carte « Bilans » du tableau de bord ou les onglets en haut de chaque bilan, présentent des <strong>chiffres calculés automatiquement</strong> à partir des données du site. Vous n'avez rien à saisir.</p>
+            <p>Les bilans (Adhérents et licences, Sportif / compétition, Assiduité, Vie du club et site…), accessibles par le menu de gauche ou la carte « Bilans » du tableau de bord (sur chaque page, le bouton jaune <strong>« Accueil · voir plus »</strong> ramène au tableau de bord), présentent des <strong>chiffres calculés automatiquement</strong> à partir des données du site. Vous n'avez rien à saisir.</p>
             <ol class="cg-steps">
                 <li>Choisissez la <strong>saison</strong> en haut à droite. Une saison va du <strong>1<sup>er</sup> septembre au 31 août</strong> (ex. 2026-2027).</li>
-                <li>Parcourez les onglets. Les comparaisons avec la saison précédente vous aident à repérer les évolutions.</li>
+                <li>Passez d'un bilan à l'autre par le menu de gauche ou par « Accueil · voir plus ». Les comparaisons avec la saison précédente vous aident à repérer les évolutions.</li>
                 <li>Pour une réunion ou l'AG, cliquez sur <strong>« Imprimer / PDF »</strong> : le menu et les boutons disparaissent à l'impression. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression pour obtenir un fichier.</li>
             </ol>
             <div class="cg-tip"><i class="fas fa-shield-halved" aria-hidden="true"></i><div>Les bilans ne contiennent <strong>aucune coordonnée</strong> d'adhérent (adresse, téléphone, e-mail) ni aucun montant d'adhésion.</div></div>
@@ -237,7 +237,7 @@
         {{-- 13 --}}
         <section id="depenses" class="cg-section">
             <h2><span class="cg-num">13</span>La trésorerie : dépenses, recettes, devis</h2>
-            <p>Le menu <strong>Trésorerie</strong> a quatre onglets : <strong>Synthèse</strong>, <strong>Dépenses</strong>, <strong>Recettes</strong> et <strong>Devis</strong>. Sur chaque page, la liste vient en premier, les chiffres de la saison en bas.</p>
+            <p>Le menu <strong>Trésorerie</strong> a quatre onglets : <strong>Synthèse</strong>, <strong>Dépenses</strong>, <strong>Recettes</strong> et <strong>Devis</strong>. Sur chaque page, la liste vient en premier, les chiffres de la saison en bas. Sur le tableau de bord, la carte <strong>« Documents, factures, devis… »</strong> mène directement à la trésorerie, aux documents, aux dépenses, aux recettes et aux devis.</p>
             <h3 class="h6 fw-bold mt-3">Dépenses</h3>
             <p>Chaque dépense du club est enregistrée avec son justificatif, puis validée par un autre membre et marquée payée.</p>
             <ol class="cg-steps">

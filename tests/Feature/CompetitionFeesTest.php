@@ -133,7 +133,11 @@ class CompetitionFeesTest extends TestCase
 
         // Tableau de bord : plus d'onglets des bilans (menu latéral et carte « Bilans » suffisent)
         $this->get(route('committee.dashboard', ['saison' => $season]))->assertOk()->assertDontSee('<nav class="cd-tabs', false)->assertDontSee('cd-nav-btn cd-nav-btn--red', false);
-        $this->get(route('committee.sport', ['saison' => $season]))->assertSee('<nav class="cd-tabs', false)->assertDontSee('class="cd-tab cd-tab--red', false);
+        // 22/12/2026 : plus de menu horizontal sur les pages ; bouton « Accueil · voir plus » vers le tableau de bord
+        $this->get(route('committee.sport', ['saison' => $season]))->assertDontSee('<nav class="cd-tabs', false)
+            ->assertSee('Accueil · voir plus')->assertSee(route('committee.dashboard', ['saison' => $season]), false);
+        $this->get(route('committee.dashboard', ['saison' => $season]))->assertDontSee('Accueil · voir plus');
+        $this->get(route('committee.spending.index'))->assertDontSee('<nav class="cw-subnav', false)->assertSee('Accueil · voir plus');
 
         $pdf = $this->get(route('committee.swimmers.pdf', $c))->assertOk();
         $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));

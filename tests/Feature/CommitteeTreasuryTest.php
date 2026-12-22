@@ -195,7 +195,9 @@ class CommitteeTreasuryTest extends TestCase
         Spending::create($base + ['label' => 'Refusée', 'amount_cents' => 77700, 'status' => 'refusee']);
 
         $this->actingAs($membre)->get(route('committee.treasury.index'))->assertOk()
-            ->assertSeeInOrder(['Recettes encaissées', '1 000,00 €', 'Dépenses payées', '300,00 €', 'Solde réalisé', '700,00 €', 'Solde prévisionnel', '1 000,00 €'])
+            // 22/12/2026 : plus de cartes « Recettes encaissées / Dépenses payées / Soldes » en haut (le PDF les garde)
+            ->assertDontSee('Solde réalisé')->assertDontSee('Solde prévisionnel')->assertSee('Prévu et réalisé')
+            ->assertSee('Accueil · voir plus')
             ->assertSee('Subvention en retard')->assertDontSee('999,00')->assertDontSee('777,00')
             ->assertSeeInOrder(['Synthèse', 'Dépenses', 'Recettes', 'Devis'])
             ->assertSee(route('committee.treasury.receipts.index'), false);

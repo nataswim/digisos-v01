@@ -119,7 +119,10 @@ class CommitteeSpaceTest extends TestCase
             ->assertSee('Bénévoles et encadrement')->assertSee(route('team.index'), false)->assertSee('Partenaires club')
             ->assertSee(route('records.index'), false)->assertSee('Classement par saison')->assertSee(route('club-rankings.index'), false)
             ->assertSee(route('ebook.index'), false)->assertDontSee('Zoé')->assertDontSee('150')->getContent();
-        $this->assertStringNotContainsString('Recettes', $html);
+        // Carte « Documents, factures, devis… » (trésorerie du comité) ; toujours aucun montant d'adhésion
+        $this->assertStringContainsString('Documents, factures, devis', $html);
+        $this->assertStringContainsString(route('committee.treasury.quotes.index'), $html);
+        $this->assertStringNotContainsString('Recettes des adhésions', $html);
         $this->assertStringContainsString(route('competitions.index'), $html);
 
         // Sportif : compétition avec date, ville, présents, absents, sans réponse — sans noms de nageurs

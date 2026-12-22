@@ -15,18 +15,6 @@
     <a href="{{ route('committee.treasury.pdf', ['saison' => $season]) }}" class="btn btn-sm btn-outline-danger"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>PDF pour l'assemblée générale</a>
 </div>
 
-{{-- Solde --}}
-<div class="row g-3 mb-3 tr-kpis">
-    <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Recettes encaissées', 'value' => $m($in['cashed']), 'color' => '#157a5a', 'icon' => 'fa-hand-holding-dollar'])
-        <div class="small text-muted mt-1">dont cotisations : {{ $m($in['membership']) }}</div></div>
-    <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Dépenses payées', 'value' => $m($out['paid']), 'color' => '#b02a37', 'icon' => 'fa-receipt'])
-        <div class="small text-muted mt-1">à payer : {{ $m($out['toPay']) }} · à valider : {{ $m($out['toReview']) }}</div></div>
-    <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Solde réalisé', 'value' => ($balance < 0 ? '−' : '') . $m(abs($balance)), 'color' => $balance < 0 ? '#b02a37' : '#0d47a1', 'icon' => 'fa-scale-balanced'])
-        <div class="small text-muted mt-1">encaissé − payé</div></div>
-    <div class="col-6 col-lg-3">@include('committee._kpi', ['label' => 'Solde prévisionnel', 'value' => ($forecast < 0 ? '−' : '') . $m(abs($forecast)), 'color' => $forecast < 0 ? '#b02a37' : '#7b1fa2', 'icon' => 'fa-chart-line'])
-        <div class="small text-muted mt-1">avec recettes attendues ({{ $m($in['expected']) }}) et dépenses à payer ou à valider</div></div>
-</div>
-
 {{-- Alertes --}}
 @if ($late->isNotEmpty() || $quotes['expiring'] || $quotes['toConvert']->isNotEmpty())
     <div class="cd-card mb-3" style="height: auto; border-left: 4px solid #b8860b;">
