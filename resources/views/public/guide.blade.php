@@ -68,7 +68,8 @@
         ],
         ['id' => 'suivre', 'icon' => 'fa-chart-line', 'color' => '#2f80b8', 'title' => 'Suivre votre nageur',
             'steps' => [
-                ['Mes entraînements', 'La prochaine séance et le programme de la semaine publiés par les coachs.'],
+                ['Mes entraînements', 'Le calendrier des séances publiées par les coachs, **par semaine ou par mois** (boutons Semaine / Mois).'],
+                ['Mes séances', 'La **liste** des séances, triée par date ou par type, dont les **séances individuelles** (à la maison, PPG). Une fois la séance faite, ouvrez-la et cliquez sur **Séance faite** avec votre ressenti : le coach le voit. Une notification arrive quand le coach publie une nouvelle séance.'],
                 ['Mes performances', 'Les temps réalisés en compétition et leur évolution.'],
                 ['Mes statistiques', 'Mois par mois : séances proposées, présences, absences prévenues ou non, taux ; compétitions de la saison et vos accompagnements en covoiturage.'],
                 ['Mon agenda', 'Un lien à ajouter à l\'agenda du téléphone (iPhone, Google) : entraînements et compétitions s\'y affichent et se mettent à jour tout seuls.'],

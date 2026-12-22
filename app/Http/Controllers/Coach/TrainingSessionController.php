@@ -91,7 +91,7 @@ class TrainingSessionController extends Controller
     public function show(TrainingSession $training): View
     {
         return view('coach.training.show', [
-            'session' => $training->load(['groups', 'swimmers', 'author']),
+            'session' => $training->load(['groups', 'swimmers', 'author', 'completions.user']),
             'exercises' => $training->exercises(),
         ]);
     }
@@ -122,6 +122,9 @@ class TrainingSessionController extends Controller
         $training->update($training->isPublished()
             ? ['status' => 'draft', 'updated_by' => $request->user()->id]
             : ['status' => 'published', 'published_at' => $training->published_at ?? now(), 'updated_by' => $request->user()->id]);
+        if ($training->isPublished()) {
+            $training->notifyPublished();
+        }
 
         return back()->with('success', $training->isPublished() ? 'Séance publiée : visible par les nageurs choisis.' : 'Séance repassée en brouillon.');
     }
@@ -175,6 +178,7 @@ class TrainingSessionController extends Controller
     private function save(Request $request, TrainingSession $session): void
     {
         $type = $session->exists ? $session->type : $request->input('type');
+        $wasPublished = $session->exists && $session->isPublished();
 
         $data = $request->validate([
             'type' => [$session->exists ? 'nullable' : 'required', Rule::in(array_keys(TrainingSession::TYPES))],
@@ -269,6 +273,11 @@ class TrainingSessionController extends Controller
 
         $session->groups()->sync(array_map('intval', $data['groups'] ?? []));
         $session->swimmers()->sync($swimmerIds);
+
+        // Première publication : les familles des nageurs ciblés sont prévenues sur leur téléphone
+        if (! $wasPublished && $session->isPublished()) {
+            $session->notifyPublished();
+        }
     }
 
     private function cleanBlocks(array $blocks): array

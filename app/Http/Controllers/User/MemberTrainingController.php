@@ -4,14 +4,17 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlanningSwimmer;
+use App\Models\TrainingCompletion;
 use App\Models\TrainingSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Espace adhérent → Mes entraînements : séances publiées pour les nageurs rattachés au compte.
+ * Espace adhérent → Mes entraînements : séances publiées pour les nageurs rattachés au compte,
+ * en vue semaine ou mois (choix mémorisé pour la session), fiche d'une séance et « Séance faite ✓ » avec ressenti.
  */
 class MemberTrainingController extends Controller
 {
@@ -22,28 +25,45 @@ class MemberTrainingController extends Controller
             return redirect()->route('visitor.dashboard');
         }
 
-        try {
-            $monday = Carbon::createFromFormat('Y-m-d', (string) $request->query('semaine'))->startOfWeek(Carbon::MONDAY);
-        } catch (\Throwable $e) {
-            $monday = today()->startOfWeek(Carbon::MONDAY);
-        }
+        // Vue : ?vue=mois|semaine, sinon le dernier choix (session), sinon la semaine
+        $view = in_array($request->query('vue'), ['mois', 'semaine'], true) ? $request->query('vue') : $request->session()->get('training_view', 'semaine');
+        $request->session()->put('training_view', $view);
 
         $swimmers = PlanningSwimmer::linkedTo($user->id)->orderBy('first_name')->get();
-
-        $sessions = TrainingSession::visibleToAccount($user)
-            ->with(['swimmers' => fn ($q) => $q->linkedTo($user->id)])
-            ->whereBetween('session_date', [$monday->toDateString(), $monday->copy()->addDays(6)->toDateString() . ' 23:59:59'])
-            ->orderBy('session_date')->orderBy('starts_at')
-            ->get();
-
         $next = TrainingSession::visibleToAccount($user)
             ->whereDate('session_date', '>=', today())
             ->orderBy('session_date')->orderBy('starts_at')
             ->first();
 
+        if ($view === 'mois') {
+            try {
+                $first = Carbon::createFromFormat('Y-m-d', $request->query('mois') . '-01')->startOfMonth();
+            } catch (\Throwable $e) {
+                $first = today()->startOfMonth();
+            }
+            $from = $first->copy()->startOfWeek(Carbon::MONDAY);
+            $to = $first->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
+        } else {
+            try {
+                $from = Carbon::createFromFormat('Y-m-d', (string) $request->query('semaine'))->startOfWeek(Carbon::MONDAY);
+            } catch (\Throwable $e) {
+                $from = today()->startOfWeek(Carbon::MONDAY);
+            }
+            $to = $from->copy()->addDays(6);
+            $first = $from;
+        }
+
+        $sessions = TrainingSession::visibleToAccount($user)
+            ->with(['swimmers' => fn ($q) => $q->linkedTo($user->id), 'completions'])
+            ->whereBetween('session_date', [$from->toDateString(), $to->toDateString() . ' 23:59:59'])
+            ->orderBy('session_date')->orderBy('starts_at')
+            ->get();
+
         return view('user.training.index', [
-            'monday' => $monday,
-            'days' => collect(range(0, 6))->map(fn ($i) => $monday->copy()->addDays($i)),
+            'view' => $view,
+            'monday' => $from,
+            'month' => $first,
+            'days' => collect(range(0, $from->diffInDays($to)))->map(fn ($i) => $from->copy()->addDays($i)),
             'sessions' => $sessions->groupBy(fn ($s) => $s->session_date->toDateString()),
             'swimmers' => $swimmers,
             'next' => $next,
@@ -57,10 +77,43 @@ class MemberTrainingController extends Controller
             && $training->swimmers()->linkedTo($request->user()->id)->exists(),
             404
         );
+        $training->load(['swimmers' => fn ($q) => $q->linkedTo($request->user()->id)]);
 
         return view('user.training.show', [
-            'session' => $training->load(['swimmers' => fn ($q) => $q->linkedTo($request->user()->id)]),
+            'session' => $training,
             'exercises' => $training->exercises(),
+            'completions' => TrainingCompletion::where('training_session_id', $training->id)
+                ->whereIn('planning_swimmer_id', $training->swimmers->pluck('id'))->get()->keyBy('planning_swimmer_id'),
         ]);
+    }
+
+    /** « Séance faite ✓ » pour un nageur du compte, avec ressenti et commentaire (modifiable). */
+    public function complete(Request $request, TrainingSession $training): RedirectResponse
+    {
+        $data = $request->validate([
+            'planning_swimmer_id' => ['required', 'integer'],
+            'feeling' => ['nullable', Rule::in(array_keys(TrainingCompletion::FEELINGS))],
+            'comment' => ['nullable', 'string', 'max:500'],
+        ]);
+        $swimmer = $training->swimmers()->linkedTo($request->user()->id)->whereKey($data['planning_swimmer_id'])->first();
+        abort_unless($swimmer && $training->isPublished() && ! $training->isInternal(), 403);
+        if ($training->session_date->isAfter(today())) {
+            return back()->with('error', 'Cette séance est prévue le ' . $training->session_date->format('d/m/Y') . ' : vous pourrez la cocher une fois faite.');
+        }
+
+        TrainingCompletion::updateOrCreate(
+            ['training_session_id' => $training->id, 'planning_swimmer_id' => $swimmer->id],
+            ['user_id' => $request->user()->id, 'feeling' => $data['feeling'] ?? null, 'comment' => $data['comment'] ?? null, 'done_at' => now()]
+        );
+
+        return back()->with('success', 'Bravo ' . $swimmer->first_name . ' ! Séance notée comme faite : le coach le voit.');
+    }
+
+    public function uncomplete(Request $request, TrainingSession $training, PlanningSwimmer $swimmer): RedirectResponse
+    {
+        abort_unless($training->swimmers()->linkedTo($request->user()->id)->whereKey($swimmer->id)->exists(), 403);
+        TrainingCompletion::where(['training_session_id' => $training->id, 'planning_swimmer_id' => $swimmer->id])->delete();
+
+        return back()->with('success', 'Séance remise « à faire ».');
     }
 }

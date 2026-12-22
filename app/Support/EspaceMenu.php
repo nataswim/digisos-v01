@@ -376,6 +376,7 @@ class EspaceMenu
                 ['Mes statistiques', 'fa-chart-column', 'user.presence.index', ['user.presence.*']],
                 ['Mes compétitions', 'fa-trophy', 'user.competitions.index', ['user.competitions.*']],
                 ['Mes entraînements', 'fa-dumbbell', 'user.training.index', ['user.training.*']],
+                ['Mes séances', 'fa-list-check', 'user.sessions.index', ['user.sessions.*']],
                 ['Mes performances', 'fa-stopwatch', 'user.performances.index', ['user.performances.*']],
                 ['Mon agenda', 'fa-calendar-plus', 'user.agenda.show', ['user.agenda.*']],
             ]],

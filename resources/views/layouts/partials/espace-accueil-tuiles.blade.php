@@ -1,7 +1,8 @@
 {{--
     Grille de 4 tuiles de liens pour l'accueil d'un espace (visiteur, adhérent).
     Paramètres : titre, masquerTitre (bool), intro (facultatif), variante (facultatif : « entraineur » = tuiles turquoise #00ACC0),
-    tuiles = [[icon, titre, texte, route OU url (lien externe, ouvert dans un nouvel onglet), badge (facultatif)], …]
+    tuiles = [[icon, titre, texte, route OU url (lien externe, ouvert dans un nouvel onglet), badge (facultatif),
+               params (facultatif : paramètres de la route), accent (facultatif : tuile jaune mise en avant)], …]
     Une tuile dont la route n'existe pas est ignorée.
 --}}
 @php
@@ -16,7 +17,7 @@
         <ul class="row g-3 list-unstyled mb-0">
             @foreach ($tuiles as $t)
                 <li class="col-6 col-lg-3">
-                    <a href="{{ ! empty($t['url']) ? $t['url'] : route($t['route']) }}" class="espace-tuile card border-0 shadow-sm h-100 text-decoration-none"
+                    <a href="{{ ! empty($t['url']) ? $t['url'] : route($t['route'], $t['params'] ?? []) }}" class="espace-tuile {{ ! empty($t['accent']) ? 'espace-tuile--accent' : '' }} card border-0 shadow-sm h-100 text-decoration-none"
                        @if (! empty($t['url'])) target="_blank" rel="noopener" @endif>
                         <span class="card-body p-4 d-flex flex-column align-items-center text-center">
                             <span class="espace-tuile-icon mb-3" aria-hidden="true"><i class="fas {{ $t['icon'] }}"></i></span>
@@ -45,6 +46,12 @@
     }
     .espace-tuile-badge { background: #FBF6EC; color: #7a5518; font-weight: 600; }
     .espace-tuile-ext { font-size: .7em; opacity: .7; vertical-align: .15em; }
+    /* Tuile mise en avant (ex. « Demande d'information ») : jaune du club, coin bleu, coins arrondis en diagonale */
+    .espace-tuile.espace-tuile--accent { background-image: linear-gradient(129deg, #f9be38 85%, #2f80b8 0) !important; color: #1c2111;
+        box-shadow: 0 5px 6px 4px rgba(0, 0, 0, .05) !important; border-radius: 15px 0 15px 0 !important; }
+    .espace-tuile--accent .h5, .espace-tuile--accent .text-muted { color: #1c2111 !important; }
+    .espace-tuile--accent .espace-tuile-icon { background: #1c2111; color: #f9be38; }
+    .espace-tuile--accent:hover, .espace-tuile--accent:focus { color: #1c2111; }
     /* Variante « entraineur » : tuiles turquoise #00ACC0 (pages de l'entraîneur, sites externes).
        Texte bleu nuit : le blanc serait trop peu lisible sur ce turquoise clair. */
     .espace-tuiles--entraineur .espace-tuile { background: #00acc0 !important; color: #062a33; }

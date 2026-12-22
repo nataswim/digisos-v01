@@ -13,10 +13,6 @@
             <p class="text-muted mb-0">Bienvenue dans votre espace adhérent.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            {{-- Demande d'information : nouveau message à l'équipe du club (messagerie) --}}
-            <a href="{{ route('user.messages.create', ['sujet' => "Demande d'information"]) }}" class="btn btn-primary">
-                <i class="fas fa-circle-question me-2" aria-hidden="true"></i>Demande d'information
-            </a>
             <a href="{{ route('user.profile.edit') }}" class="btn btn-outline-primary">
                 <i class="fas fa-user-edit me-2" aria-hidden="true"></i>Mon profil
             </a>
@@ -29,13 +25,16 @@
     @push('styles')
     <style>
         /* Préfixe .espace--shell .card : passe devant le style des cartes du cadre (espace-shell.css) */
-        .espace--shell .card.convoc-card { border: 2px solid #d62839 !important; overflow: hidden; }
-        .espace--shell .card.convoc-card > .convoc-head { background: #d62839 !important; color: #fff; border-bottom: 0 !important; border-radius: 14px 14px 0 0 !important; }
-        .espace--shell .card.convoc-card .convoc-head h2, .espace--shell .card.convoc-card .convoc-head .h5 { color: #fff !important; }
-        .espace .convoc-head .convoc-link { color: #fff !important; text-decoration: underline; }
-        .espace--shell .card.convoc-card.pres-card { border-color: #111 !important; }
-        .espace--shell .card.convoc-card.pres-card > .convoc-head { background: #111 !important; }
-        .convoc-icon { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+        /* Cartes convocations et présences : jaune du club, coin bleu, coins arrondis en diagonale */
+        .espace--shell .card.convoc-card { border: 0 !important; overflow: hidden; border-radius: 15px 0 15px 0 !important; box-shadow: 0 5px 6px 4px rgba(0, 0, 0, .05) !important; }
+        .espace--shell .card.convoc-card > .convoc-head { background-image: linear-gradient(129deg, #f9be38 85%, #2f80b8 0) !important; color: #1c2111; border-bottom: 0 !important; border-radius: 15px 0 0 0 !important; }
+        .espace--shell .card.convoc-card .convoc-head h2, .espace--shell .card.convoc-card .convoc-head .h5, .espace--shell .card.convoc-card .convoc-head a { color: #1c2111 !important; }
+        .espace .convoc-head .convoc-link { color: #1c2111 !important; text-decoration: underline; font-weight: 600; }
+        /* Le texte reste sur le jaune : marge à droite pour le coin bleu */
+        .espace--shell .card.convoc-card > .convoc-head { padding-right: calc(15% + 4.5rem) !important; }
+        /* Réponse attendue à une convocation : repère rouge pour garder l'urgence */
+        .espace--shell .card.convoc-card.is-urgent { box-shadow: inset 5px 0 0 #d62839, 0 5px 6px 4px rgba(0, 0, 0, .05) !important; }
+        .convoc-icon { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 50%; background: #1c2111; color: #f9be38; }
         .convoc-icon i { animation: convoc-tourne 2.4s linear infinite; }
         @keyframes convoc-tourne { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
         @media (prefers-reduced-motion: reduce) { .convoc-icon i { animation: none; } }
@@ -44,12 +43,13 @@
 
     {{-- Compétitions auxquelles les nageurs du compte sont convoqués : en haut, en rouge, icône qui tourne --}}
     @if ($swimmers->isNotEmpty())
-        <section class="card border-0 shadow-sm mb-4 convoc-card" aria-labelledby="mes-convocations">
+        @php $aRepondre = $convocations->where('status', 'convoque')->count(); @endphp
+        <section class="card border-0 shadow-sm mb-4 convoc-card {{ $aRepondre ? 'is-urgent' : '' }}" aria-labelledby="mes-convocations">
             <div class="card-header convoc-head p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h2 id="mes-convocations" class="h5 fw-bold mb-0">
                     <span class="convoc-icon me-2" aria-hidden="true"><i class="fas fa-trophy"></i></span>Mes convocations
-                    @if ($aRepondre = $convocations->where('status', 'convoque')->count())
-                        <span class="badge rounded-pill bg-white text-danger ms-2">{{ $aRepondre }} à répondre</span>
+                    @if ($aRepondre)
+                        <span class="badge rounded-pill bg-danger text-white ms-2">{{ $aRepondre }} à répondre</span>
                     @endif
                 </h2>
                 <a href="{{ route('user.competitions.index') }}" class="small convoc-link">Toutes mes compétitions</a>
@@ -94,13 +94,13 @@
         </section>
     @endif
 
-    {{-- Mes présences / absences : juste sous les convocations, même style en noir --}}
+    {{-- Mes présences / absences : juste sous les convocations, même style (jaune du club) --}}
     @if ($swimmers->isNotEmpty())
         <section class="card border-0 shadow-sm mb-4 convoc-card pres-card" aria-labelledby="mes-presences-card">
             <div class="card-header convoc-head p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h2 id="mes-presences-card" class="h5 fw-bold mb-0">
                     <span class="convoc-icon me-2" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
-                    <a href="{{ route('user.presence-intents.index') }}" class="text-white text-decoration-none">Mes présences / absences</a>
+                    <a href="{{ route('user.presence-intents.index') }}" class="text-decoration-none">Mes présences / absences</a>
                 </h2>
                 <a href="{{ route('user.presence-intents.index') }}" class="convoc-link small">Les 4 prochaines semaines</a>
             </div>
@@ -148,11 +148,10 @@
     @endif
 
     {{-- Nageurs rattachés au compte : photo, groupe et créneaux, licence, fiche adhérent --}}
-    @if ($swimmers->isNotEmpty() || $otherMembers->isNotEmpty())
+    @if ($swimmers->isNotEmpty())
         <section class="mb-4" aria-labelledby="mes-nageurs">
             <h2 id="mes-nageurs" class="visually-hidden">{{ $swimmers->count() > 1 ? 'Mes nageurs' : 'Ma fiche nageur' }}</h2>
             @foreach ($swimmers as $nageur)
-                @php $adherent = $memberFor[$nageur->id] ?? null; @endphp
                 <article class="card border-0 shadow-sm mb-3" aria-labelledby="nageur-{{ $nageur->id }}">
                     <div class="card-body p-4">
                         <div class="member-card mb-3">
@@ -180,7 +179,7 @@
 
                         <div class="row g-4">
                             {{-- Créneaux d'entraînement du ou des groupes --}}
-                            <div class="{{ $adherent ? 'col-lg-6' : 'col-12' }}">
+                            <div class="col-12">
                                 <h3 class="h6 fw-bold mb-2"><i class="fas fa-calendar-week text-primary me-2" aria-hidden="true"></i>Entraînements</h3>
                                 @forelse ($nageur->groups as $groupe)
                                     @php
@@ -208,26 +207,11 @@
                                 @endforelse
                             </div>
 
-                            {{-- Fiche adhérent --}}
-                            @if ($adherent)
-                                <div class="col-lg-6">
-                                    @include('user.partials.member-file', ['member' => $adherent, 'season' => $season])
-                                </div>
-                            @endif
                         </div>
                     </div>
                 </article>
             @endforeach
 
-            {{-- Fiches adhérent du compte sans nageur rattaché (adulte, bénévole, encadrant…) --}}
-            @foreach ($otherMembers as $adherent)
-                <article class="card border-0 shadow-sm mb-3" aria-labelledby="adherent-{{ $adherent->id }}">
-                    <div class="card-body p-4">
-                        <h3 id="adherent-{{ $adherent->id }}" class="h5 fw-bold mb-3">{{ $adherent->full_name }}</h3>
-                        @include('user.partials.member-file', ['member' => $adherent, 'season' => $season])
-                    </div>
-                </article>
-            @endforeach
         </section>
     @endif
 
@@ -241,16 +225,19 @@
 
     {{-- Mon espace : dans l'ordre des usages --}}
     @include('layouts.partials.espace-accueil-tuiles', ['titre' => 'Mon espace', 'tuiles' => [
+        ['icon' => 'fa-circle-question', 'titre' => 'Demande d\'information', 'texte' => 'Une question ? Écrivez à l\'équipe du club.', 'route' => 'user.messages.create',
+            'params' => ['sujet' => "Demande d'information"], 'accent' => true],
         ['icon' => 'fa-chart-column', 'titre' => 'Mes statistiques', 'texte' => 'Présences par mois, compétitions, accompagnements.', 'route' => 'user.presence.index'],
         ['icon' => 'fa-trophy', 'titre' => 'Mes compétitions', 'texte' => 'Les convocations de vos nageurs et vos réponses.', 'route' => 'user.competitions.index'],
-        ['icon' => 'fa-person-swimming', 'titre' => 'Mes entraînements', 'texte' => 'Les séances préparées par les entraîneurs.', 'route' => 'user.training.index'],
+        ['icon' => 'fa-person-swimming', 'titre' => 'Mes entraînements', 'texte' => 'Le calendrier des séances, par semaine ou par mois.', 'route' => 'user.training.index'],
+        ['icon' => 'fa-list-check', 'titre' => 'Mes séances', 'texte' => 'La liste des séances à faire, dont les séances individuelles.', 'route' => 'user.sessions.index',
+            'badge' => $sessionsToDo ? $sessionsToDo . ' à faire' : null],
         ['icon' => 'fa-stopwatch', 'titre' => 'Mes performances', 'texte' => 'Meilleurs temps et progression.', 'route' => 'user.performances.index'],
         ['icon' => 'fa-lightbulb', 'titre' => 'Mes suggestions', 'texte' => 'Proposez une idée pour améliorer le club.', 'route' => 'user.suggestions.index',
             'badge' => $suggestionReplies ? $suggestionReplies . ' nouvelle(s) réponse(s)' : null],
         ['icon' => 'fa-file-pdf', 'titre' => 'Mes documents', 'texte' => 'Attestations d\'adhésion et de paiement, dossier.', 'route' => 'user.documents.index'],
         ['icon' => 'fa-calendar-plus', 'titre' => 'Mon agenda', 'texte' => 'Entraînements et compétitions dans l\'agenda du téléphone.', 'route' => 'user.agenda.show'],
         ['icon' => 'fa-id-card', 'titre' => 'Ma fiche', 'texte' => 'Votre fiche adhérent.', 'route' => 'user.user-profile.show'],
-        ['icon' => 'fa-envelope', 'titre' => 'Demande d\'information', 'texte' => 'Une question ? Écrivez à l\'équipe du club.', 'route' => 'user.messages.create'],
         ['icon' => 'fa-user-edit', 'titre' => 'Mon profil', 'texte' => 'Vos coordonnées et votre mot de passe.', 'route' => 'user.profile.edit'],
     ]])
 
@@ -264,5 +251,25 @@
 
     {{-- 4 derniers articles et fiches (y compris ceux réservés aux adhérents) ; pas les pages --}}
     @include('layouts.partials.espace-accueil-contenus', ['sansPages' => true])
+
+    {{-- Fiches adhérent de la saison : en bas de page (nageurs du compte, puis adultes / bénévoles sans nageur) --}}
+    @php $fiches = $swimmers->map(fn ($n) => $memberFor[$n->id] ?? null)->filter()->concat($otherMembers)->unique('id'); @endphp
+    @if ($fiches->isNotEmpty())
+        <section class="mt-5" aria-labelledby="fiches-adherent">
+            <h2 id="fiches-adherent" class="h4 fw-bold mb-3">Fiche adhérent · saison {{ $season }}</h2>
+            <div class="row g-3">
+                @foreach ($fiches as $adherent)
+                    <div class="col-lg-6">
+                        <article class="card border-0 shadow-sm h-100" aria-labelledby="adherent-{{ $adherent->id }}">
+                            <div class="card-body p-4">
+                                <h3 id="adherent-{{ $adherent->id }}" class="h5 fw-bold mb-3">{{ $adherent->full_name }}</h3>
+                                @include('user.partials.member-file', ['member' => $adherent, 'season' => $season])
+                            </div>
+                        </article>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 </div>
 @endsection

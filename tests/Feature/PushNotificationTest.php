@@ -139,7 +139,7 @@ class PushNotificationTest extends TestCase
 
         $user = $this->account();
         $this->actingAs($user)->get(route('app.install'))->assertOk()
-            ->assertSee('id="push-box"', false)->assertSee('Rappel des séances la veille')->assertSee('Aucun téléphone');
+            ->assertSee('id="push-box"', false)->assertSee('Séances : rappel la veille et nouvelles séances du coach')->assertSee('Aucun téléphone');
 
         config(['services.webpush.public_key' => null]);
         $this->get(route('app.install'))->assertSee('bientôt disponibles');

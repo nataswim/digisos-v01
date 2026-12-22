@@ -20,7 +20,7 @@ class WebPush
     public const TYPES = [
         'messages' => 'Nouveaux messages',
         'convocations' => 'Convocations et rappels de compétition',
-        'seances' => 'Rappel des séances la veille',
+        'seances' => 'Séances : rappel la veille et nouvelles séances du coach',
         'horaires' => 'Séance annulée ou changement d\'horaire',
         'club' => 'Actualités et informations du club',
     ];

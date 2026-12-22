@@ -260,6 +260,10 @@ Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(fu
     // Mes entraînements : séances publiées par les coachs (module Séances)
     Route::get('/entrainements', [\App\Http\Controllers\User\MemberTrainingController::class, 'index'])->name('training.index');
     Route::get('/entrainements/{training}', [\App\Http\Controllers\User\MemberTrainingController::class, 'show'])->whereNumber('training')->name('training.show');
+    Route::post('/entrainements/{training}/fait', [\App\Http\Controllers\User\MemberTrainingController::class, 'complete'])->whereNumber('training')->middleware('throttle:30,1')->name('training.complete');
+    Route::delete('/entrainements/{training}/fait/{swimmer}', [\App\Http\Controllers\User\MemberTrainingController::class, 'uncomplete'])->whereNumber('training')->whereNumber('swimmer')->name('training.uncomplete');
+    // Mes séances : liste des séances (tri par date ou type), dont les séances individuelles
+    Route::get('/mes-seances', [\App\Http\Controllers\User\MemberSessionController::class, 'index'])->name('sessions.index');
     Route::put('/mes-competitions/{attendance}', [MemberCompetitionController::class, 'respond'])
         ->whereNumber('attendance')->middleware('throttle:30,1')->name('competitions.respond');
     // Covoiturage : « Je l'emmène » (famille du conducteur) et retrait d'une voiture

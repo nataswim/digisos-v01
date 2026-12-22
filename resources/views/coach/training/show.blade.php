@@ -28,5 +28,32 @@
     @endif
 
     @include('training._detail', ['session' => $session, 'exercises' => $exercises])
+
+    {{-- Suivi : séance faite par chaque nageur (indiqué par la famille ou le nageur), ressenti, commentaire --}}
+    @if (! $session->isInternal() && $session->swimmers->isNotEmpty())
+        @php $faits = $session->completions->keyBy('planning_swimmer_id'); @endphp
+        <section class="card border-0 shadow-sm mt-4" aria-labelledby="suivi-seance">
+            <div class="card-body p-4">
+                <h2 id="suivi-seance" class="h5 fw-bold mb-1"><i class="fas fa-clipboard-check text-success me-2" aria-hidden="true"></i>Suivi : {{ $faits->count() }} / {{ $session->swimmers->count() }} séance(s) faite(s)</h2>
+                <p class="small text-muted mb-3">Indiqué par le nageur ou sa famille depuis l'espace adhérent.</p>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th scope="col">Nageur</th><th scope="col">Faite</th><th scope="col">Ressenti</th><th scope="col">Commentaire</th></tr></thead>
+                        <tbody>
+                            @foreach ($session->swimmers->sortBy('last_name') as $sw)
+                                @php $c = $faits->get($sw->id); @endphp
+                                <tr>
+                                    <td class="fw-semibold">{{ $sw->full_name }}</td>
+                                    <td>@if ($c)<span class="badge text-bg-success">✓ {{ $c->done_at->timezone('Europe/Paris')->format('d/m') }}</span>@else<span class="badge text-bg-light border">pas encore</span>@endif</td>
+                                    <td>@if ($c?->feeling)<span title="{{ $c->feeling_label }}">{{ $c->feeling_emoji }} {{ $c->feeling_label }}</span>@else<span class="text-muted">—</span>@endif</td>
+                                    <td class="small">{{ $c?->comment ?: '' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    @endif
 </div>
 @endsection

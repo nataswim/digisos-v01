@@ -65,6 +65,47 @@ class TrainingSession extends Model
         return $this->belongsToMany(PlanningGroup::class, 'training_session_group');
     }
 
+    public function completions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TrainingCompletion::class);
+    }
+
+    /** Séance à faire seul : séance à la maison, PPG sans créneau de groupe, ou séance préparée pour un seul nageur. */
+    public function isIndividual(): bool
+    {
+        $count = $this->swimmers_count ?? $this->swimmers()->count();
+
+        return $this->type === 'maison' || ($this->type === 'ppg' && ! $this->planning_slot_id) || $count === 1;
+    }
+
+    /**
+     * Notifie les comptes rattachés aux nageurs ciblés qu'une séance vient d'être publiée
+     * (type « seances », aussi dans « Mes notifications »). Les séances internes ne sont jamais envoyées.
+     */
+    public function notifyPublished(): int
+    {
+        if (! $this->isPublished() || $this->isInternal()) {
+            return 0;
+        }
+        $sent = 0;
+        foreach ($this->swimmers()->with('users')->get() as $swimmer) {
+            if ($swimmer->users->isEmpty()) {
+                continue;
+            }
+            $message = [
+                'title' => 'Nouvelle séance pour ' . $swimmer->first_name,
+                'body' => $this->type_label . ' · ' . $this->title . ' · ' . $this->session_date->locale('fr')->translatedFormat('l j F'),
+                'url' => route('user.training.show', $this),
+                'tag' => 'seance-' . $this->id . '-' . $swimmer->id,
+            ];
+            // Téléphone : préférence « séances » de la famille ; « Mes notifications » : copie (type club)
+            $sent += app(\App\Services\WebPush\WebPush::class)->toUsers($swimmer->users, 'seances', $message)['sent'];
+            AppNotification::record($swimmer->users->where('status', 'active'), 'club', $message);
+        }
+
+        return $sent;
+    }
+
     public function swimmers(): BelongsToMany
     {
         return $this->belongsToMany(PlanningSwimmer::class, 'training_session_swimmer');

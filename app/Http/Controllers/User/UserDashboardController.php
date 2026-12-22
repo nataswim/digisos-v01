@@ -70,7 +70,8 @@ class UserDashboardController extends Controller
 
         return view('user.dashboard', ['user' => $user, 'swimmers' => $swimmers, 'convocations' => $convocations,
             'season' => $season, 'memberFor' => $memberFor, 'otherMembers' => $otherMembers, 'nextTrainings' => $nextTrainings,
-            'unanswered' => $unanswered, 'suggestionReplies' => $suggestionReplies]
+            'unanswered' => $unanswered, 'suggestionReplies' => $suggestionReplies,
+            'sessionsToDo' => \App\Http\Controllers\User\MemberSessionController::toDo($user)]
             + $this->latestContent(membres: true));
     }
 }
