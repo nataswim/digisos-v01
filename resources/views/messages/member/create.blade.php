@@ -33,7 +33,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="subject" class="form-label fw-semibold">Sujet</label>
-                    <input type="text" id="subject" name="subject" maxlength="150" value="{{ old('subject') }}" class="form-control @error('subject') is-invalid @enderror" required>
+                    <input type="text" id="subject" name="subject" maxlength="150" value="{{ old('subject', request('sujet')) }}" class="form-control @error('subject') is-invalid @enderror" required>
                     @error('subject')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">

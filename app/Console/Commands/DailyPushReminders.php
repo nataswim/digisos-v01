@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Notifications automatiques de fin de journée (lancée chaque soir par le planificateur) :
  * - rappel des séances du lendemain aux familles (sauf nageur déjà annoncé absent) ;
- * - rappel des convocations sans réponse dont la date limite est le lendemain ;
+ * - rappel des convocations sans réponse dont la date limite est dans 3 jours, puis le lendemain ;
+ * - le 1er et le 15 du mois : dossier d'inscription incomplet ou certificat médical à renouveler (saison en cours) ;
  * - déplacement : trois jours avant une compétition, les familles qui ont une voiture sont prévenues s'il manque
  *   des places ; la veille, chaque famille reçoit l'heure et le lieu de rendez-vous et sa voiture.
  */
@@ -41,9 +42,14 @@ class DailyPushReminders extends Command
         $tomorrow = now('Europe/Paris')->addDay()->startOfDay();
         [$seances, $phones] = $this->sessions($webPush, $tomorrow);
         [$convocations, $phones2] = $this->convocations($webPush, $tomorrow);
+        [$convocations3, $phones4] = $this->convocations($webPush, $tomorrow->copy()->addDays(2), 'Plus que 3 jours pour répondre. ');
+        $convocations += $convocations3;
+        $phones2 += $phones4;
+        [$dossiers, $phones5] = in_array((int) now('Europe/Paris')->day, [1, 15], true) ? $this->files($webPush) : [0, 0];
+        $phones2 += $phones5;
         [$deplacements, $phones3] = $this->travel($webPush, $tomorrow);
 
-        $this->info("Séances : {$seances} compte(s), convocations : {$convocations} compte(s), déplacements : {$deplacements} compte(s), "
+        $this->info("Séances : {$seances} compte(s), convocations : {$convocations} compte(s), dossiers : {$dossiers} compte(s), déplacements : {$deplacements} compte(s), "
             . ($phones + $phones2 + $phones3) . ' téléphone(s) atteint(s).');
 
         return self::SUCCESS;
@@ -86,7 +92,7 @@ class DailyPushReminders extends Command
     }
 
     /** @return array{0: int, 1: int} */
-    private function convocations(WebPush $webPush, $date): array
+    private function convocations(WebPush $webPush, $date, string $prefix = 'Dernier jour demain pour répondre. '): array
     {
         $attendances = CompetitionAttendance::where('status', 'convoque')
             ->whereHas('competition', fn ($q) => $q->whereDate('response_deadline', $date->toDateString()))
@@ -105,11 +111,53 @@ class DailyPushReminders extends Command
         $phones = 0;
         foreach ($parCompte as $row) {
             $push = (new CompetitionConvocationNotification($row['competition'], array_values(array_unique($row['names'])), true))->toPush();
-            $push['body'] = 'Dernier jour demain pour répondre. ' . $push['body'];
+            $push['body'] = $prefix . $push['body'];
             $phones += $webPush->toUsers($row['user'], 'convocations', $push)['sent'];
         }
 
         return [collect($parCompte)->pluck('user.id')->unique()->count(), $phones];
+    }
+
+    /**
+     * Dossier de la saison en cours : pièces manquantes ou certificat médical à renouveler.
+     *
+     * @return array{0: int, 1: int} [comptes, téléphones]
+     */
+    private function files(WebPush $webPush): array
+    {
+        $memberships = \App\Models\Membership::with(['member.users', 'member.swimmer.users'])
+            ->where('season', \App\Models\Membership::currentSeason())->whereNotIn('status', ['abandon'])->get();
+
+        $parCompte = [];
+        foreach ($memberships as $m) {
+            $lignes = [];
+            if ($manque = $m->missingFileItems()) {
+                $lignes[] = 'à compléter : ' . mb_strtolower(implode(', ', $manque));
+            }
+            if ($m->certificateAlert() && $m->medical_certificate_year) {
+                $lignes[] = 'certificat médical à renouveler';
+            }
+            if (! $lignes || ! $m->member) {
+                continue;
+            }
+            $users = $m->member->users->concat($m->member->swimmer?->users ?? collect())->unique('id');
+            foreach ($users as $u) {
+                $parCompte[$u->id]['user'] = $u;
+                $parCompte[$u->id]['lines'][] = $m->member->first_name . ' : ' . implode(' ; ', $lignes);
+            }
+        }
+
+        $phones = 0;
+        foreach ($parCompte as ['user' => $user, 'lines' => $lines]) {
+            $phones += $webPush->toUsers($user, 'club', [
+                'title' => 'Dossier d\'inscription à compléter',
+                'body' => implode(' · ', array_unique($lines)) . '.',
+                'url' => route('user.documents.index'),
+                'tag' => 'dossier-' . now('Europe/Paris')->toDateString(),
+            ])['sent'];
+        }
+
+        return [count($parCompte), $phones];
     }
 
     /** @return array{0: int, 1: int} [comptes, téléphones] */

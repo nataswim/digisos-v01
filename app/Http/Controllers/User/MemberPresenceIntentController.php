@@ -20,6 +20,9 @@ use Illuminate\View\View;
  */
 class MemberPresenceIntentController extends Controller
 {
+    /** Jours affichés sur la page « Mes présences / absences » (2 semaines). */
+    public const PAGE_DAYS = 14;
+
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
@@ -28,12 +31,14 @@ class MemberPresenceIntentController extends Controller
         }
 
         $swimmers = PlanningSwimmer::linkedTo($user->id)->active()->with('groups')->orderBy('first_name')->get();
+        $sessions = self::upcoming($swimmers, self::PAGE_DAYS);
 
         return view('user.presence-intents.index', [
             'swimmers' => $swimmers,
-            'sessions' => self::upcoming($swimmers),
+            'sessions' => $sessions,
+            'unanswered' => $sessions->sum(fn ($rows) => $rows->whereNull('intent')->count()),
             'reasons' => PresenceIntent::REASONS,
-            'horizon' => TrainingCalendar::HORIZON,
+            'horizon' => self::PAGE_DAYS,
         ]);
     }
 

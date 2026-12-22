@@ -12,7 +12,7 @@
 @endphp
 
 @foreach ($rubriques as $r)
-    @continue($r['items']->isEmpty())
+    @continue($r['items']->isEmpty() || ($r['id'] === 'pages' && ($sansPages ?? false)))
     <section class="mb-5" aria-labelledby="titre-{{ $r['id'] }}">
         <div class="espace-section-head">
             <h2 id="titre-{{ $r['id'] }}" class="h4 fw-bold mb-0">

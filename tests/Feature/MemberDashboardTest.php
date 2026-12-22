@@ -148,15 +148,13 @@ class MemberDashboardTest extends TestCase
         $this->assertSame(['fiche'], $ancien->providedFileItems());
     }
 
-    public function test_dashboard_has_coach_pages_links(): void
+    /** 22/12/2026 : plus de pages de l'entraîneur, de tuile Documents ni de « Dernières pages » ; demande d'information et nouvelles tuiles. */
+    public function test_dashboard_sans_pages_entraineur_avec_demande_d_information(): void
     {
         $this->actingAs($this->family())->get(route('user.dashboard'))->assertOk()
-            ->assertSee('Pages de votre entraîneur')
-            ->assertSee('espace-tuiles--entraineur', false)
-            ->assertSee('href="https://nataswim.fr/articles"', false)
-            ->assertSee('https://nataswim.fr/fiches', false)->assertSee('https://nataswim.fr/videos', false)
-            ->assertSee('https://nataswim.fr/workouts', false)->assertSee('https://nataswim.fr/exercices', false)
-            ->assertSee('https://nataswim.fr/outils', false)
-            ->assertSee('target="_blank" rel="noopener"', false);
+            ->assertDontSee('Pages de votre entraîneur')->assertDontSee('https://nataswim.fr/articles', false)
+            ->assertDontSee('Les documents mis à disposition par le club.')->assertDontSee('Dernières pages')
+            ->assertSee("Demande d'information", false)->assertSee(route('user.messages.create', ['sujet' => "Demande d'information"]), false)
+            ->assertSeeInOrder(['Mes présences / absences', 'Mes statistiques', 'Mes compétitions', 'Mes entraînements', 'Mes performances', 'Mes suggestions', 'Mes documents', 'Mon agenda']);
     }
 }

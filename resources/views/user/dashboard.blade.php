@@ -12,9 +12,15 @@
             <h1 class="h2 fw-bold mb-1">Bonjour {{ $user->first_name ?: $user->name }}</h1>
             <p class="text-muted mb-0">Bienvenue dans votre espace adhérent.</p>
         </div>
-        <a href="{{ route('user.profile.edit') }}" class="btn btn-outline-primary">
-            <i class="fas fa-user-edit me-2" aria-hidden="true"></i>Mon profil
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            {{-- Demande d'information : nouveau message à l'équipe du club (messagerie) --}}
+            <a href="{{ route('user.messages.create', ['sujet' => "Demande d'information"]) }}" class="btn btn-primary">
+                <i class="fas fa-circle-question me-2" aria-hidden="true"></i>Demande d'information
+            </a>
+            <a href="{{ route('user.profile.edit') }}" class="btn btn-outline-primary">
+                <i class="fas fa-user-edit me-2" aria-hidden="true"></i>Mon profil
+            </a>
+        </div>
     </div>
 
     @include('user.partials.app-block')
@@ -211,26 +217,21 @@
         'texte' => 'Votre compte est validé : vous avez accès aux contenus réservés aux adhérents, à votre fiche et aux convocations de vos nageurs.',
     ])
 
-    {{-- Mon espace --}}
+    {{-- Mon espace : dans l'ordre des usages --}}
     @include('layouts.partials.espace-accueil-tuiles', ['titre' => 'Mon espace', 'tuiles' => [
-        ['icon' => 'fa-id-card', 'titre' => 'Ma fiche', 'texte' => 'Votre fiche adhérent.', 'route' => 'user.user-profile.show'],
+        ['icon' => 'fa-calendar-check', 'titre' => 'Mes présences / absences', 'texte' => 'Prévenez les coachs : présent ou absent aux prochaines séances.', 'route' => 'user.presence-intents.index',
+            'badge' => $unanswered ? $unanswered . ' séance(s) sans réponse' : null],
+        ['icon' => 'fa-chart-column', 'titre' => 'Mes statistiques', 'texte' => 'Présences par mois, compétitions, accompagnements.', 'route' => 'user.presence.index'],
+        ['icon' => 'fa-trophy', 'titre' => 'Mes compétitions', 'texte' => 'Les convocations de vos nageurs et vos réponses.', 'route' => 'user.competitions.index'],
         ['icon' => 'fa-person-swimming', 'titre' => 'Mes entraînements', 'texte' => 'Les séances préparées par les entraîneurs.', 'route' => 'user.training.index'],
         ['icon' => 'fa-stopwatch', 'titre' => 'Mes performances', 'texte' => 'Meilleurs temps et progression.', 'route' => 'user.performances.index'],
-        ['icon' => 'fa-trophy', 'titre' => 'Mes compétitions', 'texte' => 'Les convocations de vos nageurs et vos réponses.', 'route' => 'user.competitions.index'],
-        ['icon' => 'fa-clipboard-check', 'titre' => 'Assiduité', 'texte' => 'Les présences de vos nageurs aux entraînements.', 'route' => 'user.presence.index'],
+        ['icon' => 'fa-lightbulb', 'titre' => 'Mes suggestions', 'texte' => 'Proposez une idée pour améliorer le club.', 'route' => 'user.suggestions.index',
+            'badge' => $suggestionReplies ? $suggestionReplies . ' nouvelle(s) réponse(s)' : null],
+        ['icon' => 'fa-file-pdf', 'titre' => 'Mes documents', 'texte' => 'Attestations d\'adhésion et de paiement, dossier.', 'route' => 'user.documents.index'],
+        ['icon' => 'fa-calendar-plus', 'titre' => 'Mon agenda', 'texte' => 'Entraînements et compétitions dans l\'agenda du téléphone.', 'route' => 'user.agenda.show'],
+        ['icon' => 'fa-id-card', 'titre' => 'Ma fiche', 'texte' => 'Votre fiche adhérent.', 'route' => 'user.user-profile.show'],
+        ['icon' => 'fa-envelope', 'titre' => 'Demande d\'information', 'texte' => 'Une question ? Écrivez à l\'équipe du club.', 'route' => 'user.messages.create'],
         ['icon' => 'fa-user-edit', 'titre' => 'Mon profil', 'texte' => 'Vos coordonnées et votre mot de passe.', 'route' => 'user.profile.edit'],
-        ['icon' => 'fa-download', 'titre' => 'Documents', 'texte' => 'Les documents mis à disposition par le club.', 'route' => 'ebook.index'],
-    ]])
-
-    {{-- Pages de l'entraîneur (sites externes, nouvel onglet) --}}
-    @include('layouts.partials.espace-accueil-tuiles', ['titre' => 'Pages de votre entraîneur', 'variante' => 'entraineur',
-        'intro' => "Articles, conseils, vidéos, séances et outils proposés par votre entraîneur sur nataswim.fr.", 'tuiles' => [
-        ['icon' => 'fa-newspaper', 'titre' => 'Articles', 'texte' => 'Actualités et articles sur la natation.', 'url' => 'https://nataswim.fr/articles'],
-        ['icon' => 'fa-lightbulb', 'titre' => 'Fiches', 'texte' => 'Expertise et conseils.', 'url' => 'https://nataswim.fr/fiches'],
-        ['icon' => 'fa-video', 'titre' => 'Vidéos', 'texte' => 'Techniques et exercices en vidéo.', 'url' => 'https://nataswim.fr/videos'],
-        ['icon' => 'fa-person-swimming', 'titre' => 'Séances et plans', 'texte' => "Séances et plans d'entraînement.", 'url' => 'https://nataswim.fr/workouts'],
-        ['icon' => 'fa-dumbbell', 'titre' => 'Musculation', 'texte' => 'Exercices de préparation physique.', 'url' => 'https://nataswim.fr/exercices'],
-        ['icon' => 'fa-toolbox', 'titre' => 'Outils et applis', 'texte' => 'Calculateurs et outils pour nageurs.', 'url' => 'https://nataswim.fr/outils'],
     ]])
 
     {{-- Le club --}}
@@ -241,7 +242,7 @@
         ['icon' => 'fa-calendar-alt', 'titre' => 'Calendrier', 'texte' => 'Les compétitions et événements à venir.', 'route' => 'competitions.index'],
     ]])
 
-    {{-- 4 derniers articles, fiches et pages (y compris ceux réservés aux adhérents) --}}
-    @include('layouts.partials.espace-accueil-contenus')
+    {{-- 4 derniers articles et fiches (y compris ceux réservés aux adhérents) ; pas les pages --}}
+    @include('layouts.partials.espace-accueil-contenus', ['sansPages' => true])
 </div>
 @endsection

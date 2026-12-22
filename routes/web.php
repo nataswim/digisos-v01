@@ -277,6 +277,20 @@ Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(fu
         Route::post('/{conversation}', 'reply')->whereNumber('conversation')->middleware('throttle:20,1')->name('reply');
     });
 
+    // Mes suggestions : idées pour améliorer le club, transmises au comité directeur (titre + texte)
+    Route::get('/mes-suggestions', [\App\Http\Controllers\User\MemberSuggestionController::class, 'index'])->name('suggestions.index');
+    Route::post('/mes-suggestions', [\App\Http\Controllers\User\MemberSuggestionController::class, 'store'])->middleware('throttle:10,1')->name('suggestions.store');
+    Route::delete('/mes-suggestions/{suggestion}', [\App\Http\Controllers\User\MemberSuggestionController::class, 'destroy'])->whereNumber('suggestion')->name('suggestions.destroy');
+
+    // Mes documents : attestations d'adhésion et de paiement (PDF), état du dossier
+    Route::get('/mes-documents', [\App\Http\Controllers\User\MemberDocumentController::class, 'index'])->name('documents.index');
+    Route::get('/mes-documents/{membership}/{kind}', [\App\Http\Controllers\User\MemberDocumentController::class, 'download'])
+        ->whereNumber('membership')->whereIn('kind', ['adhesion', 'paiement'])->name('documents.download');
+
+    // Mon agenda : lien d'abonnement (iCal) aux entraînements et compétitions des nageurs du compte
+    Route::get('/mon-agenda', [\App\Http\Controllers\User\MemberAgendaController::class, 'show'])->name('agenda.show');
+    Route::post('/mon-agenda/nouveau-lien', [\App\Http\Controllers\User\MemberAgendaController::class, 'regenerate'])->middleware('throttle:10,1')->name('agenda.regenerate');
+
     // Profil utilisateur (édition des infos de base)
     Route::get('/profile/edit', [ProfileController::class, 'editUser'])->name('profile.edit');
     Route::patch('/profile',    [ProfileController::class, 'updateUserProfile'])->name('profile.update');
@@ -297,6 +311,10 @@ Route::middleware('auth')->group(function () {
 // =============================================================================
 
 Route::get('/application', [\App\Http\Controllers\PushController::class, 'show'])->name('app.install');
+
+// Agenda (iCal) d'un compte : lien secret, lu par l'application d'agenda du téléphone, sans connexion
+Route::get('/agenda/{token}.ics', [\App\Http\Controllers\User\MemberAgendaController::class, 'feed'])
+    ->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:60,1')->name('agenda.feed');
 // Abonnement d'un téléphone : comptes connectés et visiteurs sans compte (infos du club seulement)
 Route::prefix('application')->name('push.')->controller(\App\Http\Controllers\PushController::class)->group(function () {
     Route::post('/abonnement', 'subscribe')->middleware('throttle:20,1')->name('subscribe');
@@ -408,6 +426,7 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::get('/{suggestion}/modifier', 'edit')->name('edit');
         Route::put('/{suggestion}', 'update')->name('update');
         Route::post('/{suggestion}/suivi', 'comment')->name('comment');
+        Route::post('/{suggestion}/reponse', 'reply')->middleware('throttle:20,1')->name('reply');
         Route::delete('/{suggestion}', 'destroy')->name('destroy');
     });
 

@@ -61,11 +61,16 @@ class UserDashboardController extends Controller
             ->values();
 
         // Prochaine séance de chaque nageur, avec les boutons « Présent / Absent » (module Mes présences)
-        $nextTrainings = \App\Http\Controllers\User\MemberPresenceIntentController::upcoming($swimmers->where('is_active', true)->values())
-            ->map(fn ($rows) => $rows->first())->filter();
+        $upcoming = \App\Http\Controllers\User\MemberPresenceIntentController::upcoming($swimmers->where('is_active', true)->values());
+        $nextTrainings = $upcoming->map(fn ($rows) => $rows->first())->filter();
+        // Séances des 7 prochains jours sans réponse (badge de la tuile « Mes présences / absences »)
+        $unanswered = $upcoming->sum(fn ($rows) => $rows->whereNull('intent')->count());
+        $suggestionReplies = \App\Models\CommitteeSuggestion::where('author_id', $user->id)->where('source', 'member')
+            ->whereNotNull('replied_at')->where(fn ($q) => $q->whereNull('reply_seen_at')->orWhereColumn('reply_seen_at', '<', 'replied_at'))->count();
 
         return view('user.dashboard', ['user' => $user, 'swimmers' => $swimmers, 'convocations' => $convocations,
-            'season' => $season, 'memberFor' => $memberFor, 'otherMembers' => $otherMembers, 'nextTrainings' => $nextTrainings]
+            'season' => $season, 'memberFor' => $memberFor, 'otherMembers' => $otherMembers, 'nextTrainings' => $nextTrainings,
+            'unanswered' => $unanswered, 'suggestionReplies' => $suggestionReplies]
             + $this->latestContent(membres: true));
     }
 }

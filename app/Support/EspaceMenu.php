@@ -372,13 +372,16 @@ class EspaceMenu
                 ['Mes messages', 'fa-envelope', 'user.messages.index', ['user.messages.*']],
             ]],
             ['heading' => 'Mon nageur', 'items' => [
+                ['Mes présences / absences', 'fa-calendar-check', 'user.presence-intents.index', ['user.presence-intents.*']],
+                ['Mes statistiques', 'fa-chart-column', 'user.presence.index', ['user.presence.*']],
                 ['Mes compétitions', 'fa-trophy', 'user.competitions.index', ['user.competitions.*']],
                 ['Mes entraînements', 'fa-dumbbell', 'user.training.index', ['user.training.*']],
                 ['Mes performances', 'fa-stopwatch', 'user.performances.index', ['user.performances.*']],
-                ['Mes présences', 'fa-calendar-check', 'user.presence-intents.index', ['user.presence-intents.*']],
-                ['Assiduité', 'fa-clipboard-check', 'user.presence.index', ['user.presence.*']],
+                ['Mon agenda', 'fa-calendar-plus', 'user.agenda.show', ['user.agenda.*']],
             ]],
             ['heading' => 'Mon compte', 'items' => [
+                ['Mes suggestions', 'fa-lightbulb', 'user.suggestions.index', ['user.suggestions.*']],
+                ['Mes documents', 'fa-file-pdf', 'user.documents.index', ['user.documents.*']],
                 ['Ma fiche', 'fa-id-card', 'user.user-profile.show', ['user.user-profile.*']],
                 ['Modifier mon profil', 'fa-user-pen', 'user.profile.edit', ['user.profile.*']],
             ]],

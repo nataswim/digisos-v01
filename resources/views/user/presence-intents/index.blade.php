@@ -1,13 +1,13 @@
 @extends('layouts.member')
 
-@section('title', 'Mes présences aux entraînements')
+@section('title', 'Mes présences / absences')
 
 @section('content')
 
 <x-member.header
-    title="Mes présences aux entraînements"
+    title="Mes présences / absences"
     icon="fa-calendar-check"
-    lead="Indiquez si votre nageur vient aux prochaines séances : l'entraîneur sait qui sera dans l'eau.">
+    lead="Indiquez à l'avance si votre nageur vient aux séances des 2 prochaines semaines : votre réponse est transmise aux coachs.">
     <a href="{{ route('user.dashboard') }}" class="btn btn-outline-light">
         <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Mon espace
     </a>
@@ -26,6 +26,12 @@
             </div>
         @else
             @php $vac = \App\Support\TrainingCalendar::holidayName(today()); @endphp
+            @if ($unanswered)
+                <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="status">
+                    <i class="fas fa-bell" aria-hidden="true"></i>
+                    <span><strong>{{ $unanswered }} séance(s) sans réponse</strong> dans les 2 prochaines semaines. Un clic sur « Présent » ou « Absent » aide les coachs à préparer la séance.</span>
+                </div>
+            @endif
             <div class="alert alert-info d-flex gap-3 align-items-start" role="note">
                 <i class="fas fa-circle-info mt-1" aria-hidden="true"></i>
                 <div class="small">
