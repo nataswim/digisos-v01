@@ -6,7 +6,7 @@
 <title>Attestation {{ $paiement ? 'de paiement' : "d'adhésion" }} — {{ $member->full_name }} — {{ $membership->season }}</title>
 <style>
     body { font-family: DejaVu Sans, sans-serif; color: #1d293d; font-size: 11.5px; line-height: 1.55; margin: 10px 24px; }
-    .head { border-bottom: 3px solid #0090D4; padding-bottom: 10px; margin-bottom: 26px; }
+    .head { border-bottom: 3px solid #2e80b8; padding-bottom: 10px; margin-bottom: 26px; }
     .head img { width: 110px; vertical-align: middle; }
     .head .club { display: inline-block; vertical-align: middle; margin-left: 14px; }
     h1 { font-size: 17px; text-align: center; margin: 26px 0; letter-spacing: .04em; }

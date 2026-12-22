@@ -50,6 +50,10 @@
     @endif
     @include('layouts.partials.espace-head')
     @stack('styles')
+    @if (in_array($espaceArea, ['member', 'visitor'], true))
+        {{-- Thème de l'espace adhérent : bleu du club #2e80b8 et ses nuances (après les styles des pages) --}}
+        <link href="{{ asset('css/espace-adherent.css') }}?v={{ @filemtime(public_path('css/espace-adherent.css')) }}" rel="stylesheet">
+    @endif
 </head>
 <body class="espace espace--{{ $espaceArea }} espace--shell">
     <a href="#contenu" class="visually-hidden-focusable esp-skip">Aller au contenu</a>

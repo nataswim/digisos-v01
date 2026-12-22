@@ -1,0 +1,108 @@
+/*
+ * Thème de l'espace adhérent (et visiteur) : bleu du club #2e80b8 et ses nuances
+ * pour les boutons, les liens, les éléments actifs et les fonds foncés.
+ * Chargé après les styles des pages (layouts/espace.blade.php) : il l'emporte sur les couleurs écrites dans les vues.
+ *
+ *   50 #eef5fb · 100 #d7e8f4 · 200 #b0d0e8 · 300 #7fb2d7 · 400 #4f95c6
+ *  500 #2e80b8 · 600 #266d9e · 700 #1f5a83 · 800 #174566 · 900 #0f2f47
+ */
+.espace--member,
+.espace--visitor {
+    --cnbb-50: #eef5fb;
+    --cnbb-100: #d7e8f4;
+    --cnbb-200: #b0d0e8;
+    --cnbb-300: #7fb2d7;
+    --cnbb-400: #4f95c6;
+    --cnbb-500: #2e80b8;
+    --cnbb-600: #266d9e;
+    --cnbb-700: #1f5a83;
+    --cnbb-800: #174566;
+    --cnbb-900: #0f2f47;
+
+    /* Palettes existantes des espaces, recolorées */
+    --c-primary-50: var(--cnbb-50);
+    --c-primary-100: var(--cnbb-100);
+    --c-primary-200: var(--cnbb-200);
+    --c-primary-300: var(--cnbb-300);
+    --c-primary-400: var(--cnbb-400);
+    --c-primary-500: var(--cnbb-500);
+    --c-primary-600: var(--cnbb-600);
+    --c-primary-700: var(--cnbb-700);
+    --c-primary-800: var(--cnbb-800);
+    --c-primary-900: var(--cnbb-900);
+    --x-blue: var(--cnbb-500);
+    --x-blue-soft: var(--cnbb-50);
+    --bs-primary: var(--cnbb-500);
+    --bs-primary-rgb: 46, 128, 184;
+    --bs-link-color: var(--cnbb-600);
+    --bs-link-color-rgb: 38, 109, 158;
+    --bs-link-hover-color: var(--cnbb-800);
+    --bs-link-hover-color-rgb: 23, 69, 102;
+    --bs-focus-ring-color: rgba(46, 128, 184, .35);
+}
+
+/* ---------- Boutons ---------- */
+.espace--member .btn-primary, .espace--visitor .btn-primary {
+    --bs-btn-bg: var(--cnbb-500); --bs-btn-border-color: var(--cnbb-500);
+    --bs-btn-hover-bg: var(--cnbb-600); --bs-btn-hover-border-color: var(--cnbb-600);
+    --bs-btn-active-bg: var(--cnbb-700); --bs-btn-active-border-color: var(--cnbb-700);
+    --bs-btn-disabled-bg: var(--cnbb-300); --bs-btn-disabled-border-color: var(--cnbb-300);
+    background: var(--cnbb-500) !important; border-color: var(--cnbb-500) !important; color: #fff !important;
+}
+.espace--member .btn-primary:hover:not(:disabled), .espace--member .btn-primary:focus-visible,
+.espace--visitor .btn-primary:hover:not(:disabled), .espace--visitor .btn-primary:focus-visible { background: var(--cnbb-600) !important; border-color: var(--cnbb-600) !important; }
+.espace--member .btn-primary:active, .espace--visitor .btn-primary:active { background: var(--cnbb-700) !important; }
+
+.espace--member .btn-outline-primary, .espace--visitor .btn-outline-primary {
+    --bs-btn-color: var(--cnbb-600); --bs-btn-border-color: var(--cnbb-200);
+    --bs-btn-hover-bg: var(--cnbb-500); --bs-btn-hover-border-color: var(--cnbb-500); --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--cnbb-600); --bs-btn-active-border-color: var(--cnbb-600); --bs-btn-active-color: #fff;
+    color: var(--cnbb-600) !important; border-color: var(--cnbb-200) !important; background: #fff !important;
+}
+.espace--member .btn-outline-primary:hover:not(:disabled), .espace--member .btn-outline-primary:focus-visible,
+.espace--visitor .btn-outline-primary:hover:not(:disabled), .espace--visitor .btn-outline-primary:focus-visible { background: var(--cnbb-500) !important; border-color: var(--cnbb-500) !important; color: #fff !important; }
+
+/* Boutons foncés (ex. « Indiquer mes présences ») : bleu nuit du club au lieu du noir */
+.espace--member .btn-dark, .espace--visitor .btn-dark {
+    --bs-btn-bg: var(--cnbb-800); --bs-btn-border-color: var(--cnbb-800);
+    --bs-btn-hover-bg: var(--cnbb-900); --bs-btn-hover-border-color: var(--cnbb-900);
+    background: var(--cnbb-800) !important; border-color: var(--cnbb-800) !important; color: #fff !important;
+}
+.espace--member .btn-dark:hover, .espace--member .btn-dark:focus-visible,
+.espace--visitor .btn-dark:hover, .espace--visitor .btn-dark:focus-visible { background: var(--cnbb-900) !important; border-color: var(--cnbb-900) !important; }
+.espace--member .btn-outline-dark, .espace--visitor .btn-outline-dark { color: var(--cnbb-800) !important; border-color: var(--cnbb-300) !important; }
+.espace--member .btn-outline-dark:hover, .espace--visitor .btn-outline-dark:hover { background: var(--cnbb-800) !important; border-color: var(--cnbb-800) !important; color: #fff !important; }
+
+/* Boutons « Semaine | Mois », filtres : l'élément choisi en bleu */
+.espace--member .btn-check:checked + .btn-outline-secondary { background: var(--cnbb-500) !important; border-color: var(--cnbb-500) !important; color: #fff !important; }
+
+/* ---------- Fonds foncés ---------- */
+/* En-tête des pages : dégradé bleu nuit → bleu du club ; variante « foncée » (Mes présences) en bleu nuit */
+.espace--member .member-head, .espace--visitor .member-head { background: linear-gradient(135deg, var(--cnbb-900) 0%, var(--cnbb-500) 100%) !important; }
+.espace--member .member-head.member-head--dark, .espace--visitor .member-head.member-head--dark { background: linear-gradient(135deg, var(--cnbb-900) 0%, var(--cnbb-700) 100%) !important; }
+.espace--member .bg-primary, .espace--visitor .bg-primary { background-color: var(--cnbb-500) !important; }
+.espace--member .bg-dark, .espace--visitor .bg-dark { background-color: var(--cnbb-900) !important; }
+.espace--member .text-primary, .espace--visitor .text-primary { color: var(--cnbb-600) !important; }
+.espace--member .badge.bg-primary, .espace--member .text-bg-primary,
+.espace--visitor .badge.bg-primary, .espace--visitor .text-bg-primary { background-color: var(--cnbb-500) !important; color: #fff !important; }
+.espace--member .progress-bar:not([class*="bg-"]), .espace--visitor .progress-bar:not([class*="bg-"]) { background-color: var(--cnbb-500); }
+.espace--member .progress-bar.bg-info, .espace--visitor .progress-bar.bg-info { background-color: var(--cnbb-400) !important; }
+
+/* ---------- Éléments clairs (icônes, dates, avatars, jour actif) ---------- */
+.espace--member .espace-tuile-icon, .espace--visitor .espace-tuile-icon { background: var(--cnbb-50); color: var(--cnbb-500); }
+.espace--member .espace-tuile:hover, .espace--member .espace-tuile:focus,
+.espace--visitor .espace-tuile:hover, .espace--visitor .espace-tuile:focus { box-shadow: 0 10px 20px rgba(46, 128, 184, .18) !important; }
+.espace--member .espace-tuile:focus-visible, .espace--visitor .espace-tuile:focus-visible { outline-color: var(--cnbb-500); }
+.espace--member .member-avatar, .espace--visitor .member-avatar { background: var(--cnbb-50); color: var(--cnbb-700); }
+.espace--member .member-convoc-date, .espace--visitor .member-convoc-date { background: var(--cnbb-50); color: var(--cnbb-800); }
+.espace--member .espace-statut--info, .espace--visitor .espace-statut--info { background: var(--cnbb-50) !important; border-left-color: var(--cnbb-500) !important; }
+.espace--member .espace-statut--info .espace-statut-icon, .espace--visitor .espace-statut--info .espace-statut-icon { background: var(--cnbb-500) !important; }
+.espace--member .tr-day--today, .espace--member .tr-month-cell.is-today { outline-color: var(--cnbb-500) !important; }
+.espace--member .tr-session:hover, .espace--member .tr-session:focus { background: var(--cnbb-50) !important; }
+.espace--member .esp-nav-link.active, .espace--visitor .esp-nav-link.active { background: var(--cnbb-50); color: var(--cnbb-700); }
+.espace--member .esp-nav-link.active > i:first-child, .espace--visitor .esp-nav-link.active > i:first-child { color: var(--cnbb-500); }
+.espace--member .esp-logo small, .espace--visitor .esp-logo small { color: var(--cnbb-500); }
+.espace--member .form-check-input:checked, .espace--visitor .form-check-input:checked { background-color: var(--cnbb-500); border-color: var(--cnbb-500); }
+.espace--member .form-control:focus, .espace--member .form-select:focus,
+.espace--visitor .form-control:focus, .espace--visitor .form-select:focus { border-color: var(--cnbb-300); box-shadow: 0 0 0 .2rem rgba(46, 128, 184, .2); }
+.espace--member .nav-pills .nav-link.active, .espace--visitor .nav-pills .nav-link.active { background-color: var(--cnbb-500); }

@@ -151,6 +151,7 @@ class MemberSessionsTest extends TestCase
             ->assertSeeInOrder(['Mes convocations', 'Mes présences / absences', 'Mon espace', "Demande d'information", 'Le club', 'Fiche adhérent · saison 2026-2027'], false)
             ->assertSee('linear-gradient(129deg, #f9be38 85%, #2f80b8 0)', false)
             ->assertSee('espace-tuile--accent', false)
+            ->assertSee('css/espace-adherent.css', false)
             ->assertDontSee('btn btn-primary">' . "\n" . '                <i class="fas fa-circle-question', false);
     }
 }

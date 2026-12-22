@@ -55,7 +55,7 @@
                             <p class="small text-muted mb-2">Envoyée le {{ $item->created_at->format('d/m/Y') }}@if ($item->is_anonymous) · anonyme pour le comité@endif</p>
                             <div class="small" style="white-space: pre-line;">{{ $item->finding }}</div>
                             @if ($item->reply)
-                                <div class="mt-3 p-3 rounded" style="background: #eaf4fb; border-left: 4px solid #0090D4;">
+                                <div class="mt-3 p-3 rounded" style="background: #eaf4fb; border-left: 4px solid #2e80b8;">
                                     <div class="small fw-bold mb-1"><i class="fas fa-reply me-1" aria-hidden="true"></i>Réponse du comité directeur · {{ $item->replied_at?->format('d/m/Y') }}</div>
                                     <div class="small" style="white-space: pre-line;">{{ $item->reply }}</div>
                                 </div>
