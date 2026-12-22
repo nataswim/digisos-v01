@@ -77,9 +77,33 @@
 .espace--member .btn-check:checked + .btn-outline-secondary { background: var(--cnbb-500) !important; border-color: var(--cnbb-500) !important; color: #fff !important; }
 
 /* ---------- Fonds foncés ---------- */
-/* En-tête des pages : dégradé bleu nuit → bleu du club ; variante « foncée » (Mes présences) en bleu nuit */
-.espace--member .member-head, .espace--visitor .member-head { background: linear-gradient(135deg, var(--cnbb-900) 0%, var(--cnbb-500) 100%) !important; }
-.espace--member .member-head.member-head--dark, .espace--visitor .member-head.member-head--dark { background: linear-gradient(135deg, var(--cnbb-900) 0%, var(--cnbb-700) 100%) !important; }
+/* En-tête des pages (titres) : même style que les cartes « Mes convocations » / « Mes présences » :
+   jaune du club, coin bleu, coin arrondi en haut à gauche. Texte foncé : le blanc serait illisible sur le jaune. */
+.espace--member .member-head, .espace--visitor .member-head,
+.espace--member .member-head.member-head--dark, .espace--visitor .member-head.member-head--dark {
+    background: none !important;
+    background-image: linear-gradient(129deg, #f9be38 85%, #2f80b8 0) !important;
+    color: #1c2111 !important;
+    border-bottom: 0 !important;
+    border-radius: 15px 0 0 0 !important;
+}
+.espace--member .member-head h1, .espace--visitor .member-head h1,
+.espace--member .member-head .lead, .espace--visitor .member-head .lead,
+.espace--member .member-head .member-head-eyebrow, .espace--visitor .member-head .member-head-eyebrow { color: #1c2111 !important; }
+.espace--member .member-head .member-head-eyebrow, .espace--visitor .member-head .member-head-eyebrow { opacity: .75; }
+.espace--member .member-head .btn-outline-light, .espace--visitor .member-head .btn-outline-light {
+    border: 1px solid #1c2111 !important; color: #1c2111 !important; background: transparent !important;
+}
+.espace--member .member-head .btn-outline-light:hover, .espace--member .member-head .btn-outline-light:focus-visible,
+.espace--visitor .member-head .btn-outline-light:hover, .espace--visitor .member-head .btn-outline-light:focus-visible {
+    background: #1c2111 !important; color: #f9be38 !important;
+}
+/* Pastilles des nageurs : fond blanc, lisibles sur le jaune comme sur le coin bleu */
+.espace--member .member-head .member-person, .espace--visitor .member-head .member-person {
+    background: #fff; border-color: rgba(28, 33, 17, .12); color: #1c2111; box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+}
+.espace--member .member-head .member-person-meta, .espace--visitor .member-head .member-person-meta { color: #4a5160; opacity: 1; }
+.espace--member .member-head .member-avatar, .espace--visitor .member-head .member-avatar { border-color: #f9be38; }
 .espace--member .bg-primary, .espace--visitor .bg-primary { background-color: var(--cnbb-500) !important; }
 .espace--member .bg-dark, .espace--visitor .bg-dark { background-color: var(--cnbb-900) !important; }
 .espace--member .text-primary, .espace--visitor .text-primary { color: var(--cnbb-600) !important; }
