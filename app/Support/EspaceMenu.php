@@ -79,8 +79,17 @@ class EspaceMenu
         }
 
         // Espace coach : « Mes heures et frais » pour les coachs suivis par le module RH
-        if ($area === 'coach' && \App\Support\CoachHr::isTracked(auth()->user()) && ($link = self::link(['Mes heures et frais', 'fa-user-clock', 'coach.hours.index', ['coach.hours.*']]))) {
-            array_splice($groups, 1, 0, [['heading' => 'Mes heures', 'items' => [$link]]]);
+        // + « Mes congés » (salariés suivis) et la convention collective (CCNS) pour tous les coachs
+        if ($area === 'coach') {
+            $tracked = \App\Support\CoachHr::isTracked(auth()->user());
+            $rh = array_values(array_filter([
+                $tracked ? self::link(['Mes heures et frais', 'fa-user-clock', 'coach.hours.index', ['coach.hours.*']]) : null,
+                $tracked ? self::link(['Mes congés', 'fa-umbrella-beach', 'coach.leaves.index', ['coach.leaves.*']]) : null,
+                self::link(['Convention collective (CCNS)', 'fa-scale-balanced', 'coach.ccns', ['coach.ccns']]),
+            ]));
+            if ($rh) {
+                array_splice($groups, 1, 0, [['heading' => $tracked ? 'Mes heures' : 'Ressources humaines', 'items' => $rh]]);
+            }
         }
 
         // Accès à l'espace comité directeur, dans les autres espaces, pour les comptes autorisés
@@ -441,6 +450,10 @@ class EspaceMenu
             ['heading' => 'Travail du comité', 'items' => collect(\App\Http\Controllers\Committee\CommitteeController::WORK)
                 ->reject(fn ($w, $route) => $route === 'committee.hr.index' && ! \App\Support\CoachHr::canViewAll(auth()->user()))
                 ->map(fn ($w, $route) => [$w[0], $w[1], $route, \App\Http\Controllers\Committee\CommitteeController::workPatterns($route)])->values()->all()],
+            ['heading' => 'Ressources humaines', 'items' => array_values(array_filter([
+                \App\Support\CoachHr::canViewAll(auth()->user()) ? ['Congés des salariés', 'fa-umbrella-beach', 'committee.leaves.index', ['committee.leaves.*']] : null,
+                ['Convention collective (CCNS)', 'fa-scale-balanced', 'committee.ccns', ['committee.ccns']],
+            ]))],
             ['heading' => 'Liens utiles', 'items' => array_map(
                 fn ($l) => [$l[0], $l[1], $l[2], []],
                 \App\Http\Controllers\Committee\CommitteeController::LINKS

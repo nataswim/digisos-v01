@@ -175,6 +175,11 @@ class AppGuides
                     "Ouvrez **Mes heures et frais** (menu de gauche, si le club suit vos heures).",
                     "Ajoutez les heures de la semaine, puis les déplacements (km) et les autres frais.",
                 ], 'coach.hours.index', 'Mes heures et frais'],
+                ['conges', 'fa-umbrella-beach', 'Demander un congé', [
+                    "Ouvrez **Mes congés** (menu de gauche, pour les salariés du club).",
+                    "Choisissez le type d'absence, les dates **du… au…**, écrivez la raison et joignez le justificatif si besoin.",
+                    "Cliquez sur **Envoyer la demande** : le président répond, vous êtes prévenu sur votre téléphone.",
+                ], 'coach.leaves.index', 'Mes congés'],
                 ['temps', 'fa-stopwatch', 'Enregistrer des temps', [
                     "Ouvrez **Performances**, puis choisissez **Meeting extérieur** ou **Contre-la-montre à l'entraînement**.",
                     "Choisissez le nageur, l'épreuve, le bassin et le temps, puis enregistrez. Pour une compétition officielle, **Importer depuis extraNat** va plus vite.",
@@ -187,6 +192,7 @@ class AppGuides
                 ["Les familles sont-elles prévenues ?", "Oui : à la publication d'une séance, à une convocation et pour les messages, si elles ont activé les notifications."],
                 ["Comment faire une séance pour un seul nageur ?", "Dans **Qui voit la séance ?**, décochez le groupe et cochez uniquement ce nageur."],
                 ["Qui voit les heures que je saisis ?", "L'administrateur et les membres du comité qui ont l'**accès RH**."],
+                ["Où trouver mes droits de salarié (congés, maladie…) ?", "Menu **Convention collective (CCNS)** : l'essentiel, les liens vers les textes officiels et une FAQ."],
             ],
             'help' => null,
         ];

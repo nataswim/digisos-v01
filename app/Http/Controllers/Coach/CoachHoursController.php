@@ -52,13 +52,17 @@ class CoachHoursController extends Controller
         $sunday = $monday->copy()->addDays(6);
         $data = $this->report->forPeriod($user->id, $monday, $sunday);
 
-        $days = collect(range(0, 6))->map(function ($i) use ($monday, $data) {
+        // Congés approuvés de la semaine (module « Mes congés ») : affichés sur chaque jour, sans compter d'heures
+        $leaves = \App\Models\LeaveRequest::where('user_id', $user->id)->where('status', 'approuvee')->overlapping($monday, $sunday)->get();
+
+        $days = collect(range(0, 6))->map(function ($i) use ($monday, $data, $leaves) {
             $d = $monday->copy()->addDays($i);
 
             return [
                 'date' => $d,
                 'period' => TrainingCalendar::periodFor($d),
                 'holiday' => CoachHr::holidayName($d),
+                'leaves' => $leaves->filter(fn ($l) => $d->between($l->starts_on, $l->ends_on))->values(),
                 'entries' => $data['entries']->filter(fn ($e) => $e->date->equalTo($d))->values(),
                 'expenses' => $data['expenses']->filter(fn ($x) => $x->date->equalTo($d))->values(),
             ];

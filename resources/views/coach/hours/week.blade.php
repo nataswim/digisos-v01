@@ -100,6 +100,7 @@
                     <h2 id="jour-{{ $key }}" class="h6 fw-bold mb-0">{{ ucfirst($d->locale('fr')->translatedFormat('l j F')) }}</h2>
                     <span class="badge {{ $day['period'] === 'vacances' ? 'bg-warning text-dark' : 'bg-light text-muted border' }}">{{ H::PERIODS[$day['period']] }}</span>
                     @if ($day['holiday'])<span class="badge bg-danger">Férié · {{ $day['holiday'] }}</span>@endif
+                    @foreach ($day['leaves'] ?? [] as $leave)<span class="badge hr-leave-badge"><i class="fas {{ $leave->type_icon }} me-1" aria-hidden="true"></i>Congé · {{ $leave->type_label }}</span>@endforeach
                     @php $mins = $day['entries']->sum('minutes'); @endphp
                     @if ($mins)<span class="ms-auto fw-bold">{{ H::duration($mins) }}</span>@endif
                 </div>
@@ -282,6 +283,7 @@
     .btn.btn-outline-purple:hover, details[open] > .btn.btn-outline-purple { color: #fff !important; background: #6f42c1 !important; }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
+    .hr-leave-badge { background: #e7f4f6; color: #0f6170; border: 1px solid #b9e0e6; }
 </style>
 @endpush
 

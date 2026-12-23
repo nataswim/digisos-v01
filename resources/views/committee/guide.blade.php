@@ -18,7 +18,7 @@
         'suggestions' => ['Suggestions et situations critiques', 'fa-lightbulb'],
         'documents' => ['Les documents du comité', 'fa-folder-open'],
         'depenses' => ['La trésorerie : dépenses, recettes, devis', 'fa-coins'],
-        'rh' => ['Ressources humaines (coachs)', 'fa-user-clock'],
+        'rh' => ['Ressources humaines : heures, frais, congés', 'fa-user-clock'],
         'ag' => ['L\'assemblée générale', 'fa-users-rectangle'],
         'discussion' => ['La discussion du comité', 'fa-comments'],
         'confidentialite' => ['Confidentialité : les bons réflexes', 'fa-shield-halved'],
@@ -307,10 +307,12 @@
 
         {{-- 14 --}}
         <section id="rh" class="cg-section">
-            <h2><span class="cg-num">14</span>Ressources humaines (coachs)</h2>
+            <h2><span class="cg-num">14</span>Ressources humaines : heures, frais, congés</h2>
             <ul>
                 <li><strong>Frais des coachs</strong> (tout le comité) : les coachs saisissent eux-mêmes leurs frais (kilomètres, aller-retour, repas, compétition concernée). Le comité consulte les totaux et exporte en PDF ou CSV. Le remboursement (« Remboursé le ») est indiqué par l'administrateur ; une ligne remboursée est verrouillée.</li>
                 <li><strong>Heures des coachs</strong> et <strong>Simulations de saison</strong> : réservées aux membres qui ont l'<strong>« Accès RH »</strong> donné par l'administrateur. Les simulations sont préparées par l'administrateur et consultables en PDF ou CSV.</li>
+                <li><strong>Congés des salariés</strong> (« Accès RH ») : le salarié remplit le formulaire de demande de congé dans son espace coach. Le <strong>président seul</strong> répond : il ouvre la demande, coche <strong>« Demande approuvée »</strong> ou <strong>« Demande rejetée »</strong>, écrit un commentaire (obligatoire en cas de refus), vérifie le nombre de jours ouvrables, puis <strong>« Enregistrer la réponse »</strong>. Le salarié est prévenu. Le formulaire rempli se télécharge en PDF, à signer.</li>
+                <li><strong>Convention collective (CCNS)</strong> (tout le comité) : l'essentiel pour les dirigeants bénévoles et les salariés, les liens vers les textes et une FAQ.</li>
                 <li><strong>Créneaux</strong> et <strong>Calendrier</strong> ouvrent les pages publiques des horaires et des compétitions.</li>
             </ul>
             @if ($hrAccess)
@@ -319,7 +321,8 @@
                 <p class="small text-muted mb-2"><i class="fas fa-info-circle me-1" aria-hidden="true"></i>Vous n'avez pas l'accès RH : les heures et les simulations ne s'affichent pas pour vous.</p>
             @endif
             {!! $go('committee.expenses.index', 'Ouvrir les frais des coachs') !!}
-            @if ($hrAccess) {!! $go('committee.hr.index', 'Ouvrir les heures des coachs') !!} @endif
+            @if ($hrAccess) {!! $go('committee.hr.index', 'Ouvrir les heures des coachs') !!} {!! $go('committee.leaves.index', 'Ouvrir les congés des salariés') !!} @endif
+            {!! $go('committee.ccns', 'Lire la convention collective (CCNS)') !!}
         </section>
 
         {{-- 15 --}}
@@ -372,6 +375,8 @@
                 <dd>Bouton « Imprimer / PDF », puis « Enregistrer au format PDF » comme imprimante.</dd>
                 <dt>Comment revenir au tableau de bord ?</dt>
                 <dd>Bouton jaune « Accueil · voir plus » en haut à droite de chaque page, ou « Tableau de bord » dans le menu de gauche.</dd>
+                <dt>Qui répond à une demande de congé d'un salarié ?</dt>
+                <dd>Le président seul. Les membres « Accès RH » voient les demandes et le calendrier des absences, sans pouvoir répondre.</dd>
                 <dt>Pourquoi un devis est-il « expiré » ?</dt>
                 <dd>Sa date de validité est passée : il ne peut plus être accepté. Demandez un devis à jour au fournisseur, ou corrigez la date si elle était fausse.</dd>
                 <dt>Qui peut accepter un devis ou fixer le budget ?</dt>

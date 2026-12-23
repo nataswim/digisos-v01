@@ -141,6 +141,8 @@
         ['Ressources humaines', 'fa-user-clock', '#fde8ef', '#b0305c', collect([
             ['Heures des coachs', 'fa-user-clock', 'committee.hr.index', true],
             ['Simulations de saison', 'fa-calculator', 'committee.hr.simulations.index', true],
+            ['Congés des salariés', 'fa-umbrella-beach', 'committee.leaves.index', true],
+            ['Convention collective (CCNS)', 'fa-scale-balanced', 'committee.ccns', false, false],
             ['Frais des coachs', 'fa-car-side', 'committee.expenses.index', false, false],
             ['Créneaux', 'fa-clock', 'schedule', false, true],
             ['Calendrier', 'fa-calendar-days', 'competitions.index', false, true],

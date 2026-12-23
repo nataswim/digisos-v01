@@ -44,6 +44,18 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
         Route::post('/vider', 'clearWeek')->name('clear');
         Route::get('/pdf', 'pdf')->name('pdf');
     });
+    // Mes congés : formulaire « Demande de congé » du club (salariés suivis par le module RH)
+    Route::controller(\App\Http\Controllers\Coach\LeaveController::class)->prefix('mes-conges')->name('leaves.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+        Route::post('/{leave}/justificatifs', 'addFiles')->whereNumber('leave')->middleware('throttle:20,1')->name('files.store');
+        Route::delete('/{leave}', 'destroy')->whereNumber('leave')->name('destroy');
+        Route::get('/{leave}/pdf', 'pdf')->whereNumber('leave')->name('pdf');
+        Route::get('/{leave}/justificatifs/{file}', 'file')->whereNumber('leave')->scopeBindings()->name('file');
+    });
+    // Convention collective du sport (CCNS) : page d'information, tous les coachs
+    Route::get('/convention-collective', [\App\Http\Controllers\HrInfoController::class, 'coach'])->name('ccns');
+
     Route::get('/dashboard', CoachDashboardController::class)->name('dashboard');
 
     // Médiathèque (sélecteur d'images des formulaires)

@@ -434,6 +434,17 @@ Route::middleware(['auth', 'verified', 'can:access-committee'])->prefix('comite-
         Route::delete('/{suggestion}', 'destroy')->name('destroy');
     });
 
+    // Congés des salariés : admin et membres « Accès RH » ; le président seul répond (contrôle dans le contrôleur)
+    Route::middleware('can:view-coach-hr')->controller(\App\Http\Controllers\Committee\LeaveController::class)->prefix('conges')->name('leaves.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{leave}', 'show')->whereNumber('leave')->name('show');
+        Route::put('/{leave}/reponse', 'decide')->whereNumber('leave')->middleware('throttle:30,1')->name('decide');
+        Route::get('/{leave}/pdf', 'pdf')->whereNumber('leave')->name('pdf');
+        Route::get('/{leave}/justificatifs/{file}', 'file')->whereNumber('leave')->scopeBindings()->name('file');
+    });
+    // Convention collective du sport (CCNS) : page d'information pour tout le comité
+    Route::get('/convention-collective', [\App\Http\Controllers\HrInfoController::class, 'committee'])->name('ccns');
+
     // Heures des coachs : admin et membres « Accès RH coachs »
     Route::middleware('can:view-coach-hr')->prefix('heures-coachs')->name('hr.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Committee\CoachHrSummaryController::class, 'index'])->name('index');
