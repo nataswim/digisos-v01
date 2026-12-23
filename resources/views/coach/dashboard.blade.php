@@ -144,5 +144,10 @@
             </div>
         </section>
     </div>
+
+    {{-- Comment utiliser l'application : à la fin du tableau de bord --}}
+    <div class="mt-4">
+        @include('guides._block', ['guide' => \App\Support\AppGuides::coach(), 'url' => route('coach.guide'), 'max' => 8])
+    </div>
 </div>
 @endsection

@@ -41,7 +41,6 @@
             ['Liens utiles', 'links.index'],
             ['Partenaires', 'partners.index'],
             ['Boutique', 'shop.index'],
-            ['Guide d\'utilisation', 'guide'],
             ['Rechercher', 'search'],
         ]],
     ];

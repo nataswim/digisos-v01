@@ -1,6 +1,6 @@
 @extends('layouts.committee')
 
-@section('title', "Mode d'emploi de l'espace comité directeur")
+@section('title', "Comment utiliser l'application — comité directeur")
 
 {{-- Tutoriel de l'espace comité : réservé aux membres du comité et aux admins (middleware can:access-committee). --}}
 @php
@@ -33,11 +33,11 @@
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
     <div>
         <p class="text-uppercase small fw-semibold text-muted mb-1">Comité directeur @if ($membership) · {{ $membership->function_label }} @endif</p>
-        <h1 class="h3 fw-bold mb-1"><i class="fas fa-circle-question text-primary me-2" aria-hidden="true"></i>Mode d'emploi de l'espace comité directeur</h1>
-        <p class="text-muted mb-0 small">Guide pas à pas pour les membres du comité. Page réservée au comité : elle n'est pas visible sur le site public.</p>
+        <h1 class="h3 fw-bold mb-1"><i class="fas fa-life-ring text-primary me-2" aria-hidden="true"></i>Comment utiliser l'application</h1>
+        <p class="text-muted mb-0 small">Guide pas à pas pour les membres du comité directeur. Page réservée au comité : elle n'est pas visible sur le site public.</p>
     </div>
     <div class="d-flex gap-2 cd-noprint">
-        <a href="{{ route('committee.dashboard') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-gauge-high me-1" aria-hidden="true"></i>Tableau de bord</a>
+        @include('committee._home-button')
         <button type="button" class="btn btn-sm btn-primary" onclick="window.print()"><i class="fas fa-print me-1" aria-hidden="true"></i>Imprimer / PDF</button>
     </div>
 </div>
@@ -56,6 +56,28 @@
     </div>
 
     <div class="col-lg-9 cg-body">
+        @php $cg = \App\Support\AppGuides::committee(); @endphp
+        {{-- Première fois ? --}}
+        <section id="premiere-fois" class="cg-start mb-4" aria-labelledby="cg-start-titre">
+            <h2 id="cg-start-titre" class="h5 fw-bold mb-3"><i class="fas fa-flag-checkered me-2" aria-hidden="true"></i>Première fois ? Commencez ici</h2>
+            <ol class="cg-start-list">
+                @foreach ($cg['start'] as [$icon, $titre, $texte])
+                    <li><span class="cg-start-num" aria-hidden="true">{{ $loop->iteration }}</span><div><strong>{{ $titre }}</strong><br>{!! \App\Support\AppGuides::md($texte) !!}</div></li>
+                @endforeach
+            </ol>
+        </section>
+
+        {{-- Je veux… : chaque bouton mène à la section détaillée --}}
+        <section class="mb-4 cd-noprint" aria-labelledby="cg-jeveux">
+            <h2 id="cg-jeveux" class="h5 fw-bold mb-3"><i class="fas fa-hand-pointer me-2" aria-hidden="true"></i>Je veux…</h2>
+            <div class="cg-want">
+                @foreach ($cg['tasks'] as [$id, $icon, $titre])
+                    <a href="#{{ $id }}"><i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $titre }}</span></a>
+                @endforeach
+                <a href="#questions"><i class="fas fa-circle-question" aria-hidden="true"></i><span>Lire les questions fréquentes</span></a>
+            </div>
+        </section>
+
         <div class="cg-intro mb-4">
             <p class="mb-2"><strong>Bienvenue dans l'espace du comité directeur.</strong> Il rassemble en un seul endroit :</p>
             <ul class="mb-2">
@@ -87,9 +109,11 @@
                 <li><strong>Prochaine réunion</strong> (avec votre réponse de présence), <strong>Votes à faire</strong> et <strong>Mes actions</strong>.</li>
                 <li><strong>Les chiffres clés</strong> de la saison, avec l'écart par rapport à la saison précédente.</li>
                 <li><strong>Projets en cours</strong> et leur avancement.</li>
-                <li><strong>Les cartes d'accès rapide</strong> : Bilans, Travail du comité, Ressources humaines, Liens utiles, Site public.</li>
+                <li><strong>Les cartes d'accès rapide</strong> : Bilans, Travail du comité, Documents / factures / devis, Ressources humaines, Liens utiles, Site public.</li>
+                <li><strong>Comment utiliser l'application</strong> : des boutons « Je veux… » qui ouvrent la bonne explication de cette page.</li>
                 <li>Tout en bas, <strong>« Qui a accès à cet espace »</strong> : les membres du comité et les administrateurs, avec leur fonction et leurs droits (accès RH, budget des dépenses, administration).</li>
             </ul>
+            <div class="cg-tip"><i class="fas fa-house" aria-hidden="true"></i><div>Sur chaque page, le bouton jaune <strong>« Accueil · voir plus »</strong> (en haut à droite) vous ramène au tableau de bord.</div></div>
             {!! $go('committee.dashboard', 'Ouvrir le tableau de bord') !!}
         </section>
 
@@ -219,6 +243,11 @@
                 <li>Décrivez le <strong>constat</strong>, puis <strong>ce que vous proposez</strong> comme démarche ou amélioration, et cliquez sur <strong>« Transmettre au comité »</strong>.</li>
                 <li>Le comité suit le dossier par <strong>statut</strong> (nouveau, en étude, plan d'action, résolu, classé) et par <strong>commentaires</strong>.</li>
             </ol>
+            <p><strong>Suggestions des adhérents</strong> : les familles peuvent aussi proposer une idée depuis leur espace. Elles arrivent ici avec le badge <strong>« Adhérent »</strong> (parfois anonymes).</p>
+            <ol class="cg-steps">
+                <li>Ouvrez la suggestion, puis écrivez dans <strong>« Réponse à l'adhérent »</strong> et cliquez sur <strong>« Envoyer la réponse »</strong>.</li>
+                <li>Changez le statut (en étude, plan d'action…) : l'adhérent voit le statut et la réponse dans son espace, et reçoit une notification.</li>
+            </ol>
             <div class="cg-warn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><div><strong>Situation grave ou danger pour un enfant :</strong> appelez d'abord le <strong>17</strong> ou le <strong>112</strong>, le <strong>119</strong> (enfance en danger), et signalez-la à <strong>signal-sports@sports.gouv.fr</strong>. Dans l'espace, notez <strong>seulement les faits nécessaires</strong>, sans jugement ni détail inutile.</div></div>
             {!! $go('committee.suggestions.index', 'Ouvrir les suggestions') !!}
         </section>
@@ -341,6 +370,20 @@
                 <dd>Les bilans reprennent les données saisies sur le site (adhésions, licences, convocations, émargements). Vérifiez la saison choisie, puis signalez l'écart à l'administrateur ou au secrétariat pour corriger la donnée d'origine.</dd>
                 <dt>Comment obtenir un PDF d'une page ?</dt>
                 <dd>Bouton « Imprimer / PDF », puis « Enregistrer au format PDF » comme imprimante.</dd>
+                <dt>Comment revenir au tableau de bord ?</dt>
+                <dd>Bouton jaune « Accueil · voir plus » en haut à droite de chaque page, ou « Tableau de bord » dans le menu de gauche.</dd>
+                <dt>Pourquoi un devis est-il « expiré » ?</dt>
+                <dd>Sa date de validité est passée : il ne peut plus être accepté. Demandez un devis à jour au fournisseur, ou corrigez la date si elle était fausse.</dd>
+                <dt>Qui peut accepter un devis ou fixer le budget ?</dt>
+                <dd>Le·la président·e, le·la trésorier·e, le·la trésorier·e adjoint·e et l'administrateur.</dd>
+                <dt>Une recette est « en retard ».</dt>
+                <dd>Sa date prévue est passée et elle n'est pas encaissée : relancez le payeur, puis cliquez sur « Marquer encaissée » à réception.</dd>
+                <dt>Je ne vois pas le nom d'un adhérent sur sa suggestion.</dt>
+                <dd>Il a choisi l'anonymat : seul l'administrateur connaît son nom.</dd>
+                <dt>Qui voit ce que j'écris dans l'espace ?</dt>
+                <dd>Tous les membres du comité et les administrateurs. Rien n'est visible sur le site public. Les réponses aux suggestions sont vues par l'adhérent concerné.</dd>
+                <dt>Je reçois trop (ou pas assez) de notifications.</dt>
+                <dd>Menu « Application et notifications » : vous choisissez les types de notifications reçues sur ce téléphone.</dd>
             </dl>
             @if ($isAdmin)
                 <p class="small text-muted mb-0"><i class="fas fa-user-shield me-1" aria-hidden="true"></i>Administrateur : les accès au comité et l'accès RH se gèrent dans Admin → Comptes et accès → « Comité directeur (accès) ».</p>
@@ -375,6 +418,16 @@
     .cg-check li { padding-left: 1.6rem; position: relative; }
     .cg-check li::before { content: "\f00c"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; left: 0; color: #157a5a; }
     .cg-faq dt { margin-top: .8rem; }
+    .cg-start { background-image: linear-gradient(129deg, #f9be38 85%, #2f80b8 0); color: #1c2111; border-radius: 15px 0 15px 0; padding: 1.1rem 1.25rem; }
+    .cg-start h2 { color: #1c2111; }
+    .cg-start-list { list-style: none; padding: 0 10% 0 0; margin: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .cg-start-list li { display: flex; gap: .7rem; align-items: flex-start; }
+    .cg-start-num { flex: 0 0 2rem; height: 2rem; border-radius: 50%; background: #1c2111; color: #f9be38; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+    .cg-want { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .espace .cg-want a { display: flex; gap: .6rem; align-items: center; padding: .7rem .85rem; border-radius: 12px; background: #eef5fb; border: 1px solid #d7e8f4; color: #0f2f47; font-weight: 700; text-decoration: none; }
+    .cg-want a i { color: #2e80b8; width: 1.2rem; text-align: center; }
+    .espace .cg-want a:hover, .espace .cg-want a:focus-visible { background: #2e80b8; color: #fff; }
+    .espace .cg-want a:hover i, .espace .cg-want a:focus-visible i { color: #fff; }
     .cg-faq dd { margin-bottom: 0; color: #444; }
     @media print {
         .cg-section { break-inside: avoid; border-color: #ccc; }

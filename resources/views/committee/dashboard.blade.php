@@ -6,11 +6,6 @@
 {{-- Pas d'onglets ici : le menu latéral et la carte « Bilans » donnent déjà les mêmes liens. --}}
 @include('committee._head', ['hideTabs' => true])
 
-<div class="cd-guide-strip cd-noprint mb-3">
-    <i class="fas fa-circle-question" aria-hidden="true"></i>
-    <span class="me-auto">Première visite ou besoin d'un rappel ? Le mode d'emploi explique chaque page de l'espace, pas à pas.</span>
-    <a href="{{ route('committee.guide') }}" class="btn btn-sm btn-outline-primary">Lire le mode d'emploi</a>
-</div>
 
 {{-- Alertes : fiche bénévole à valider, situations critiques en cours --}}
 @if ($work['profile']?->state() === 'to_validate')
@@ -180,6 +175,11 @@
     @endforeach
 </div>
 
+{{-- Comment utiliser l'application : juste avant « Contenus en ligne sur le site » --}}
+<div class="cd-noprint">
+    @include('guides._block', ['guide' => \App\Support\AppGuides::committee(), 'url' => route('committee.guide'), 'max' => 8])
+</div>
+
 <div class="cd-card mb-4" style="height: auto;">
     <h2><i class="fas fa-globe text-primary me-2" aria-hidden="true"></i>Contenus en ligne sur le site</h2>
     @include('committee._bars', ['items' => $data['content'], 'color' => '#24679a'])
@@ -236,7 +236,5 @@
 
 @push('styles')
 <style>
-    .cd-guide-strip { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: .6rem .9rem; border-radius: .6rem; background: #eef5fb; border: 1px solid #cfe2f3; font-size: .9rem; }
-    .cd-guide-strip > .fa-circle-question { color: #2f80b8; font-size: 1.1rem; }
 </style>
 @endpush

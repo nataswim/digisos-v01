@@ -122,9 +122,6 @@
     <a href="#rubriques" class="btn btn-primary btn-lg text-white">
         <i class="fas fa-compass me-2" aria-hidden="true"></i>Les rubriques
     </a>
-    <a href="{{ route('guide') }}" class="btn btn-outline-light btn-lg">
-        <i class="fas fa-life-ring me-2" aria-hidden="true"></i>Guide d'utilisation
-    </a>
 </x-public.hero>
 
 
@@ -244,9 +241,6 @@
                             <i class="fas fa-sign-in-alt me-2" aria-hidden="true"></i>Me connecter
                         </a>
                     @endguest
-                    <a href="{{ route('guide') }}" class="btn btn-outline-secondary">
-                        <i class="fas fa-life-ring me-2" aria-hidden="true"></i>Lire le guide d'utilisation
-                    </a>
                 </div>
             </div>
 

@@ -124,6 +124,7 @@ class EspaceMenu
                 ['Tableau de bord', 'fa-house', 'admin.dashboard', ['admin.dashboard']],
                 ['Messagerie', 'fa-envelope', 'admin.messages.index', ['admin.messages.*']],
                 ['Envoyer une notification', 'fa-bell', 'push.broadcast.create', ['push.broadcast.*']],
+                ['Comment utiliser l\'application', 'fa-life-ring', 'coach.guide', ['coach.guide']],
             ]],
             ['heading' => 'Contenus', 'items' => [
                 ['label' => 'Articles', 'icon' => 'fa-newspaper', 'links' => [
@@ -319,6 +320,7 @@ class EspaceMenu
                 ['Tableau de bord', 'fa-house', 'coach.dashboard', ['coach.dashboard']],
                 ['Messages', 'fa-envelope', 'coach.messages.index', ['coach.messages.*']],
                 ['Envoyer une notification', 'fa-bell', 'push.broadcast.create', ['push.broadcast.*']],
+                ['Comment utiliser l\'application', 'fa-life-ring', 'coach.guide', ['coach.guide']],
             ]],
             ['heading' => 'Entraînement', 'items' => [
                 ['label' => 'Séances', 'icon' => 'fa-dumbbell', 'links' => [
@@ -385,6 +387,7 @@ class EspaceMenu
                 ['Mes documents', 'fa-file-pdf', 'user.documents.index', ['user.documents.*']],
                 ['Ma fiche', 'fa-id-card', 'user.user-profile.show', ['user.user-profile.*']],
                 ['Modifier mon profil', 'fa-user-pen', 'user.profile.edit', ['user.profile.*']],
+                ['Comment utiliser l\'application', 'fa-life-ring', 'user.guide', ['user.guide']],
             ]],
             ['heading' => 'Le club', 'items' => [
                 ['label' => 'Sur le site', 'icon' => 'fa-globe', 'external' => true, 'links' => [
@@ -394,7 +397,6 @@ class EspaceMenu
                     ['Records du club', 'fa-medal', 'records.index'],
                     ['Ranking du club', 'fa-ranking-star', 'club-rankings.index'],
                     ['Boutique', 'fa-shopping-bag', 'shop.index'],
-                    ['Guide d\'utilisation', 'fa-life-ring', 'guide'],
                 ]],
             ]],
         ];
@@ -407,6 +409,7 @@ class EspaceMenu
                 ['Tableau de bord', 'fa-house', 'visitor.dashboard', ['visitor.dashboard']],
                 ['Mes messages', 'fa-envelope', 'user.messages.index', ['user.messages.*']],
                 ['Mon profil', 'fa-user-pen', 'profile.edit', ['profile.*']],
+                ['Comment utiliser l\'application', 'fa-life-ring', 'visitor.guide', ['visitor.guide']],
             ]],
             ['heading' => 'Le club', 'items' => [
                 ["S'inscrire au club", 'fa-person-swimming', 'pricing', []],
@@ -424,7 +427,7 @@ class EspaceMenu
         return [
             ['items' => [
                 ['Tableau de bord', 'fa-gauge-high', 'committee.dashboard', ['committee.dashboard']],
-                ['Mode d\'emploi', 'fa-circle-question', 'committee.guide', ['committee.guide']],
+                ['Comment utiliser l\'application', 'fa-life-ring', 'committee.guide', ['committee.guide']],
             ]],
             ['heading' => 'Bilans', 'items' => [
                 ['Adhérents et licences', 'fa-address-book', 'committee.members', ['committee.members']],

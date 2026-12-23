@@ -241,6 +241,9 @@
         ['icon' => 'fa-user-edit', 'titre' => 'Mon profil', 'texte' => 'Vos coordonnées et votre mot de passe.', 'route' => 'user.profile.edit'],
     ]])
 
+    {{-- Comment utiliser l'application : juste après « Mon espace » --}}
+    @include('guides._block', ['guide' => \App\Support\AppGuides::member(), 'url' => route('user.guide'), 'max' => 6])
+
     {{-- Le club --}}
     @include('layouts.partials.espace-accueil-tuiles', ['titre' => 'Le club', 'tuiles' => [
         ['icon' => 'fa-handshake', 'titre' => 'Nos partenaires', 'texte' => 'Les entreprises et collectivités qui soutiennent le club.', 'route' => 'partners.index'],

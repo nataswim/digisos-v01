@@ -101,9 +101,6 @@ Route::get('/fonctionnalites',           [PublicController::class, 'features'])-
 Route::get('/mentions-legales',          [PublicController::class, 'legal'])->name('legal');
 Route::get('/politique-confidentialite', [PublicController::class, 'privacy'])->name('privacy');
 Route::get('/plans-inscription',         [PublicController::class, 'pricing'])->name('pricing');
-Route::get('/guide-utilisation',         [PublicController::class, 'guide'])->name('guide');
-Route::view('/guide-utilisation/coachs', 'public.guides.coachs')->name('guide.coaches');
-Route::view('/guide-utilisation/comite-directeur', 'public.guides.comite')->name('guide.committee');
 Route::get('/contact',                   [PublicController::class, 'contact'])->name('contact');
 Route::post('/contact',                  [PublicController::class, 'contactSend'])->middleware('throttle:5,1')->name('contact.send');
 Route::get('/revue-de-presse',           [PublicController::class, 'press'])->name('press');
@@ -231,6 +228,7 @@ require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'verified'])->prefix('visitor')->name('visitor.')->group(function () {
     Route::get('/dashboard', VisitorDashboardController::class)->name('dashboard');
+    Route::get('/comment-utiliser-l-application', [\App\Http\Controllers\AppGuideController::class, 'visitor'])->name('guide');
 });
 
 // =============================================================================
@@ -239,6 +237,8 @@ Route::middleware(['auth', 'verified'])->prefix('visitor')->name('visitor.')->gr
 
 Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(function () {
     Route::get('/dashboard', UserDashboardController::class)->name('dashboard');
+    // Comment utiliser l'application : guide simple de l'espace adhérent (Première fois, Je veux…, FAQ)
+    Route::get('/comment-utiliser-l-application', [\App\Http\Controllers\AppGuideController::class, 'member'])->name('guide');
 
     // Fiche de profil enrichi (lecture seule)
     Route::get('/ma-fiche', [UserUserProfileController::class, 'show'])->name('user-profile.show');

@@ -49,7 +49,6 @@
         ]],
         ['compte', 'Mon compte et l\'application', 'fa-mobile-screen', '#1c2111', 'Votre espace, l\'application et l\'aide du site.', array_merge($compte, [
             ['Application CNBB', 'app.install', 'Installer l\'application sur votre téléphone et activer les notifications.'],
-            ['Guide d\'utilisation', 'guide', 'Comment utiliser le site et votre espace.'],
             ['Rechercher', 'search', 'Chercher un article, une page ou un document.'],
         ])],
     ];

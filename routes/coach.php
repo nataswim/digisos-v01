@@ -23,6 +23,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->name('coach.')->group(function () {
     Route::get('/', fn () => redirect()->route('coach.dashboard'));
+    // Comment utiliser l'application : guide simple de l'espace coachs (Première fois, Je veux…, FAQ)
+    Route::get('/comment-utiliser-l-application', [\App\Http\Controllers\AppGuideController::class, 'coach'])->name('guide');
 
     // Mes heures et frais (coachs suivis par le module RH, liste choisie par l'admin)
     Route::controller(\App\Http\Controllers\Coach\CoachHoursController::class)->prefix('mes-heures')->name('hours.')->group(function () {

@@ -111,10 +111,6 @@ public function press()
         return view('public.pricing', compact('categories'));
     }
 
-    public function guide()
-    {
-        return view('public.guide');
-    }
 
     /**
      * Afficher le formulaire de contact.

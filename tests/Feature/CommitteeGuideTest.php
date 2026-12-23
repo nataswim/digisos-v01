@@ -47,13 +47,15 @@ class CommitteeGuideTest extends TestCase
 
         $membre = $this->account('user', 'secretaire');
         $this->actingAs($membre)->get(route('committee.guide'))->assertOk()
-            ->assertSee("Mode d'emploi de l'espace comité directeur", false)
+            ->assertSee("Comment utiliser l'application")->assertSee('Première fois ? Commencez ici')
+            ->assertSee("Répondre à une suggestion d'adhérent")->assertSee('Accueil · voir plus')
             ->assertSee('Préparer et tenir une réunion')->assertSee('La trésorerie : dépenses, recettes, devis')->assertSee('Questions fréquentes')
             ->assertSee(route('committee.treasury.index'))->assertSee('Vous n\'avez pas l\'accès RH', false)
             ->assertDontSee(route('committee.hr.index') . '"', false);
 
-        // Liens : bandeau du tableau de bord et menu de l'espace
-        $this->get(route('committee.dashboard'))->assertOk()->assertSee(route('committee.guide'))->assertSee("Lire le mode d'emploi", false);
+        // Bloc « Comment utiliser l'application » du tableau de bord, juste avant « Contenus en ligne sur le site »
+        $this->get(route('committee.dashboard'))->assertOk()->assertSee(route('committee.guide') . '#depenses', false)->assertSee(route('committee.guide') . '#questions', false)
+            ->assertSeeInOrder(["Comment utiliser l'application", 'Contenus en ligne sur le site'])->assertDontSee("Lire le mode d'emploi", false);
 
         $this->actingAs($this->account('admin'))->get(route('committee.guide'))->assertOk()->assertSee('Comité directeur (accès)');
     }

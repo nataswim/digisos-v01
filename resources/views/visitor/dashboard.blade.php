@@ -35,6 +35,9 @@
         ['icon' => 'fa-calendar-alt', 'titre' => 'Calendrier', 'texte' => 'Les compétitions et événements à venir.', 'route' => 'competitions.index'],
     ]])
 
+    {{-- Comment utiliser l'application --}}
+    @include('guides._block', ['guide' => \App\Support\AppGuides::visitor(), 'url' => route('visitor.guide'), 'max' => 4])
+
     {{-- 4 derniers articles, fiches et pages --}}
     @include('layouts.partials.espace-accueil-contenus')
 </div>
