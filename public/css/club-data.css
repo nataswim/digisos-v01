@@ -5,7 +5,7 @@
  * Fichier statique (pas de compilation) : chargé par le partiel resources/views/partials/club-data-styles.blade.php.
  */
 :root { --cd-dark: #35434b; --cd-dark-2: #46565f; --cd-line: #ddd;
-        --cd-hero-bg: #12344d; --cd-hero-gradient: linear-gradient(214deg, #12344d 70%, #efa525 70px); }
+        --cd-hero-bg: #12344d; --cd-hero-gradient: linear-gradient(314deg, #12344d 80%, #efa525 80px); }
 
 /* ---------- Titre de page compact ---------- */
 .cd-hero.hero-video-section { background: var(--cd-hero-bg) !important; background-image: var(--cd-hero-gradient) !important; background-attachment: fixed !important; min-height: 0 !important; }
