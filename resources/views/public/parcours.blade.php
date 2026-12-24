@@ -8,23 +8,25 @@
     <link rel="stylesheet" href="{{ asset('css/parcours.css') }}?v=1">
     <style>
         /* Mêmes couleurs que les pages de données : onglets foncés #35434b, accents bleu nuit #12344d */
-        .parcours { --p-ink: #35434b; --p-accent: #12344d; }
+        .parcours { --p-ink: #35434b; --p-accent: #12344d;
+            /* Une couleur foncée par étape (texte #efa425 lisible sur chacune) */
+            --p-e1: #0b4f52; --p-e2: #12344d; --p-e3: #5b2a6e; --p-e4: #8a3b12; --p-e5: #1f5130; }
         .parcours-vues-boutons { border-radius: 0; padding: 0; background: #f5f5f5; border: 1px solid #ccc; }
         .parcours-vue { border-radius: 0; text-transform: uppercase; font-size: .85rem; letter-spacing: .03em; }
         .parcours-vue[aria-selected="true"] { background: #35434b; }
         /* Étapes P1 à P5 : même style que les sous-titres de la page « Le rôle des parents » (#efa425 sur #12344d) */
-        .parcours-etape-btn { background: #12344d; border: 3px solid #12344d; border-radius: 0; color: #efa425; }
+        .parcours-etape-btn { background: var(--e); border: 3px solid var(--e); border-radius: 0; color: #efa425; }
         .parcours-etape-btn .parcours-etape-nom { color: #efa425; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 800; }
         .parcours-etape-btn .parcours-etape-public { color: rgba(255, 255, 255, .85); }
-        .parcours-etape-btn .parcours-num { background: #efa425; color: #12344d; border-radius: 0; }
+        .parcours-etape-btn .parcours-num { background: #efa425; color: var(--e); border-radius: 0; }
         .parcours-etape-btn:hover, .parcours-etape-btn:focus-visible { border-color: #efa425; transform: none; }
-        .parcours-etape-btn[aria-selected="true"] { background: #12344d; border-color: #efa425; box-shadow: 0 8px 18px -10px rgba(18, 52, 77, .8); }
+        .parcours-etape-btn[aria-selected="true"] { background: var(--e); border-color: #efa425; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .7); }
         .parcours-etape { border-top: 0; border-radius: 0; padding-top: 0; overflow: hidden; }
-        .parcours-etape-tete { background: #12344d; color: #fff; margin: 0 calc(-1 * clamp(1.1rem, 3vw, 2rem)) 1.5rem; padding: 1rem clamp(1.1rem, 3vw, 2rem); }
+        .parcours-etape-tete { background: var(--e); color: #fff; margin: 0 calc(-1 * clamp(1.1rem, 3vw, 2rem)) 1.5rem; padding: 1rem clamp(1.1rem, 3vw, 2rem); }
         .parcours-etape-tete .parcours-h3 { color: #efa425; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 800; }
         .parcours-etape-tete .parcours-kicker { color: rgba(255, 255, 255, .8); }
         .parcours-etape-tete .parcours-intention { color: #fff; }
-        .parcours-etape-tete .parcours-num { background: #efa425; color: #12344d; border-radius: 0; }
+        .parcours-etape-tete .parcours-num { background: #efa425; color: var(--e); border-radius: 0; }
         .parcours-club { border-radius: 0; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
         .parcours-club > .parcours-h4, .parcours-club > p { grid-column: 1 / -1; }
         .parcours-parents-lien { background: #12344d; background-image: linear-gradient(314deg, #12344d 80%, #efa525 80px); color: #fff; padding: 1.2rem 1.4rem; display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
