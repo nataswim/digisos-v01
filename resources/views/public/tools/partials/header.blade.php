@@ -3,7 +3,7 @@
     Paramètres : title, lead (facultatif), icon (Font Awesome), home (true sur la page d'accueil des outils)
 --}}
 @php($home = $home ?? false)
-<section class="tools-header py-3 border-bottom">
+<section class="tools-header cd-head py-3">
     <div class="container">
         <nav aria-label="Fil d'Ariane" class="small mb-1">
             <a href="{{ route('home') }}">Accueil</a>
@@ -42,7 +42,6 @@
 @once
     @push('styles')
         <style>
-            .tools-header { background: #f4f9fb; }
             .tools-header nav a { text-decoration: none; }
             .tools-share-btn { color: #fff; background: var(--c); border: 0; min-width: 2rem; }
             .tools-share-btn:hover, .tools-share-btn:focus { color: #fff; filter: brightness(1.1); }

@@ -12,6 +12,8 @@
 @endphp
 
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     title="Liens utiles"
     eyebrow="Vie du club"
     icon="fa-link"
@@ -146,6 +148,7 @@
 
 
 @push('styles')
+@include('partials.club-data-styles')
 <style>
     .links-section {
         scroll-margin-top: 110px;

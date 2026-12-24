@@ -4,16 +4,18 @@
 @section('meta_description', 'Le parcours du nageur au CNBB, de l\'école de natation à la Ligue et aux Maîtres, étape par étape, en lien avec le parcours de développement de la Fédération Française de Natation.')
 
 @push('styles')
+@include('partials.club-data-styles')
     <link rel="stylesheet" href="{{ asset('css/parcours.css') }}?v=1">
 @endpush
 
 @section('content')
 
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     title="Le parcours du nageur"
     eyebrow="Nos groupes"
     icon="fa-route"
-    video="assets/images/team/CNBB-natation-3.mp4"
     lead="De l'école de natation à la Ligue, et la section Maîtres pour les adultes : cinq étapes pour que chacun progresse à son rythme.">
     <a href="#trouver" class="btn btn-primary btn-lg">
         <i class="fas fa-search me-2" aria-hidden="true"></i>Trouver mon groupe
@@ -23,7 +25,7 @@
     </a>
 </x-public.hero>
 
-<div class="parcours" id="parcours" data-parcours>
+<div class="parcours cd-data" id="parcours" data-parcours>
 
     {{-- ===== Choix de la vue ===== --}}
     <nav class="parcours-vues" aria-label="Choisir la vue">

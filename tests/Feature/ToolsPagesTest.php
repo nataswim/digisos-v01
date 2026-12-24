@@ -23,7 +23,7 @@ class ToolsPagesTest extends TestCase
             ->assertSee('https://nataswim.fr/outils', false)
             ->assertSee('https://nataswim.fr/about', false)
             ->assertSee('hassan-elhaouat-2010.png', false)
-            ->assertDontSee('public-navbar', false)
+            ->assertSee('public-navbar', false)
             ->assertDontSee('<video', false);
 
         foreach (self::TOOLS as $tool) {
@@ -39,8 +39,8 @@ class ToolsPagesTest extends TestCase
                 ->assertSee('Hassan EL HAOUAT (SNS)')
                 ->assertSee('(2015 - 2017)')
                 ->assertSee('hassan-elhaouat-2002.png', false)
-                ->assertDontSee('public-navbar', false)
-                ->assertDontSee('Tous droits réservés')
+                ->assertSee('public-navbar', false)
+                ->assertSee('Tous droits réservés')
                 ->assertSee('https://nataswim.fr/outils', false)
                 ->assertSee(route('tools.index'), false)
                 ->assertDontSee('<video', false);

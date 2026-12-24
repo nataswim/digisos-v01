@@ -1,12 +1,14 @@
 /*
- * Pages « données sportives » : ranking du club, records, compétitions, grilles de qualification.
- * Titre court sans vidéo sur fond #1c221b ; tableaux au style European Aquatics (en-têtes #1c221b, cellules bordées).
+ * Pages « données sportives » et pages pratiques : ranking du club, records, compétitions, grilles de qualification,
+ * liens utiles, inscription, parcours du nageur, groupes et horaires, outils.
+ * Titre court sans vidéo (fond #12344d en dégradé avec #efa525) ; tableaux au style European Aquatics (cellules foncées #35434b).
  * Fichier statique (pas de compilation) : chargé par le partiel resources/views/partials/club-data-styles.blade.php.
  */
-:root { --cd-dark: #1c221b; --cd-dark-2: #2b3329; --cd-line: #ddd; }
+:root { --cd-dark: #35434b; --cd-dark-2: #46565f; --cd-line: #ddd;
+        --cd-hero-bg: #12344d; --cd-hero-gradient: linear-gradient(214deg, #12344d 70%, #efa525 70px); }
 
 /* ---------- Titre de page compact ---------- */
-.cd-hero.hero-video-section { background: var(--cd-dark) !important; min-height: 0 !important; }
+.cd-hero.hero-video-section { background: var(--cd-hero-bg) !important; background-image: var(--cd-hero-gradient) !important; background-attachment: fixed !important; min-height: 0 !important; }
 .cd-hero.hero-video-section::before, .cd-hero.hero-video-section::after { display: none !important; }
 .cd-hero .hero-content { padding-top: 1.6rem !important; padding-bottom: 1.4rem !important; }
 .cd-hero .row { min-height: 0 !important; }
@@ -19,13 +21,16 @@
 .cd-hero .animate-slide-up { animation: none !important; opacity: 1 !important; transform: none !important; }
 
 /* En-tête maison (calendrier, fiche du ranking) passé au même style */
-.cd-head { background: var(--cd-dark) !important; color: #fff; padding-top: 1.6rem !important; padding-bottom: 1.4rem !important; }
+.cd-head { background: var(--cd-hero-bg) !important; background-image: var(--cd-hero-gradient) !important; background-attachment: fixed !important; color: #fff; padding-top: 1.6rem !important; padding-bottom: 1.4rem !important; }
 .cd-head h1, .cd-head .rk-profile-name { color: #fff !important; font-size: clamp(1.55rem, 2.6vw, 2.1rem) !important; }
 .cd-head .breadcrumb a, .cd-head .breadcrumb-item.active, .cd-head .breadcrumb-item + .breadcrumb-item::before, .cd-head .rk-profile-eyebrow { color: rgba(255, 255, 255, .78) !important; }
 .cd-head .btn-outline-primary { color: #fff; border-color: rgba(255, 255, 255, .6); }
+.cd-head .text-muted, .cd-head nav, .cd-head nav span { color: rgba(255, 255, 255, .8) !important; }
+.cd-head nav a { color: #fff; }
+.cd-head h1 i { color: #efa525; }
 .cd-head .btn-outline-primary:hover { background: #fff; color: var(--cd-dark); }
 
-/* ---------- Tableaux (style European Aquatics, #1c221b) ---------- */
+/* ---------- Tableaux (style European Aquatics, cellules foncées #35434b) ---------- */
 .cd-data .table { border-collapse: collapse; --bs-table-hover-bg: #f3f5f2; }
 .cd-data .table > :not(caption) > * > * { padding: 8px 10px; border: 1px solid var(--cd-line); font-size: 14px; box-shadow: none; }
 .cd-data .table thead th,
@@ -36,7 +41,7 @@
 .cd-data .rk-table th { color: inherit; }
 .cd-data .rk-event span { background: var(--cd-dark); color: #fff; border-radius: 0; padding: .2rem .7rem; text-transform: uppercase; font-size: .85rem; letter-spacing: .03em; }
 
-/* Pastilles et onglets actifs : #1c221b */
+/* Pastilles et onglets actifs : #35434b */
 .cd-data .rk-chip.is-active, .cd-data .rec-chip.is-active, .cd-data .qg-btn[aria-pressed="true"] { background: var(--cd-dark) !important; border-color: var(--cd-dark) !important; color: #fff !important; }
 .cd-data .rk-chip:hover, .cd-data .rec-chip:hover { border-color: var(--cd-dark); color: var(--cd-dark); background: #f3f5f2; }
 .cd-data .rk-tab { border-radius: 0; border: 1px solid #ccc; background: #f5f5f5; color: #222; }

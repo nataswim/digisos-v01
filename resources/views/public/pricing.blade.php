@@ -62,8 +62,9 @@
 
 
 <x-public.hero
-    :title="'Inscription CNBB '"
+    class="cd-hero"
     :video="false"
+    :title="'Inscription CNBB '"
     eyebrow="Le club"
     title-class="display-5"
     lead="Tarifs, conditions et pièces à fournir pour rejoindre le Cercle des Nageurs du Bocage Bressuirais.">
@@ -465,6 +466,7 @@
 
 
 @push('styles')
+@include('partials.club-data-styles')
 <style>
     /* Pastilles numérotées des pièces du dossier */
     .inscription-numero {

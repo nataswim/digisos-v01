@@ -1,6 +1,6 @@
 {{--
     Mise en page des outils & calculateurs : mêmes styles et balises que le site public,
-    mais sans en-tête, sans pied de page et sans bandeau boutique, pour une utilisation plein écran.
+    avec l'en-tête et le pied de page du site (depuis le 24/12/2026), sans bandeau boutique.
 --}}
 @php
     // ------------------------------------------------------------------
@@ -16,6 +16,7 @@
     // Titre et description de partage : ceux de la page par défaut
     $pageTitle       = trim($__env->yieldContent('title', 'Outils & calculateurs'));
     $pageDescription = trim($__env->yieldContent('meta_description', 'Chronomètres, départs avec bip, calculateurs et planificateurs pour les coachs de natation et de triathlon.'));
+    $gaId = config('services.google_analytics.id');
 
 
 @endphp
@@ -56,6 +57,7 @@
 
     <link href="{{ mix('css/app.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/social-share.css') }}">
+    @include('partials.club-data-styles')
 
     {{-- Vérification du site auprès de Bing Webmaster Tools --}}
     <meta name="msvalidate.01" content="8D79868FFCAC25E19818E1971977FC3F" />
@@ -76,9 +78,14 @@
 <body class="tools-page">
     <a href="#contenu" class="skip-link">Aller au contenu</a>
 
+    @include('layouts.partials.public-header')
+
     <main id="contenu" tabindex="-1">
         @yield('content')
     </main>
+
+    @include('layouts.partials.public-footer', ['gaId' => $gaId])
+    @include('layouts.partials.mobile-bottom-nav')
 
     @include('layouts.partials.social-share')
 

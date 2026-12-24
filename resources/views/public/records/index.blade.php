@@ -186,8 +186,8 @@
     .rec-label { width: 90px; font-weight: 700; font-size: .85rem; text-transform: uppercase; color: #62748e; }
     .rec-chips { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
     .rec-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .85rem; border-radius: 999px; border: 2px solid #e2e8f0; background: #fff; color: #314158; font-weight: 600; font-size: .9rem; text-decoration: none; }
-    .rec-chip:hover, .rec-chip:focus { border-color: #1c221b; color: #1c221b; }
-    .rec-chip.is-active { background: #1c221b; border-color: #1c221b; color: #fff; }
+    .rec-chip:hover, .rec-chip:focus { border-color: #35434b; color: #35434b; }
+    .rec-chip.is-active { background: #35434b; border-color: #35434b; color: #fff; }
     .rec-chip--lg { padding: .45rem 1.1rem; font-size: 1rem; }
     .rec-chip--club:not(.is-active) { border-color: #f9be38; }
     .rec-count { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 999px; background: rgba(0,0,0,.08); font-size: .75rem; text-align: center; }

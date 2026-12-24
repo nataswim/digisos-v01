@@ -14,10 +14,11 @@
 
 
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     title="Groupes et horaires"
     eyebrow="Planning des entraînements"
     icon="fa-calendar-alt"
-    video="assets/images/team/CNBB-natation-3.mp4"
     lead="Les créneaux de chaque groupe, en période scolaire et pendant les vacances scolaires.">
     <a href="#planning" class="btn btn-primary btn-lg schedule-btn">
         <i class="fas fa-arrow-down me-2" aria-hidden="true"></i>Voir le planning
@@ -200,6 +201,7 @@
 
 
 @push('styles')
+@include('partials.club-data-styles')
 <style>
     .schedule-btn,
     .schedule-btn i {
