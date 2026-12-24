@@ -27,6 +27,7 @@
         ['cf-g2', 'Nager au CNBB', [
             ['Groupes et horaires', 'schedule'],
             ['Le parcours du nageur', 'parcours'],
+            ['Le rôle des parents', 'parcours.parents'],
             ['S\'inscrire au club', 'pricing'],
             ['Calendrier des compétitions', 'competitions.index'],
             ['Records', 'records.index'],

@@ -6,6 +6,16 @@
 @push('styles')
 @include('partials.club-data-styles')
     <link rel="stylesheet" href="{{ asset('css/parcours.css') }}?v=1">
+    <style>
+        /* Mêmes couleurs que les pages de données : onglets foncés #35434b, accents bleu nuit #12344d */
+        .parcours { --p-ink: #35434b; --p-accent: #12344d; }
+        .parcours-vues-boutons { border-radius: 0; padding: 0; background: #f5f5f5; border: 1px solid #ccc; }
+        .parcours-vue { border-radius: 0; text-transform: uppercase; font-size: .85rem; letter-spacing: .03em; }
+        .parcours-vue[aria-selected="true"] { background: #35434b; }
+        .parcours-parents { background: #12344d; background-image: linear-gradient(314deg, #12344d 80%, #efa525 80px); color: #fff; padding: 1.2rem 1.4rem; display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
+        .parcours-parents h2 { color: #fff; font-size: 1.25rem; margin: 0; }
+        .parcours-parents p { margin: 0; opacity: .9; }
+    </style>
 @endpush
 
 @section('content')
@@ -22,6 +32,9 @@
     </a>
     <a href="{{ route('schedule') }}" class="btn btn-outline-light btn-lg">
         <i class="fas fa-calendar-alt me-2" aria-hidden="true"></i>Groupes et horaires
+    </a>
+    <a href="{{ route('parcours.parents') }}" class="btn btn-outline-light btn-lg">
+        <i class="fas fa-people-roof me-2" aria-hidden="true"></i>Le rôle des parents
     </a>
 </x-public.hero>
 
@@ -318,6 +331,18 @@
         </p>
     </section>
 </div>
+
+{{-- Lien vers la page « Le rôle des parents » --}}
+<section class="container-xl my-4">
+    <div class="parcours-parents">
+        <i class="fas fa-people-roof fa-2x" aria-hidden="true" style="color: #efa525;"></i>
+        <div class="me-auto">
+            <h2>Parents : quel est votre rôle ?</h2>
+            <p>Des repères simples pour accompagner votre enfant, de l'entraînement à la compétition.</p>
+        </div>
+        <a href="{{ route('parcours.parents') }}" class="btn btn-warning fw-bold">Lire les conseils <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i></a>
+    </div>
+</section>
 
 @endsection
 

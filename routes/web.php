@@ -110,6 +110,7 @@ Route::view('/toutes-les-rubriques', 'public.sections')->name('sections');
 // ========== PLANNING (module Planning, géré dans l'administration) ==========
 Route::get('/groupes-et-horaires', PublicPlanningController::class)->name('schedule');
 Route::get('/parcours-du-nageur', \App\Http\Controllers\PublicParcoursController::class)->name('parcours');
+Route::view('/parcours-du-nageur/role-des-parents', 'public.parents')->name('parcours.parents');
 
 // Outils & calculateurs (contenus Nataswim, Hassan EL HAOUAT)
 Route::prefix('outils')->name('tools.')->group(function () {

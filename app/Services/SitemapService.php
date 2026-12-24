@@ -62,6 +62,7 @@ class SitemapService
         'qualifications.index'       => [0.7, 'monthly'],
         'schedule'                   => [0.9, 'monthly'],
         'parcours'                   => [0.8, 'monthly'],
+        'parcours.parents'           => [0.7, 'monthly'],
         'tools.index'                => [0.6, 'yearly'],
         'tools.imc'                  => [0.5, 'yearly'],
         'tools.masse-grasse'         => [0.5, 'yearly'],

@@ -205,8 +205,8 @@
 <style>
     .schedule-btn,
     .schedule-btn i {
-        background-color: #2f80b8;
-        border-color: #2f80b8;
+        background-color: #35434b;
+        border-color: #35434b;
         color: #fff !important;
     }
 
@@ -222,9 +222,11 @@
         font-weight: 600;
     }
 
+    .schedule-periods .nav-link { border-radius: 0; text-transform: uppercase; font-size: .9rem; letter-spacing: .03em; }
+
     .schedule-periods .nav-link.active {
-        background: #2f80b8;
-        border-color: #2f80b8;
+        background: #35434b;
+        border-color: #35434b;
         color: #fff !important;
     }
 
@@ -233,11 +235,16 @@
         color: inherit;
     }
 
+    #planning .card { border-radius: 0; overflow: hidden; }
+
     .schedule-day {
-        background-color: #2f80b8;
+        background-color: #35434b;
         color: #fff !important;
-        padding: 0.75rem 1rem;
-        border-radius: 0.375rem 0.375rem 0 0;
+        padding: 0.6rem 1rem;
+        border-radius: 0;
+        text-transform: uppercase;
+        font-size: .95rem;
+        letter-spacing: .04em;
     }
 
     .schedule-slot {
@@ -278,7 +285,7 @@
 
     .schedule-groups a:hover,
     .schedule-groups a:focus {
-        color: #2f80b8;
+        color: #12344d;
         text-decoration: underline;
     }
 
@@ -306,8 +313,8 @@
     }
 
     .schedule-filter.is-active {
-        background: var(--section-bg, #2f80b8);
-        border-color: var(--section-bg, #2f80b8);
+        background: var(--section-bg, #35434b);
+        border-color: var(--section-bg, #35434b);
         color: var(--section-fg, #fff);
     }
 
