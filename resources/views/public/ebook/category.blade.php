@@ -5,36 +5,18 @@
 
 @section('content')
 
-{{-- En-tête de categorie --}}
-<section class="nataswim-titre1 position-relative  text-white">
-    <div class="py-5 container ">
-        <div class="row align-items-center">
-            <div class="col-lg-7 mb-4 mb-lg-0">
-                <div class="d-flex align-items-center mb-3">
-                    @if($category->icon)
-                        <i class="{{ $category->icon }} fa-3x me-3 text-white"></i>
-                    @endif
-                    <div>
-                        <h1 class="text-white mb-2">{{ $category->name }}</h1>
-                        @if($category->short_description)
-                            <p class="lead text-white mb-0 opacity-90">{{ $category->short_description }}</p>
-                        @endif
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div class="card-aqua bg-white bg-opacity-10 text-primary">
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <h3 class="fw-bold mb-1">{{ $stats['total'] }}</h3>
-                            <small class="opacity-75">Ressources</small>
-                        </div>
-                        <div class="col-6">
-                            <h3 class="fw-bold mb-1">{{ $stats['formats']->count() }}</h3>
-                            <small class="opacity-75">Formats</small>
-                        </div>
-                    </div>
-                </div>
+{{-- En-tête de catégorie : titre court (style des pages de données) --}}
+<section class="cd-head">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            @if($category->icon)
+                <i class="{{ $category->icon }} fa-2x" aria-hidden="true" style="color: #efa525;"></i>
+            @endif
+            <div>
+                <h1 class="text-white fw-bold mb-1">{{ $category->name }}</h1>
+                @if($category->short_description)
+                    <p class="mb-0 text-muted">{{ $category->short_description }}</p>
+                @endif
             </div>
         </div>
     </div>
@@ -58,69 +40,8 @@
         </nav>
 
         <div class="row g-4">
-            {{-- Sidebar filtres --}}
-            <div class="col-lg-3">
-                <div class="card-aqua sticky-top" style="top: 2rem;">
-                    <h6 class="fw-bold mb-3 d-flex align-items-center">
-                        <i class="fas fa-filter me-2 text-primary"></i>Filtres
-                    </h6>
-
-                    <form method="GET" action="{{ route('ebook.category', $category->slug) }}">
-                        {{-- Recherche --}}
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold small">Rechercher</label>
-                            <input type="text" 
-                                   name="search" 
-                                   value="{{ request('search') }}"
-                                   class="form-control"
-                                   placeholder="Mots-cles...">
-                        </div>
-
-                        {{-- Formats --}}
-                        @if($stats['formats']->count() > 0)
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold small">Format</label>
-                                <select name="format" class="form-select">
-                                    <option value="">Tous les formats</option>
-                                    @foreach($stats['formats'] as $format => $count)
-                                        <option value="{{ $format }}" {{ request('format') === $format ? 'selected' : '' }}>
-                                            {{ strtoupper($format) }} ({{ $count }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
-
-                        {{-- Tri --}}
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold small">Trier par</label>
-                            <select name="sort" class="form-select">
-                                <option value="title" {{ request('sort', 'title') === 'title' ? 'selected' : '' }}>
-                                    Titre A-Z
-                                </option>
-                                <option value="downloads" {{ request('sort') === 'downloads' ? 'selected' : '' }}>
-                                    Plus telecharges
-                                </option>
-                                <option value="recent" {{ request('sort') === 'recent' ? 'selected' : '' }}>
-                                    Plus recents
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-search me-2"></i>Filtrer
-                            </button>
-                            <a href="{{ route('ebook.category', $category->slug) }}" class="btn btn-outline-secondary">
-                                <i class="fas fa-redo me-2"></i>Reinitialiser
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
             {{-- Liste des telechargements --}}
-            <div class="col-lg-9">
+            <div class="col-12">
                 @if($downloadables->count() > 0)
                     {{-- En-tête avec compteur --}}
                     <div class="d-flex justify-content-between align-items-center mb-4 card-header bg-white p-4">
@@ -259,3 +180,10 @@
 @endif
 
 @endsection
+
+@push('styles')
+@include('partials.club-data-styles')
+<style>
+    .cd-head .card-aqua { color: #1c2111; }
+</style>
+@endpush

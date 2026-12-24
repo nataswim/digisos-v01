@@ -7,27 +7,14 @@
 
 
 
-<!-- Hero Section avec Video Background -->
-<section class="position-relative text-white overflow-hidden">
-    <!-- Video Background -->
-    <video autoplay muted loop playsinline class="hero-video">
-        <source src="{{ asset('assets/images/team/CNBB-natation-1.mp4') }}" type="video/mp4">
-    </video>
-    <!-- Contenu -->
-    <div class="container-lg py-5 position-relative hero-content">
-        <div class="row align-items-center min-vh-50">
-            <div class="col-lg-12">
-                <div class="d-flex align-items-center mb-4 animate-slide-up">
-                    <h1 class="text-white display-3 fw-bold mb-0">Ressources & Documentation</h1>
-                </div>
-                <p class="lead mb-4 animate-slide-up animation-delay-1">
-                    guides pratiques et documents.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
+<x-public.hero
+    class="cd-hero"
+    :video="false"
+    title="Ressources & Documentation"
+    eyebrow="Espace téléchargement"
+    icon="fa-book-open"
+    lead="Guides pratiques et documents à télécharger.">
+</x-public.hero>
 
 {{-- Section Telechargements Vedettes --}}
 @if($featuredDownloads->count() > 0)
@@ -223,6 +210,7 @@
 @endsection
 
 @push('styles')
+@include('partials.club-data-styles')
 <style>
 
 .hero-video {

@@ -7,10 +7,10 @@
 @section('content')
 
 {{-- En-tête de section --}}
-<section class="nataswim-titre1 position-relative  text-white">
+<section class="cd-head text-white">
     <div class="container-lg">
         <div class="text-center">
-            <h1 class="text-white mb-0">{{ $downloadable->title }}</h1>
+            <h1 class="text-white fw-bold mb-0">{{ $downloadable->title }}</h1>
         </div>
     </div>
 </section>
@@ -152,166 +152,6 @@
                     @endif
                 </div>
 
-                {{-- Card 5: Informations du fichier --}}
-                <div class="card-aqua mb-4">
-                    <h5 class="title-section mb-4">
-                        <i class="fas fa-info me-2 text-primary"></i>
-                        Informations du fichier
-                    </h5>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span class="text-muted">
-                                    <i class="fas fa-folder me-1"></i>Catégorie:
-                                </span>
-                                <strong>{{ $category->name }}</strong>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span class="text-muted">
-                                    <i class="fas fa-file me-1"></i>Format:
-                                </span>
-                                <strong>{{ $downloadable->format_display }}</strong>
-                            </div>
-                        </div>
-                        @if($downloadable->file_size)
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span class="text-muted">
-                                    <i class="fas fa-hdd me-1"></i>Taille:
-                                </span>
-                                <strong>{{ $downloadable->file_size }}</strong>
-                            </div>
-                        </div>
-                        @endif
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span class="text-muted">
-                                    <i class="fas fa-download me-1"></i>Téléchargements:
-                                </span>
-                                <strong>{{ number_format($downloadable->download_count) }}</strong>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span class="text-muted">
-                                    <i class="fas fa-calendar me-1"></i>Vérifié le:
-                                </span>
-                                <strong>{{ $downloadable->created_at->format('d F Y') }}</strong>
-                            </div>
-                        </div>
-                        @if($downloadable->creator)
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span class="text-muted">
-                                    <i class="fas fa-user me-1"></i>Conseillé par:
-                                </span>
-                                <strong>{{ $downloadable->creator->name }}</strong>
-                            </div>
-                        </div>
-                        @endif
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span class="text-muted">
-                                    <i class="fas fa-edit me-1"></i>Mise à jour:
-                                </span>
-                                <strong>{{ $downloadable->updated_at->format('d/m/Y') }}</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Section Navigation --}}
-                <div class="row g-4 mb-4">
-                    {{-- Catégorie --}}
-                    <div class="col-md-6">
-                        <div class="card-aqua h-100">
-                            <h5 class="title-section mb-3">
-                                <i class="fas fa-folder me-2"></i>Catégorie
-                            </h5>
-                            <a href="{{ route('ebook.category', $category->slug) }}"
-                                class="d-flex align-items-center text-decoration-none hover-lift">
-                                @if($category->image)
-                                <img src="{{ $category->image }}"
-                                    class="rounded me-3 shadow-sm"
-                                    style="width: 70px; height: 70px; object-fit: cover;"
-                                    alt="{{ $category->name }}">
-                                @else
-                                <div class="bg-primary-lighter rounded d-flex align-items-center justify-content-center me-3"
-                                    style="width: 70px; height: 70px;">
-                                    <i class="fas fa-folder text-primary fs-3"></i>
-                                </div>
-                                @endif
-                                <div>
-                                    <h6 class="mb-1 text-dark">{{ $category->name }}</h6>
-                                    <small class="text-muted">Voir tous les téléchargements</small>
-                                </div>
-                            </a>
-                        </div>
-                    </div>
-
-                    {{-- Boutons de navigation --}}
-                    <div class="col-md-6">
-                        <div class="card-aqua h-100">
-                            <h5 class="title-section mb-3">
-                                Plus
-                            </h5>
-                            <div class="d-grid gap-2">
-                                <a href="{{ route('ebook.category', $category->slug) }}"
-                                    class="btn btn-primary hover-lift">
-                                    <i class="fas fa-arrow-left me-2"></i>Retour à {!! Str::limit($category->name, 30) !!}
-                                </a>
-                                <a href="{{ route('ebook.index') }}"
-                                    class="btn btn-outline-secondary hover-lift">
-                                    <i class="fas fa-th me-2"></i>Toutes les catégories
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Ressources similaires --}}
-                @if($relatedDownloadables->count() > 0)
-                <div class="card-aqua">
-                    <h5 class="title-section mb-4">
-                        <i class="fas fa-star me-2"></i>Ressources similaires
-                    </h5>
-                    <div class="row g-3">
-                        @foreach($relatedDownloadables as $related)
-                            <div class="col-md-6 col-lg-4 fade-in-up">
-                                <a href="{{ route('ebook.show', [$related->category->slug, $related->slug]) }}"
-                                    class="card-aqua h-100 text-decoration-none hover-lift">
-                                    <div class="position-relative mb-3">
-                                        @if($related->cover_image)
-                                            <img src="{{ $related->cover_image }}"
-                                                class="w-100 rounded"
-                                                style="height: 150px; object-fit: cover;"
-                                                alt="{{ $related->title }}">
-                                        @else
-                                            <div class="bg-light d-flex align-items-center justify-content-center rounded"
-                                                style="height: 150px;">
-                                                <i class="fas fa-file-{{ $related->format === 'pdf' ? 'pdf' : 'alt' }} fa-3x text-muted"></i>
-                                            </div>
-                                        @endif
-                                        <span class="badge badge-primary position-absolute top-0 start-0 m-2">
-                                            {{ strtoupper($related->format) }}
-                                        </span>
-                                    </div>
-                                    <h6 class="fw-bold mb-2 text-dark">{{ $related->title }}</h6>
-                                    <p class="text-muted small mb-2">
-                                        {!! Str::limit($related->short_description, 80) !!}
-                                    </p>
-                                    <div class="d-flex align-items-center gap-2 text-muted small">
-                                        <i class="fas fa-download"></i>
-                                        {{ $related->download_count }}
-                                    </div>
-                                </a>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-                @endif
 
             </div>
         </div>
@@ -403,4 +243,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+@endpush
+
+@push('styles')
+@include('partials.club-data-styles')
+<style>
+    .cd-head .card-aqua { color: #1c2111; }
+</style>
 @endpush

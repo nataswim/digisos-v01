@@ -6,11 +6,11 @@
 @section('content')
 
 {{-- En-tête de recherche --}}
-<section class="nataswim-titre1 position-relative  text-white">
+<section class="cd-head text-white">
     <div class="container">
         <div class="row">
             <div class="col-lg-8 mx-auto text-center">
-                <h1 class="title-aqua mb-3">Rechercher des ressources</h1>
+                <h1 class="fw-bold text-white mb-2">Rechercher des ressources</h1>
                 <p class="lead text-white mb-4">
                     Trouvez exactement ce que vous cherchez parmi notre collection
                 </p>
@@ -99,72 +99,8 @@
 
         @if($downloadables->count() > 0)
             <div class="row g-4">
-                {{-- Filtres lateraux --}}
-                <div class="col-lg-3">
-                    <div class="card-aqua sticky-top" style="top: 2rem;">
-                        <h6 class="fw-bold mb-3 d-flex align-items-center">
-                            <i class="fas fa-filter me-2 text-primary"></i>Affiner la recherche
-                        </h6>
-                        
-                        <form method="GET" action="{{ route('ebook.search') }}">
-                            <input type="hidden" name="q" value="{{ $query }}">
-                            
-                            {{-- Categories --}}
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold small">Categorie</label>
-                                <select name="category" class="form-select">
-                                    <option value="">Toutes categories</option>
-                                    @foreach($categories as $cat)
-                                        <option value="{{ $cat->id }}" {{ $categoryId == $cat->id ? 'selected' : '' }}>
-                                            {{ $cat->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            
-                            {{-- Formats --}}
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold small">Format</label>
-                                <select name="format" class="form-select">
-                                    <option value="">Tous formats</option>
-                                    @foreach($formats as $fmt)
-                                        <option value="{{ $fmt }}" {{ $format === $fmt ? 'selected' : '' }}>
-                                            {{ strtoupper($fmt) }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            
-                            {{-- Tri --}}
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold small">Trier par</label>
-                                <select name="sort" class="form-select">
-                                    <option value="title" {{ request('sort', 'title') === 'title' ? 'selected' : '' }}>
-                                        Titre A-Z
-                                    </option>
-                                    <option value="downloads" {{ request('sort') === 'downloads' ? 'selected' : '' }}>
-                                        Plus telecharges
-                                    </option>
-                                    <option value="recent" {{ request('sort') === 'recent' ? 'selected' : '' }}>
-                                        Plus recents
-                                    </option>
-                                </select>
-                            </div>
-                            
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-search me-2"></i>Filtrer
-                                </button>
-                                <a href="{{ route('ebook.search') }}" class="btn btn-outline-secondary">
-                                    <i class="fas fa-redo me-2"></i>Reinitialiser
-                                </a>
-                            </div>
-                        </form>
-                    </div>
-                </div>
 
-                {{-- Grille des resultats --}}
-                <div class="col-lg-9">
+                <div class="col-12">
                     <div class="row g-4">
                         @foreach($downloadables as $downloadable)
                             <div class="col-lg-4 col-md-6 fade-in-up">
@@ -328,3 +264,10 @@
 @endif
 
 @endsection
+
+@push('styles')
+@include('partials.club-data-styles')
+<style>
+    .cd-head .card-aqua { color: #1c2111; }
+</style>
+@endpush
