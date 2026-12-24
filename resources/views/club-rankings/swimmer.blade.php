@@ -56,7 +56,7 @@
 @endif
 
 @section('content')
-<section class="rk-profile-head">
+<section class="rk-profile-head cd-head">
     <div class="container-lg">
         <nav aria-label="Fil d'Ariane" class="mb-3">
             <ol class="breadcrumb mb-0 small">
@@ -100,7 +100,7 @@
     </div>
 </section>
 
-<section class="py-5 bg-light">
+<section class="py-4 py-lg-5 bg-light cd-data">
     <div class="container-lg">
         @if ($bests->isNotEmpty())
             <h2 class="h5 fw-bold mb-3">Meilleurs temps de {{ $first->first_name }}</h2>
@@ -170,6 +170,7 @@
 @push('styles')
 <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @include('club-rankings._styles')
+@include('partials.club-data-styles')
 <style>
     .rk-profile-head .breadcrumb-item::after { content: none !important; }
     .rk-profile-row { display: flex; flex-direction: column; gap: 1.5rem; }

@@ -12,7 +12,7 @@
 
 @section('content')
 
-<section class="pt-5 pb-3 cal-head">
+<section class="pt-5 pb-3 cal-head cd-head">
     <div class="container-lg">
         <h1 class="fw-bold mb-3">Calendrier et événements{{ $isClub ? '' : ' : ' . $categoryLabel }}</h1>
 
@@ -93,7 +93,7 @@
 </section>
 
 {{-- À venir --}}
-<section id="calendrier" class="anchor-section py-5 bg-light" aria-labelledby="titre-a-venir">
+<section id="calendrier" class="anchor-section py-5 bg-light cd-data" aria-labelledby="titre-a-venir">
     <div class="container-lg">
         <h2 id="titre-a-venir" class="cal-section-title mb-4"><i class="fas fa-calendar-day me-2" aria-hidden="true"></i>À venir</h2>
 
@@ -112,7 +112,7 @@
 </section>
 
 {{-- Passées : les 12 plus récentes --}}
-<section id="passees" class="anchor-section py-5" aria-labelledby="titre-passees">
+<section id="passees" class="anchor-section py-5 cd-data" aria-labelledby="titre-passees">
     <div class="container-lg">
         <h2 id="titre-passees" class="cal-section-title cal-section-title--past mb-4"><i class="fas fa-history me-2" aria-hidden="true"></i>Passées{{ $season ? ' · saison ' . $season : '' }}</h2>
 
@@ -134,6 +134,7 @@
 
 
 @push('styles')
+@include('partials.club-data-styles')
 <style>
     .cal-cats { display: flex; flex-wrap: wrap; gap: .5rem; }
     .cal-cat { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border-radius: 999px; font-weight: 800;

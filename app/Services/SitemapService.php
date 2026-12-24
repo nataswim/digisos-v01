@@ -56,6 +56,7 @@ class SitemapService
         'posts.public.index'         => [0.9, 'daily'],
         'competitions.index'         => [0.9, 'weekly'],
         'records.index'              => [0.7, 'monthly'],
+        'records.beaten'             => [0.6, 'weekly'],
         'club-rankings.index'        => [0.7, 'monthly'],
         'club-rankings.stats'        => [0.6, 'monthly'],
         'qualifications.index'       => [0.7, 'monthly'],

@@ -130,6 +130,7 @@ Route::get('/grilles-de-qualification/{slug}', [\App\Http\Controllers\PublicQual
 
 // ========== COMPÉTITIONS (module Compétitions) ==========
 Route::get('/records', [\App\Http\Controllers\PublicRecordController::class, 'index'])->name('records.index');
+Route::get('/records/battus-cette-saison', [\App\Http\Controllers\PublicRecordController::class, 'beaten'])->name('records.beaten');
 Route::get('/competitions',                                        [PublicCompetitionController::class, 'index'])->name('competitions.index');
 Route::get('/competitions.ics',                                    [PublicCompetitionController::class, 'calendar'])->name('competitions.calendar');
 Route::get('/competitions/categorie/{categorie}',                  [PublicCompetitionController::class, 'index'])

@@ -11,14 +11,15 @@
 @endphp
 
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     title="Ranking du club"
     eyebrow="Compétition"
     icon="fa-ranking-star"
-    :video="false"
     lead="Les chiffres du ranking : performances classées, nageurs les plus présents et podiums du club.">
 </x-public.hero>
 
-<section class="py-5 bg-light">
+<section class="py-4 py-lg-5 bg-light cd-data">
     <div class="container-lg">
         @include('club-rankings._tabs', ['current' => 'stats'])
 
@@ -184,6 +185,7 @@
 
 @push('styles')
 @include('club-rankings._styles')
+@include('partials.club-data-styles')
 <style>
     .rk-kpi { --k: #2f80b8; background: #fff; border-radius: 12px; padding: .9rem 1rem; height: 100%; border-left: 5px solid var(--k); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
     .rk-kpi-label { font-size: .85rem; font-weight: 700; color: var(--k); }

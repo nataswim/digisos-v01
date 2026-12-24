@@ -14,14 +14,15 @@
 @endphp
 
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     title="Ranking du club"
     eyebrow="Compétition"
     icon="fa-ranking-star"
-    :video="false"
     lead="Les classements du club saison par saison, et les meilleurs temps de l'histoire du CNBB.">
 </x-public.hero>
 
-<section class="py-5 bg-light">
+<section class="py-4 py-lg-5 bg-light cd-data">
     <div class="container-lg">
         @include('club-rankings._tabs', ['current' => 'index'])
 
@@ -197,4 +198,5 @@
 
 @push('styles')
 @include('club-rankings._styles')
+@include('partials.club-data-styles')
 @endpush

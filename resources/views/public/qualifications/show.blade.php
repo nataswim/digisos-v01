@@ -11,6 +11,7 @@
 @endphp
 
 @push('styles')
+@include('partials.club-data-styles')
 <style>
     .qg-filtres { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.97); border-bottom: 1px solid #dbe4ee; padding: .75rem 0; }
     .qg-filtre-groupe { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
@@ -35,6 +36,8 @@
 
 @section('content')
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     :title="$grid->name"
     eyebrow="Grille de qualification"
     icon="fa-stopwatch"
@@ -52,7 +55,7 @@
     </section>
 @endif
 
-<section id="grille" class="anchor-section py-5" data-qg>
+<section id="grille" class="anchor-section py-5 cd-data" data-qg>
     @if ($grid->categories->isEmpty() || empty($events))
         <p class="text-center text-muted">Les temps de cette grille seront bientôt disponibles.</p>
     @else

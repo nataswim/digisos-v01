@@ -39,7 +39,8 @@
             'children' => [
                 ['label' => 'Calendrier des compétitions', 'icon' => 'fa-trophy',      'route' => 'competitions.index',   'active' => ['competitions.*']],
                 ['label' => 'Grilles de qualification',    'icon' => 'fa-stopwatch',   'route' => 'qualifications.index', 'active' => ['qualifications.*']],
-                ['label' => 'Records',                     'icon' => 'fa-medal',       'route' => 'records.index',        'active' => ['records.*']],
+                ['label' => 'Records',                     'icon' => 'fa-medal',       'route' => 'records.index',        'active' => ['records.index']],
+                ['label' => 'Records battus cette saison', 'icon' => 'fa-bolt',        'route' => 'records.beaten',       'active' => ['records.beaten']],
                 ['label' => 'Ranking du club',             'icon' => 'fa-ranking-star', 'route' => 'club-rankings.index', 'active' => ['club-rankings.*']],
                 ['label' => 'Liens utiles',                'icon' => 'fa-link',        'route' => 'links.index',          'active' => ['links.*']],
                 ['divider' => true],

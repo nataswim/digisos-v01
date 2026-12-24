@@ -120,9 +120,9 @@ class RecordsModuleTest extends TestCase
 
         // Page publique : records du club avec écarts
         $this->get('/records')->assertOk()
-            ->assertSee('Records du club')->assertSee('BERNARD Chloé')->assertSee('26.95')
+            ->assertSee('Records du club')->assertSeeText('BERNARD Chloé')->assertSee('26.95')
             ->assertSee('Dép. ★ −0.05')->assertSee('France +2.85');
-        $this->get('/records?niveau=france&bassin=25')->assertOk()->assertSee('DUPONT Emma (2001)')->assertSee('CN EXEMPLE')->assertSee('extraNat');
+        $this->get('/records?niveau=france&bassin=25')->assertOk()->assertSeeText('DUPONT Emma (2001)')->assertSee('CN EXEMPLE')->assertSee('extraNat');
         $this->get('/records?bassin=50')->assertOk()->assertSee('Pas encore de records');
         $this->get('/records?niveau=pirate&categorie=99')->assertOk();
 

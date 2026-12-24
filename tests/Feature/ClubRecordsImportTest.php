@@ -76,7 +76,7 @@ class ClubRecordsImportTest extends TestCase
         // Page publique : catégorie 21+ et saison affichées
         \Illuminate\Support\Facades\Auth::logout();
         $this->get(route('records.index', ['niveau' => 'club', 'bassin' => 25, 'categorie' => '21']))
-            ->assertOk()->assertSee('21 ans et +')->assertSee('EXEMPLE C.')->assertSee('Saison 2016-2017');
+            ->assertOk()->assertSee('21 ans et +')->assertSeeText('EXEMPLE C.')->assertSee('Saison 2016-2017');
         // Catégories d'âge du club absentes des records officiels
         $this->get(route('records.index', ['niveau' => 'france', 'bassin' => 25, 'categorie' => '9']))
             ->assertOk()->assertDontSee('>9 ans<', false);

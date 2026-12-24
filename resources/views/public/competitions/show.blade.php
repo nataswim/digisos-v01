@@ -15,6 +15,8 @@
 @section('content')
 
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     :title="$competition->title"
     eyebrow="{{ $competition->level_label }} · {{ $competition->kind_label }}"
     icon="fa-trophy"
@@ -28,7 +30,7 @@
 </x-public.hero>
 
 
-<section class="py-5 bg-light">
+<section class="py-4 py-lg-5 bg-light cd-data">
     <div class="container-lg">
 
         @if (! $competition->is_published)
@@ -356,6 +358,7 @@
 
 
 @push('styles')
+@include('partials.club-data-styles')
 <style>
     /* Image de couverture */
     .competition-cover { display: block; width: 100%; aspect-ratio: 1080 / 450; object-fit: cover; }

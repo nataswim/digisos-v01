@@ -1,0 +1,76 @@
+/*
+ * Pages « données sportives » : ranking du club, records, compétitions, grilles de qualification.
+ * Titre court sans vidéo sur fond #1c221b ; tableaux au style European Aquatics (en-têtes #1c221b, cellules bordées).
+ * Fichier statique (pas de compilation) : chargé par le partiel resources/views/partials/club-data-styles.blade.php.
+ */
+:root { --cd-dark: #1c221b; --cd-dark-2: #2b3329; --cd-line: #ddd; }
+
+/* ---------- Titre de page compact ---------- */
+.cd-hero.hero-video-section { background: var(--cd-dark) !important; min-height: 0 !important; }
+.cd-hero.hero-video-section::before, .cd-hero.hero-video-section::after { display: none !important; }
+.cd-hero .hero-content { padding-top: 1.6rem !important; padding-bottom: 1.4rem !important; }
+.cd-hero .row { min-height: 0 !important; }
+.cd-hero h1 { font-size: clamp(1.55rem, 2.6vw, 2.1rem) !important; margin-bottom: .4rem !important; }
+.cd-hero .lead { font-size: 1rem; margin-bottom: .8rem !important; opacity: .9; max-width: 60rem; }
+.cd-hero .hero-eyebrow { font-size: .78rem; letter-spacing: .08em; margin-bottom: .3rem !important; opacity: .8; }
+.cd-hero .hero-icon { font-size: .85em; }
+.cd-hero .btn { padding: .35rem .9rem; font-size: .9rem; }
+/* Pages de consultation : pas d'animation d'apparition dans le titre */
+.cd-hero .animate-slide-up { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+/* En-tête maison (calendrier, fiche du ranking) passé au même style */
+.cd-head { background: var(--cd-dark) !important; color: #fff; padding-top: 1.6rem !important; padding-bottom: 1.4rem !important; }
+.cd-head h1, .cd-head .rk-profile-name { color: #fff !important; font-size: clamp(1.55rem, 2.6vw, 2.1rem) !important; }
+.cd-head .breadcrumb a, .cd-head .breadcrumb-item.active, .cd-head .breadcrumb-item + .breadcrumb-item::before, .cd-head .rk-profile-eyebrow { color: rgba(255, 255, 255, .78) !important; }
+.cd-head .btn-outline-primary { color: #fff; border-color: rgba(255, 255, 255, .6); }
+.cd-head .btn-outline-primary:hover { background: #fff; color: var(--cd-dark); }
+
+/* ---------- Tableaux (style European Aquatics, #1c221b) ---------- */
+.cd-data .table { border-collapse: collapse; --bs-table-hover-bg: #f3f5f2; }
+.cd-data .table > :not(caption) > * > * { padding: 8px 10px; border: 1px solid var(--cd-line); font-size: 14px; box-shadow: none; }
+.cd-data .table thead th,
+.cd-data .table thead td { background: var(--cd-dark) !important; color: #fff !important; text-transform: uppercase; font-weight: 700; font-size: 13px; letter-spacing: .02em; border-color: #3a4338; }
+.cd-data .table thead tr + tr th { background: var(--cd-dark-2) !important; }
+.cd-data .table tbody th { font-weight: 700; }
+.cd-data .card:has(> .table-responsive) { border-radius: 0 !important; box-shadow: none !important; }
+.cd-data .rk-table th { color: inherit; }
+.cd-data .rk-event span { background: var(--cd-dark); color: #fff; border-radius: 0; padding: .2rem .7rem; text-transform: uppercase; font-size: .85rem; letter-spacing: .03em; }
+
+/* Pastilles et onglets actifs : #1c221b */
+.cd-data .rk-chip.is-active, .cd-data .rec-chip.is-active, .cd-data .qg-btn[aria-pressed="true"] { background: var(--cd-dark) !important; border-color: var(--cd-dark) !important; color: #fff !important; }
+.cd-data .rk-chip:hover, .cd-data .rec-chip:hover { border-color: var(--cd-dark); color: var(--cd-dark); background: #f3f5f2; }
+.cd-data .rk-tab { border-radius: 0; border: 1px solid #ccc; background: #f5f5f5; color: #222; }
+.cd-data .rk-tab.is-active { background: var(--cd-dark); border-color: var(--cd-dark); color: #fff; }
+
+/* Onglets pleine largeur Dames / Messieurs / Mixtes */
+.ea-tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #ddd; }
+.ea-tab { flex: 1 1 0; padding: 10px 20px; border: 1px solid #ccc; border-bottom: none; background: #f5f5f5; color: #222; text-align: center;
+          font-weight: 700; text-transform: uppercase; text-decoration: none; cursor: pointer; letter-spacing: .03em; }
+.ea-tab:hover, .ea-tab:focus-visible { background: #e9ece8; color: #111; }
+.ea-tab.is-active, .ea-tab[aria-selected="true"] { background: var(--cd-dark); border-color: var(--cd-dark); color: #fff; }
+.ea-section-title { font-size: 20px; font-weight: 700; margin: 32px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--cd-dark); }
+.ea-subsection-title { font-size: 16px; font-weight: 600; text-transform: uppercase; color: #444; margin: 22px 0 10px; letter-spacing: .03em; }
+.ea-name strong { text-transform: uppercase; }
+.ea-time { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Mobile : cartes à la place du tableau */
+.ea-cards { display: none; }
+@media (max-width: 767.98px) {
+    .ea-table-wrapper { display: none; }
+    .ea-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .ea-card { border: 1px solid #ccc; border-left: 4px solid var(--cd-dark); background: #fff; padding: 12px 14px; font-size: 14px; box-shadow: 0 2px 4px rgba(0, 0, 0, .05); }
+    .ea-card > div { margin-bottom: 4px; }
+    .ea-card .ea-time { font-size: 1.15rem; }
+    .ea-tab { padding: 10px 8px; font-size: .85rem; }
+}
+
+/* Records battus cette saison */
+.rb-summary { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.rb-kpi { background: #fff; border: 1px solid var(--cd-line); border-top: 4px solid var(--cd-dark); padding: .8rem 1rem; }
+.rb-kpi strong { display: block; font-size: 1.8rem; line-height: 1.1; }
+.rb-kpi span { font-size: .85rem; color: #555; }
+.rb-badge { display: inline-block; padding: .1rem .5rem; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.rb-badge--battu { background: var(--cd-dark); color: #fff; }
+.rb-badge--nouveau { background: #f9be38; color: #1c2111; }
+.rb-old { color: #6b6f6a; text-decoration: line-through; }
+.rb-gain { color: #157a5a; font-weight: 700; white-space: nowrap; }

@@ -5,6 +5,8 @@
 
 @section('content')
 <x-public.hero
+    class="cd-hero"
+    :video="false"
     title="Grilles de qualification"
     eyebrow="Compétitions"
     icon="fa-stopwatch"
@@ -14,7 +16,7 @@
     </a>
 </x-public.hero>
 
-<section class="py-5 bg-light">
+<section class="py-4 py-lg-5 bg-light cd-data">
     <div class="container-lg">
         @if ($grids->isEmpty())
             <p class="text-center text-muted mb-0">Aucune grille publiée pour le moment.</p>
@@ -42,3 +44,7 @@
     </div>
 </section>
 @endsection
+
+@push('styles')
+@include('partials.club-data-styles')
+@endpush
