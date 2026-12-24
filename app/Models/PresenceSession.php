@@ -81,10 +81,33 @@ class PresenceSession extends Model
         $groupe = $this->group
             ? $this->group->swimmers()->where('is_active', true)->get()
             : collect();
+        // Séance d'un créneau : seulement les nageurs dont c'est un jour d'entraînement (App\Support\TrainingDays)
+        if ($this->planning_slot_id && $groupe->isNotEmpty()) {
+            $slot = $this->slot;
+            $days = \App\Support\TrainingDays::for($groupe->pluck('id'));
+            $groupe = $groupe->filter(fn ($s) => $days->expects($s->id, $this->planning_slot_id, $slot?->period))->values();
+        }
         $emarges = PlanningSwimmer::whereIn('id', $this->records()->pluck('planning_swimmer_id'))->get();
+        // + les nageurs annoncés « en plus » par leur famille ce jour-là
+        $enPlus = $this->planning_slot_id
+            ? PlanningSwimmer::active()->whereIn('id', PresenceIntent::where('planning_slot_id', $this->planning_slot_id)
+                ->whereDate('date', $this->date)->where('status', 'present')->pluck('planning_swimmer_id'))->get()
+            : collect();
 
-        return $groupe->concat($emarges)->unique('id')
+        return $groupe->concat($emarges)->concat($enPlus)->unique('id')
             ->sortBy(fn ($s) => mb_strtolower($s->last_name . ' ' . $s->first_name))
             ->values();
+    }
+
+    /** Nageurs du groupe dont ce créneau n'est pas un jour d'entraînement (et pas encore sur la feuille). */
+    public function offDaySwimmers(Collection $expected): Collection
+    {
+        if (! $this->group) {
+            return collect();
+        }
+
+        return $this->group->swimmers()->where('is_active', true)->get()
+            ->whereNotIn('id', $expected->pluck('id'))
+            ->sortBy(fn ($s) => mb_strtolower($s->last_name . ' ' . $s->first_name))->values();
     }
 }

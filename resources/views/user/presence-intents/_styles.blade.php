@@ -11,6 +11,8 @@
     .pi-badge--present { background: #157a5a; }
     .pi-badge--absent { background: #b02a37; }
     .pi-badge--attendu { background: #e9ecef; color: #1c2111; }
+    .pi-badge--extra { background: #2e80b8; }
+    .pi-session--extra { border-left-color: #2e80b8; border-style: dashed; border-left-style: solid; }
     .pi-actions { display: flex; gap: .5rem; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; }
     .pi-btn { min-width: 7.5rem; min-height: 2.75rem; }
     .pi-absent > summary { list-style: none; cursor: pointer; }

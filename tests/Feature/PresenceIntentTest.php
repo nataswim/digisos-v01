@@ -78,7 +78,7 @@ class PresenceIntentTest extends TestCase
     {
         $this->actingAs($this->parent)->get(route('user.presence-intents.index'))->assertOk()
             ->assertSee('Léo Fictif')->assertSee('Mardi 24 novembre')->assertSee('Jeudi 26 novembre')
-            ->assertSee('Attendu(e)')->assertDontSee('10 h')->assertDontSee('Emma');
+            ->assertSee('Attendu(e)')->assertDontSee('Mercredi 25 novembre')->assertDontSee('Emma');
 
         // Carte sur le tableau de bord
         $this->get(route('user.dashboard'))->assertOk()->assertSee('Prochain entraînement')->assertSee('Mardi 24 novembre');

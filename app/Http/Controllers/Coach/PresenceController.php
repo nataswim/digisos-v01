@@ -71,16 +71,22 @@ class PresenceController extends Controller
             ->get(['planning_group_swimmer.planning_group_id as g', 'planning_swimmers.id as s'])
             ->groupBy('g')->map(fn ($rows) => $rows->pluck('s'));
         $intents = PresenceIntent::whereDate('date', $date)->whereIn('planning_slot_id', $slots->pluck('id'))->get()->groupBy('planning_slot_id');
+        $days = \App\Support\TrainingDays::for($members->flatten());
 
         $out = [];
         foreach ($slots as $slot) {
-            $ids = $members->get($slot->planning_group_id, collect());
-            $mine = ($intents->get($slot->id) ?? collect())->whereIn('planning_swimmer_id', $ids);
+            // Nageurs du groupe dont c'est un jour d'entraînement ; les autres annoncés présents viennent « en plus »
+            $all = $members->get($slot->planning_group_id, collect());
+            $ids = $all->filter(fn ($id) => $days->expects((int) $id, $slot->id, $slot->period))->values();
+            $slotIntents = $intents->get($slot->id) ?? collect();
+            $mine = $slotIntents->whereIn('planning_swimmer_id', $ids);
             $absents = $mine->where('status', 'absent')->count();
             $confirmes = $mine->where('status', 'present')->count();
+            $enPlus = $slotIntents->where('status', 'present')->whereNotIn('planning_swimmer_id', $ids)->count();
             $out[$slot->id] = [
                 'total' => $ids->count(), 'absents' => $absents, 'confirmes' => $confirmes,
-                'sans_reponse' => $ids->count() - $absents - $confirmes, 'attendus' => $ids->count() - $absents,
+                'sans_reponse' => $ids->count() - $absents - $confirmes, 'attendus' => $ids->count() - $absents + $enPlus,
+                'en_plus' => $enPlus, 'pas_leur_jour' => $all->count() - $ids->count(),
             ];
         }
 
@@ -136,12 +142,21 @@ class PresenceController extends Controller
             ? PresenceIntent::where('planning_slot_id', $session->planning_slot_id)->whereDate('date', $session->date)->get()->keyBy('planning_swimmer_id')
             : collect();
 
+        // Jours d'entraînement : nageurs du groupe qui ne viennent pas habituellement ce jour-là, et venus « en plus »
+        $offDay = $session->offDaySwimmers($swimmers);
+        $days = \App\Support\TrainingDays::for($swimmers->pluck('id'));
+        $extraIds = $session->planning_slot_id
+            ? $swimmers->reject(fn ($s) => $days->expects($s->id, $session->planning_slot_id, $session->slot?->period))->pluck('id')->flip()
+            : collect();
+
         return view('coach.presence.show', [
             'intents' => $intents,
             'session' => $session,
             'swimmers' => $swimmers,
             'records' => $session->records->keyBy('planning_swimmer_id'),
-            'others' => PlanningSwimmer::active()->whereNotIn('id', $swimmers->pluck('id'))
+            'offDay' => $offDay,
+            'extraIds' => $extraIds,
+            'others' => PlanningSwimmer::active()->whereNotIn('id', $swimmers->pluck('id')->concat($offDay->pluck('id')))
                 ->orderBy('last_name')->orderBy('first_name')->get(),
             'statuses' => PresenceRecord::STATUSES,
         ]);

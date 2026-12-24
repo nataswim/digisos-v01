@@ -7,6 +7,7 @@ use App\Models\PlanningSlot;
 use App\Models\PlanningSwimmer;
 use App\Models\PresenceIntent;
 use App\Support\TrainingCalendar;
+use App\Support\TrainingDays;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -33,9 +34,20 @@ class MemberPresenceIntentController extends Controller
         $swimmers = PlanningSwimmer::linkedTo($user->id)->active()->with('groups')->orderBy('first_name')->get();
         $sessions = self::upcoming($swimmers, self::PAGE_DAYS);
 
+        // Jours d'entraînement de chaque nageur (créneaux de ses groupes, par période) et séances « en plus » possibles
+        $days = $swimmers->mapWithKeys(fn ($s) => [$s->id => TrainingDays::periodsFor($s)]);
+        $extras = $swimmers->mapWithKeys(function ($s) use ($sessions) {
+            $taken = $sessions->get($s->id, collect())->map(fn ($r) => $r['slot']->id . '|' . $r['date']->toDateString())->flip();
+
+            return [$s->id => TrainingCalendar::sessions($s, today(), today()->addDays(self::PAGE_DAYS - 1), true, 'extra')
+                ->reject(fn ($r) => $taken->has($r['slot']->id . '|' . $r['date']->toDateString()))->values()];
+        });
+
         return view('user.presence-intents.index', [
             'swimmers' => $swimmers,
             'sessions' => $sessions,
+            'days' => $days,
+            'extras' => $extras,
             'unanswered' => $sessions->sum(fn ($rows) => $rows->whereNull('intent')->count()),
             'reasons' => PresenceIntent::REASONS,
             'horizon' => self::PAGE_DAYS,
@@ -55,8 +67,35 @@ class MemberPresenceIntentController extends Controller
             ->with('responder')->get()
             ->keyBy(fn ($i) => $i->planning_swimmer_id . '|' . $i->planning_slot_id . '|' . $i->date->toDateString());
 
-        return $swimmers->mapWithKeys(fn ($s) => [$s->id => TrainingCalendar::sessions($s, $from, $to)
-            ->map(fn ($row) => $row + ['intent' => $intents->get($s->id . '|' . $row['slot']->id . '|' . $row['date']->toDateString())])]);
+        // Ses jours d'entraînement + les séances « en plus » qu'il a annoncées (créneaux de son groupe hors de ses jours)
+        return $swimmers->mapWithKeys(function ($s) use ($from, $to, $intents) {
+            $key = fn ($row) => $s->id . '|' . $row['slot']->id . '|' . $row['date']->toDateString();
+            $habitual = TrainingCalendar::sessions($s, $from, $to)->map(fn ($row) => $row + ['intent' => $intents->get($key($row)), 'extra' => false]);
+            $extra = TrainingCalendar::sessions($s, $from, $to, true, 'extra')
+                ->filter(fn ($row) => $intents->get($key($row))?->status === 'present')
+                ->map(fn ($row) => $row + ['intent' => $intents->get($key($row)), 'extra' => true]);
+
+            return [$s->id => $habitual->concat($extra)->sortBy(fn ($r) => $r['starts']->timestamp)->values()];
+        });
+    }
+
+    /** Jours d'entraînement d'un nageur pour une période (cases cochées parmi les créneaux de ses groupes). */
+    public function days(Request $request, int $swimmer): RedirectResponse
+    {
+        $swimmer = $this->swimmer($request, $swimmer);
+        $data = $request->validate([
+            'period' => ['required', Rule::in(array_keys(PlanningSlot::PERIODS))],
+            'slots' => ['nullable', 'array'],
+            'slots.*' => ['integer'],
+        ]);
+        $period = $data['period'];
+        // Tout coché = « tous les créneaux » (les créneaux ajoutés plus tard au groupe seront inclus)
+        $n = TrainingDays::saveFromForm($swimmer, $period, $data['slots'] ?? [], $request->user());
+        $quand = $period === 'vacances' ? 'pendant les vacances' : 'en période scolaire';
+
+        return redirect()->to(route('user.presence-intents.index') . '#jours-' . $swimmer->id)->with('success', $n === 0
+            ? "{$swimmer->first_name} ne vient pas {$quand} : aucune séance ne lui sera demandée sur cette période."
+            : "Jours d'entraînement de {$swimmer->first_name} {$quand} enregistrés ({$n} créneau(x) par semaine).");
     }
 
     /** Réponse pour une séance. */
@@ -83,6 +122,21 @@ class MemberPresenceIntentController extends Controller
         }
 
         $absent = $data['status'] === 'absent';
+        $quand = $date->locale('fr')->translatedFormat('l j F') . ' (' . $slot->group?->name . ')';
+
+        // Créneau qui n'est pas un de ses jours : « Je viens en plus » (présent) ou « Je ne viens plus » (on retire l'annonce)
+        if (! TrainingDays::for([$swimmer->id])->expects($swimmer->id, $slot->id, $slot->period)) {
+            $key = ['planning_slot_id' => $slot->id, 'date' => $date->toDateString(), 'planning_swimmer_id' => $swimmer->id];
+            if ($absent) {
+                PresenceIntent::where($key)->delete();
+
+                return back()->with('success', "Séance en plus retirée : {$swimmer->first_name} n'est plus attendu(e) le {$quand}.");
+            }
+            PresenceIntent::updateOrCreate($key, ['status' => 'present', 'reason' => null, 'comment' => null, 'responded_by' => $request->user()->id]);
+
+            return back()->with('success', "{$swimmer->first_name} viendra en plus le {$quand}. L'entraîneur est informé.");
+        }
+
         PresenceIntent::updateOrCreate(
             ['planning_slot_id' => $slot->id, 'date' => $date->toDateString(), 'planning_swimmer_id' => $swimmer->id],
             [
@@ -92,8 +146,6 @@ class MemberPresenceIntentController extends Controller
                 'responded_by' => $request->user()->id,
             ]
         );
-
-        $quand = $date->locale('fr')->translatedFormat('l j F') . ' (' . $slot->group?->name . ')';
 
         return back()->with('success', $absent
             ? "{$swimmer->first_name} est noté(e) absent(e) le {$quand}. L'entraîneur est informé."

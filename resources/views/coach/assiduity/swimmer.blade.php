@@ -34,6 +34,10 @@
         </div>
     </div>
 
+    {{-- Jours d'entraînement (réglés par la famille, corrigeables par le coach) --}}
+    @php $todoDays = $periods->has('scolaire') && ! $periods['scolaire']['configured']; @endphp
+    @include('presence._training-days', ['swimmer' => $swimmer, 'periods' => $periods, 'todo' => $todoDays, 'action' => route('coach.assiduity.days', $swimmer), 'family' => false])
+
     {{-- Chiffres clés --}}
     <div class="row g-3 mb-4">
         @php
@@ -42,10 +46,11 @@
                 ['Présent', $counts['present'] ?? 0, 'success'],
                 ['Absent', $counts['absent'] ?? 0, 'danger'],
                 ['Excusé', $counts['excuse'] ?? 0, 'warning'],
+                ['En plus', $counts['extra'] ?? 0, 'info'],
             ];
         @endphp
         @foreach ($tuiles as [$label, $valeur, $couleur])
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md">
                 <div class="card border-0 shadow-sm h-100 text-center">
                     <div class="card-body">
                         <div class="h2 fw-bold mb-0 text-{{ $couleur }}">{{ $valeur }}</div>

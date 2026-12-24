@@ -65,6 +65,7 @@ class AssiduityController extends Controller
             'from' => $from,
             'to' => $to,
             'counts' => $this->stats->bySwimmer($from, $to, collect([$swimmer->id]))->get($swimmer->id),
+            'periods' => \App\Support\TrainingDays::periodsFor($swimmer),
             'bySlot' => $this->stats->swimmerBySlot($swimmer, $from, $to),
             'history' => PresenceRecord::with('session.group')
                 ->where('planning_swimmer_id', $swimmer->id)
@@ -73,6 +74,20 @@ class AssiduityController extends Controller
                 ->sortByDesc(fn ($r) => $r->session->date->toDateString() . ($r->session->starts_at ?? ''))
                 ->values(),
         ]);
+    }
+
+    /** Le coach corrige les jours d'entraînement d'un nageur (choisis d'habitude par la famille). */
+    public function days(Request $request, PlanningSwimmer $swimmer): \Illuminate\Http\RedirectResponse
+    {
+        $data = $request->validate([
+            'period' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Models\PlanningSlot::PERIODS))],
+            'slots' => ['nullable', 'array'],
+            'slots.*' => ['integer'],
+        ]);
+        $n = \App\Support\TrainingDays::saveFromForm($swimmer, $data['period'], $data['slots'] ?? [], $request->user());
+
+        return redirect()->to(route('coach.assiduity.swimmer', $swimmer) . '#jours-' . $swimmer->id)
+            ->with('success', "Jours d'entraînement de {$swimmer->first_name} enregistrés ({$n} créneau(x) par semaine, " . mb_strtolower(\App\Models\PlanningSlot::PERIODS[$data['period']]) . ').');
     }
 
     /** Tableau mensuel d'un groupe : nageurs × séances. */

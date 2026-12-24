@@ -30,8 +30,8 @@
         @else
             <p class="text-muted mb-4">
                 Saison {{ $season }}, du {{ $from->format('d/m/Y') }} au {{ $to->format('d/m/Y') }}.
-                <strong>Séances proposées</strong> : séances ouvertes par les coachs pour le groupe du nageur.
-                <strong>Taux</strong> : présences sur les séances où l'appel a été fait.
+                <strong>Séances prévues</strong> : séances ouvertes par les coachs sur les <a href="{{ route('user.presence-intents.index') }}">jours d'entraînement</a> du nageur.
+                <strong>Taux</strong> : présences sur ses jours, quand l'appel a été fait. Une séance <strong>en plus</strong> est un bonus : elle ne fait jamais baisser le taux.
             </p>
 
             @foreach ($swimmers as $swimmer)
@@ -55,12 +55,13 @@
 
                         <div class="row g-3 mb-4 text-center">
                             @foreach ([
-                                ['Séances proposées', $t['offered'], 'text-primary'],
+                                ['Séances prévues', $t['offered'], 'text-primary'],
                                 ['Présent', $t['present'], 'text-success'],
                                 ['Absent prévenu', $t['excuse'], 'text-warning-emphasis'],
                                 ['Absent non prévenu', $t['absent'], 'text-danger'],
+                                ['En plus (bonus)', $t['extra'], 'text-info-emphasis'],
                             ] as [$label, $val, $color])
-                                <div class="col-6 col-md-3"><div class="p-3 rounded bg-light h-100"><div class="h3 fw-bold mb-0 {{ $color }}">{{ $val }}</div><div class="small text-muted">{{ $label }}</div></div></div>
+                                <div class="col-6 col-md"><div class="p-3 rounded bg-light h-100"><div class="h3 fw-bold mb-0 {{ $color }}">{{ $val }}</div><div class="small text-muted">{{ $label }}</div></div></div>
                             @endforeach
                         </div>
                         @if ($t['announced'] !== null)
@@ -71,13 +72,13 @@
                         <div class="table-responsive mb-4">
                             <table class="table table-sm align-middle mb-0">
                                 <caption class="visually-hidden">Présences par mois de {{ $swimmer->full_name }}</caption>
-                                <thead><tr><th scope="col">Mois</th><th scope="col" class="text-center">Proposées</th><th scope="col" class="text-center">Présent</th><th scope="col" class="text-center">Absent prévenu</th><th scope="col" class="text-center">Non prévenu</th><th scope="col" style="width: 30%;">Taux</th></tr></thead>
+                                <thead><tr><th scope="col">Mois</th><th scope="col" class="text-center">Prévues</th><th scope="col" class="text-center">Présent</th><th scope="col" class="text-center">Absent prévenu</th><th scope="col" class="text-center">Non prévenu</th><th scope="col" style="width: 30%;">Taux</th></tr></thead>
                                 <tbody>
                                     @foreach ($d['months'] as $m)
                                         <tr>
                                             <td>{{ $m['label'] }}</td>
                                             <td class="text-center">{{ $m['offered'] ?: '–' }}</td>
-                                            <td class="text-center text-success fw-semibold">{{ $m['present'] ?: '–' }}</td>
+                                            <td class="text-center text-success fw-semibold">{{ $m['present'] ?: '–' }}@if ($m['extra']) <span class="small text-primary fw-normal">+{{ $m['extra'] }}</span>@endif</td>
                                             <td class="text-center">{{ $m['excuse'] ?: '–' }}</td>
                                             <td class="text-center text-danger">{{ $m['absent'] ?: '–' }}</td>
                                             <td>

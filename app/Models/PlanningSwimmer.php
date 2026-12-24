@@ -29,7 +29,15 @@ class PlanningSwimmer extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'birth_year' => 'integer',
+        'days_scolaire_set_at' => 'datetime',
+        'days_vacances_set_at' => 'datetime',
     ];
+
+    /** Créneaux habituels choisis (jours d'entraînement) : voir App\Support\TrainingDays. */
+    public function trainingSlots(): BelongsToMany
+    {
+        return $this->belongsToMany(PlanningSlot::class, 'planning_swimmer_slots')->withTimestamps();
+    }
 
     public function groups(): BelongsToMany
     {

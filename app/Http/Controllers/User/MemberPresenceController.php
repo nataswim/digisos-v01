@@ -37,7 +37,7 @@ class MemberPresenceController extends Controller
         $season = Membership::currentSeason();
         $swimmers = PlanningSwimmer::linkedTo($user->id)->with('groups')->orderBy('first_name')->get();
 
-        $history = PresenceRecord::with('session.group')
+        $history = PresenceRecord::with('session.group', 'session.slot')
             ->whereIn('planning_swimmer_id', $swimmers->pluck('id'))
             ->whereHas('session', fn ($q) => $q->whereBetween('date', [$from->toDateString(), $to->toDateString() . ' 23:59:59']))
             ->get()
@@ -62,25 +62,35 @@ class MemberPresenceController extends Controller
     public static function swimmerStats(PlanningSwimmer $swimmer, Collection $records, Carbon $from, Carbon $to, string $season): array
     {
         $groupIds = $swimmer->groups->pluck('id');
-        $sessions = PresenceSession::whereIn('planning_group_id', $groupIds)
-            ->whereBetween('date', [$from->toDateString(), $to->toDateString() . ' 23:59:59'])->get(['id', 'date']);
+        // Jours d'entraînement : seules les séances de ses jours sont « prévues » ; une venue en plus est un bonus,
+        // une absence un jour qui n'est pas le sien ne compte pas (App\Support\TrainingDays)
+        $days = \App\Support\TrainingDays::for([$swimmer->id]);
+        $sessions = PresenceSession::with('slot')->whereIn('planning_group_id', $groupIds)
+            ->whereBetween('date', [$from->toDateString(), $to->toDateString() . ' 23:59:59'])->get(['id', 'date', 'planning_slot_id']);
+        $planned = $sessions->filter(fn ($s) => $days->expects($swimmer->id, $s->planning_slot_id, $s->slot?->period));
+        $kind = fn ($r) => $days->classify($swimmer->id, $r->session->planning_slot_id, $r->session->slot?->period, $r->status);
+        $counted = $records->filter(fn ($r) => $kind($r) === 'count');
+        $extras = $records->filter(fn ($r) => $kind($r) === 'extra');
 
         $months = [];
         for ($d = $from->copy()->startOfMonth(); $d->lte($to); $d->addMonth()) {
             $key = $d->format('Y-m');
-            $recs = $records->filter(fn ($r) => $r->session->date->format('Y-m') === $key);
+            $recs = $counted->filter(fn ($r) => $r->session->date->format('Y-m') === $key);
             $c = ['present' => $recs->where('status', 'present')->count(), 'absent' => $recs->where('status', 'absent')->count(), 'excuse' => $recs->where('status', 'excuse')->count()];
             $months[$key] = $c + [
                 'label' => ucfirst($d->locale('fr')->translatedFormat('F Y')),
-                'offered' => $sessions->filter(fn ($s) => $s->date->format('Y-m') === $key)->count(),
+                'offered' => $planned->filter(fn ($s) => $s->date->format('Y-m') === $key)->count(),
+                'extra' => $extras->filter(fn ($r) => $r->session->date->format('Y-m') === $key)->count(),
                 'rate' => PresenceStats::rate($c),
             ];
         }
-        $total = ['present' => $records->where('status', 'present')->count(), 'absent' => $records->where('status', 'absent')->count(), 'excuse' => $records->where('status', 'excuse')->count()];
+        $total = ['present' => $counted->where('status', 'present')->count(), 'absent' => $counted->where('status', 'absent')->count(), 'excuse' => $counted->where('status', 'excuse')->count()];
         $missed = $total['absent'] + $total['excuse'];
 
-        // Moyenne des groupes du nageur (tous les nageurs émargés de ces séances)
-        $groupCounts = PresenceRecord::whereIn('presence_session_id', $sessions->pluck('id'))->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        // Moyenne des groupes du nageur : chacun sur ses propres jours d'entraînement (sans montrer les autres nageurs)
+        $groupRows = PresenceStats::classifiedRecords($from, $to, fn ($q) => $q->whereIn('presence_sessions.id', $sessions->pluck('id')))
+            ->where('kind', 'count');
+        $groupCounts = $groupRows->countBy('status');
 
         $competitions = CompetitionAttendance::where('planning_swimmer_id', $swimmer->id)
             ->whereHas('competition', fn ($q) => $q->where('season', $season))->get();
@@ -88,7 +98,8 @@ class MemberPresenceController extends Controller
         return [
             'months' => collect($months),
             'total' => $total + [
-                'offered' => $sessions->count(),
+                'offered' => $planned->count(),
+                'extra' => $extras->count(),
                 'rate' => PresenceStats::rate($total),
                 'announced' => $missed ? (int) round($total['excuse'] * 100 / $missed) : null,
             ],

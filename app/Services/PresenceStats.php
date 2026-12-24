@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\PlanningGroup;
+use App\Models\PlanningSlot;
 use App\Models\PlanningSwimmer;
 use App\Models\PresenceRecord;
 use App\Models\PresenceSession;
@@ -59,27 +60,49 @@ class PresenceStats
      */
     public function bySwimmer(Carbon $from, Carbon $to, ?Collection $swimmerIds = null): Collection
     {
-        $rows = PresenceRecord::query()
-            ->join('presence_sessions', 'presence_sessions.id', '=', 'presence_records.presence_session_id')
-            ->whereBetween('presence_sessions.date', [$from->toDateString(), $to->toDateString() . ' 23:59:59'])
-            ->when($swimmerIds, fn ($q) => $q->whereIn('presence_records.planning_swimmer_id', $swimmerIds))
-            ->groupBy('presence_records.planning_swimmer_id', 'presence_records.status')
-            ->select('presence_records.planning_swimmer_id as swimmer_id', 'presence_records.status', DB::raw('count(*) as total'),
-                DB::raw('max(presence_sessions.date) as last_date'))
-            ->get();
+        $rows = self::classifiedRecords($from, $to, fn ($q) => $q->when($swimmerIds, fn ($q) => $q->whereIn('presence_records.planning_swimmer_id', $swimmerIds)));
 
         return $rows->groupBy('swimmer_id')->map(function ($lignes) {
+            $counted = $lignes->where('kind', 'count');
             $c = ['present' => 0, 'absent' => 0, 'excuse' => 0];
-            foreach ($lignes as $l) {
-                $c[$l->status] = (int) $l->total;
+            foreach ($counted->countBy('status') as $status => $n) {
+                $c[$status] = $n;
             }
-            $present = $lignes->firstWhere('status', 'present');
 
             return $c + [
                 'total' => array_sum($c),
                 'rate' => self::rate($c),
-                'last' => $present?->last_date,
+                'extra' => $lignes->where('kind', 'extra')->count(),
+                'last' => $lignes->where('status', 'present')->max('date'),
             ];
+        });
+    }
+
+    /**
+     * Présences de la période avec leur classement selon les jours d'entraînement du nageur (App\Support\TrainingDays) :
+     * kind = 'count' (compte dans le taux), 'extra' (venu en plus, bonus) ou 'ignore' (absent un jour qui n'est pas le sien).
+     */
+    public static function classifiedRecords(Carbon $from, Carbon $to, ?callable $scope = null): Collection
+    {
+        $q = PresenceRecord::query()
+            ->join('presence_sessions', 'presence_sessions.id', '=', 'presence_records.presence_session_id')
+            ->leftJoin('planning_slots', 'planning_slots.id', '=', 'presence_sessions.planning_slot_id')
+            ->whereBetween('presence_sessions.date', [$from->toDateString(), $to->toDateString() . ' 23:59:59']);
+        if ($scope) {
+            $scope($q);
+        }
+        $rows = $q->get([
+            'presence_records.planning_swimmer_id as swimmer_id', 'presence_records.status',
+            'presence_sessions.id as session_id', 'presence_sessions.date', 'presence_sessions.planning_slot_id as slot_id',
+            'presence_sessions.planning_group_id as group_id', 'planning_slots.period',
+        ]);
+        $days = \App\Support\TrainingDays::for($rows->pluck('swimmer_id'));
+
+        return $rows->map(function ($r) use ($days) {
+            $r->date = substr((string) $r->date, 0, 10);
+            $r->kind = $days->classify((int) $r->swimmer_id, $r->slot_id ? (int) $r->slot_id : null, $r->period, $r->status);
+
+            return $r;
         });
     }
 
@@ -91,15 +114,18 @@ class PresenceStats
     public function bySlot(Carbon $from, Carbon $to, ?int $groupId = null): Collection
     {
         $sessions = PresenceSession::with(['slot.group', 'group'])
-            ->withCount([
-                'records',
-                'records as present_count' => fn ($q) => $q->where('status', 'present'),
-                'records as absent_count' => fn ($q) => $q->where('status', 'absent'),
-                'records as excuse_count' => fn ($q) => $q->where('status', 'excuse'),
-            ])
             ->whereBetween('date', [$from->toDateString(), $to->toDateString() . ' 23:59:59'])
             ->when($groupId, fn ($q) => $q->where('planning_group_id', $groupId))
             ->get();
+        // Les absences un jour qui n'est pas celui du nageur ne comptent pas ; une venue en plus compte comme présence au créneau
+        $records = self::classifiedRecords($from, $to, fn ($q) => $q->whereIn('presence_sessions.id', $sessions->pluck('id')))
+            ->where('kind', '!=', 'ignore')->groupBy('session_id');
+        foreach ($sessions as $s) {
+            $rs = $records->get($s->id, collect());
+            $s->present_count = $rs->where('status', 'present')->count();
+            $s->absent_count = $rs->where('status', 'absent')->count();
+            $s->excuse_count = $rs->where('status', 'excuse')->count();
+        }
 
         return $sessions
             ->groupBy(fn ($s) => $s->planning_slot_id ?? 'extra')
@@ -139,9 +165,15 @@ class PresenceStats
             ->get();
 
         $cells = [];
+        $kinds = [];
+        $days = \App\Support\TrainingDays::for($sessions->flatMap->records->pluck('planning_swimmer_id'));
+        $periods = PlanningSlot::whereIn('id', $sessions->pluck('planning_slot_id')->filter())->pluck('period', 'id');
         foreach ($sessions as $session) {
             foreach ($session->records as $record) {
-                $cells[$record->planning_swimmer_id][$session->id] = $record->status;
+                $kind = $days->classify($record->planning_swimmer_id, $session->planning_slot_id, $periods[$session->planning_slot_id] ?? null, $record->status);
+                // « off » : absent un jour qui n'est pas le sien (ne compte pas) ; « extra » : venu en plus
+                $cells[$record->planning_swimmer_id][$session->id] = $kind === 'ignore' ? 'off' : $record->status;
+                $kinds[$record->planning_swimmer_id][$session->id] = $kind;
             }
         }
 
@@ -153,11 +185,13 @@ class PresenceStats
 
         $totals = [];
         foreach ($swimmers as $swimmer) {
-            $c = array_count_values($cells[$swimmer->id] ?? []);
-            $totals[$swimmer->id] = ['present' => $c['present'] ?? 0, 'total' => array_sum($c), 'rate' => self::rate($c)];
+            $counted = array_filter($cells[$swimmer->id] ?? [], fn ($v, $sid) => ($kinds[$swimmer->id][$sid] ?? 'count') === 'count', ARRAY_FILTER_USE_BOTH);
+            $c = array_count_values($counted);
+            $extra = count(array_filter($kinds[$swimmer->id] ?? [], fn ($k) => $k === 'extra'));
+            $totals[$swimmer->id] = ['present' => $c['present'] ?? 0, 'total' => array_sum($c), 'rate' => self::rate($c), 'extra' => $extra];
         }
 
-        return compact('sessions', 'swimmers', 'cells', 'totals');
+        return compact('sessions', 'swimmers', 'cells', 'totals', 'kinds');
     }
 
     /**
@@ -167,22 +201,28 @@ class PresenceStats
      */
     public function swimmerBySlot(PlanningSwimmer $swimmer, Carbon $from, Carbon $to): Collection
     {
+        $days = \App\Support\TrainingDays::for([$swimmer->id]);
+
         return PresenceRecord::with('session.slot', 'session.group')
             ->where('planning_swimmer_id', $swimmer->id)
             ->whereHas('session', fn ($q) => $q->whereBetween('date', [$from->toDateString(), $to->toDateString() . ' 23:59:59']))
             ->get()
+            // Absent un jour qui n'est pas le sien : ne compte pas
+            ->reject(fn ($r) => $days->classify($swimmer->id, $r->session->planning_slot_id, $r->session->slot?->period, $r->status) === 'ignore')
             ->groupBy(fn ($r) => $r->session->planning_slot_id ?? 'extra')
-            ->map(function (Collection $records, $key) {
+            ->map(function (Collection $records, $key) use ($days, $swimmer) {
                 $session = $records->first()->session;
                 $c = $records->countBy('status')->all();
+                $habitual = $key === 'extra' || $days->expects($swimmer->id, (int) $key, $session->slot?->period);
 
                 return [
-                    'label' => $key === 'extra' ? 'Séances supplémentaires' : (($session->slot?->day_name ?? '') . ' ' . $session->time_range . ' · ' . ($session->group?->name ?? '')),
+                    'label' => ($key === 'extra' ? 'Séances supplémentaires' : (($session->slot?->day_name ?? '') . ' ' . $session->time_range . ' · ' . ($session->group?->name ?? '')))
+                        . ($habitual ? '' : ' (en plus)'),
                     'order' => $key === 'extra' ? 99 : ($session->slot?->day_of_week ?? 98),
                     'present' => $c['present'] ?? 0,
                     'absent' => $c['absent'] ?? 0,
                     'excuse' => $c['excuse'] ?? 0,
-                    'rate' => self::rate($c),
+                    'rate' => $habitual ? self::rate($c) : null,
                 ];
             })
             ->sortBy('order')
@@ -201,6 +241,10 @@ class PresenceStats
             ->whereBetween('presence_sessions.date', [$from->toDateString(), $to->toDateString() . ' 23:59:59'])
             ->when($groupId, fn ($q) => $q->where('presence_sessions.planning_group_id', $groupId))
             ->get(['presence_records.planning_swimmer_id', 'presence_records.status', 'presence_sessions.planning_slot_id', 'presence_sessions.date']);
+        // Pas leur jour d'entraînement : ni attendus, ni comptés
+        $days = \App\Support\TrainingDays::for($records->pluck('planning_swimmer_id'));
+        $periods = PlanningSlot::whereIn('id', $records->pluck('planning_slot_id')->unique())->pluck('period', 'id');
+        $records = $records->filter(fn ($r) => $days->expects((int) $r->planning_swimmer_id, (int) $r->planning_slot_id, $periods[$r->planning_slot_id] ?? null))->values();
 
         $intents = \App\Models\PresenceIntent::whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->whereIn('planning_slot_id', $records->pluck('planning_slot_id')->unique())

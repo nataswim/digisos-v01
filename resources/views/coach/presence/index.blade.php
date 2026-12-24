@@ -61,11 +61,12 @@
                         </p>
 
                         @php $f = $forecast[$slot->id] ?? null; @endphp
-                        @if ($f && $f['total'])
+                        @if ($f && ($f['total'] || $f['en_plus']))
                             <div class="presence-forecast mb-3" aria-label="Présences annoncées par les familles">
                                 <span class="pf pf--ok" title="Attendus (présents confirmés + sans réponse)"><i class="fas fa-user-check me-1" aria-hidden="true"></i><strong>{{ $f['attendus'] }}</strong> attendu{{ $f['attendus'] > 1 ? 's' : '' }}</span>
                                 <span class="pf pf--ko"><i class="fas fa-user-xmark me-1" aria-hidden="true"></i><strong>{{ $f['absents'] }}</strong> absent{{ $f['absents'] > 1 ? 's' : '' }} annoncé{{ $f['absents'] > 1 ? 's' : '' }}</span>
-                                <span class="pf small text-muted">dont {{ $f['confirmes'] }} confirmé{{ $f['confirmes'] > 1 ? 's' : '' }}, {{ $f['sans_reponse'] }} sans réponse</span>
+                                <span class="pf small text-muted">dont {{ $f['confirmes'] }} confirmé{{ $f['confirmes'] > 1 ? 's' : '' }}, {{ $f['sans_reponse'] }} sans réponse@if ($f['en_plus']), {{ $f['en_plus'] }} en plus@endif</span>
+                                @if ($f['pas_leur_jour'])<span class="pf small text-muted" title="Nageurs du groupe dont ce créneau n'est pas un jour d'entraînement">· {{ $f['pas_leur_jour'] }} pas leur jour</span>@endif
                             </div>
                         @endif
 

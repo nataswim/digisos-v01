@@ -53,12 +53,17 @@ class TrainingCalendar
     /**
      * Séances d'un nageur entre deux dates (incluses), triées : [['slot' => PlanningSlot, 'date' => Carbon, 'starts' => Carbon], …].
      * Les séances déjà commencées sont exclues si $futureOnly.
+     * $scope : 'habitual' = ses jours d'entraînement (TrainingDays), 'extra' = les autres créneaux de ses groupes, 'all' = tout.
      */
-    public static function sessions(PlanningSwimmer $swimmer, Carbon $from, Carbon $to, bool $futureOnly = true): Collection
+    public static function sessions(PlanningSwimmer $swimmer, Carbon $from, Carbon $to, bool $futureOnly = true, string $scope = 'habitual'): Collection
     {
         $slots = PlanningSlot::with('group')->active()
             ->whereIn('planning_group_id', $swimmer->groups()->where('planning_groups.is_active', true)->pluck('planning_groups.id'))
             ->get();
+        if ($scope !== 'all') {
+            $days = TrainingDays::for([$swimmer->id]);
+            $slots = $slots->filter(fn ($slot) => $days->expects($swimmer->id, $slot->id, $slot->period) === ($scope === 'habitual'));
+        }
 
         $out = collect();
         for ($d = $from->copy()->startOfDay(); $d->lte($to); $d->addDay()) {

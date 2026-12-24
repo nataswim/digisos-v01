@@ -7,7 +7,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
         <div>
             <h1 class="h3 fw-bold mb-1">Assiduité</h1>
-            <p class="text-muted mb-0">Du {{ $from->format('d/m/Y') }} au {{ $to->format('d/m/Y') }} · taux = présences / séances émargées</p>
+            <p class="text-muted mb-0">Du {{ $from->format('d/m/Y') }} au {{ $to->format('d/m/Y') }} · taux = présences / séances émargées, sur les jours d'entraînement de chaque nageur</p>
         </div>
         <a href="{{ route('coach.presence.index') }}" class="btn btn-primary">
             <i class="fas fa-clipboard-check me-2" aria-hidden="true"></i>Faire l'appel
@@ -89,6 +89,7 @@
                                 <th scope="col" class="text-center" title="Présent">P</th>
                                 <th scope="col" class="text-center" title="Absent">A</th>
                                 <th scope="col" class="text-center" title="Excusé">E</th>
+                                <th scope="col" class="text-center" title="Venu en plus de ses jours d'entraînement (bonus, ne compte pas dans le taux)">+</th>
                                 <th scope="col">Taux de présence</th>
                                 <th scope="col">Dernière présence</th>
                             </tr>
@@ -102,6 +103,7 @@
                                     <td class="text-center">{{ $c['present'] ?? 0 }}</td>
                                     <td class="text-center">{{ $c['absent'] ?? 0 }}</td>
                                     <td class="text-center">{{ $c['excuse'] ?? 0 }}</td>
+                                    <td class="text-center text-primary">{{ ($c['extra'] ?? 0) ?: '' }}</td>
                                     <td>@include('coach.assiduity._rate', ['rate' => $c['rate'] ?? null])</td>
                                     <td class="small">{{ ! empty($c['last']) ? \Illuminate\Support\Carbon::parse($c['last'])->format('d/m/Y') : '—' }}</td>
                                 </tr>

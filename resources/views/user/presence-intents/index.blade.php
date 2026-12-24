@@ -44,6 +44,10 @@
                             </h2>
                         </div>
 
+                        {{-- Jours d'entraînement : dans un même groupe, chacun vient 1, 2… ou toutes les séances --}}
+                        @php $periods = $days->get($swimmer->id, collect()); $todo = $periods->has('scolaire') && ! $periods['scolaire']['configured']; @endphp
+                        @include('presence._training-days', ['swimmer' => $swimmer, 'periods' => $periods, 'todo' => $todo, 'action' => route('user.presence-intents.days', $swimmer->id), 'family' => true])
+
                         @if ($rows->isEmpty())
                             <p class="text-muted mb-3">Aucune séance prévue dans les {{ $horizon }} prochains jours.</p>
                         @else
@@ -52,6 +56,31 @@
                                     @include('user.presence-intents._session', ['swimmer' => $swimmer, 'row' => $row, 'reasons' => $reasons])
                                 @endforeach
                             </ul>
+                        @endif
+
+                        @php $more = $extras->get($swimmer->id, collect()); @endphp
+                        @if ($more->isNotEmpty())
+                            <details class="border rounded p-3 bg-white mb-2">
+                                <summary class="fw-semibold" style="cursor: pointer;">
+                                    <i class="fas fa-plus text-primary me-1" aria-hidden="true"></i>Venir en plus sur un autre créneau ({{ $more->count() }} possible{{ $more->count() > 1 ? 's' : '' }})
+                                </summary>
+                                <p class="small text-muted mt-2 mb-2">Une séance en plus est un bonus : elle ne compte jamais comme une absence.</p>
+                                <ul class="list-unstyled mb-0">
+                                    @foreach ($more as $row)
+                                        <li class="d-flex flex-wrap gap-2 align-items-center py-1 border-top">
+                                            <span class="me-auto"><strong>{{ ucfirst($row['date']->locale('fr')->translatedFormat('l j F')) }}</strong> · {{ $row['slot']->time_range }} · {{ $row['slot']->group?->name }}</span>
+                                            <form method="POST" action="{{ route('user.presence-intents.update') }}">
+                                                @csrf @method('PUT')
+                                                <input type="hidden" name="swimmer" value="{{ $swimmer->id }}">
+                                                <input type="hidden" name="slot" value="{{ $row['slot']->id }}">
+                                                <input type="hidden" name="date" value="{{ $row['date']->toDateString() }}">
+                                                <input type="hidden" name="status" value="present">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>Je viens<span class="visually-hidden"> le {{ $row['date']->format('d/m') }}</span></button>
+                                            </form>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </details>
                         @endif
 
                         <details class="border rounded p-3 bg-white">

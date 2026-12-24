@@ -59,17 +59,19 @@
                                     <a href="{{ route('coach.assiduity.swimmer', $swimmer) }}" class="text-decoration-none">{{ $swimmer->full_name }}</a>
                                 </th>
                                 @foreach ($sessions as $session)
-                                    @php $status = $cells[$swimmer->id][$session->id] ?? null; @endphp
-                                    @if ($status)
+                                    @php $status = $cells[$swimmer->id][$session->id] ?? null; $isExtra = ($kinds[$swimmer->id][$session->id] ?? null) === 'extra'; @endphp
+                                    @if ($status === 'off')
+                                        <td class="presence-cell presence-cell--off" title="Pas son jour d'entraînement : ne compte pas">–<span class="visually-hidden"> (pas son jour, ne compte pas)</span></td>
+                                    @elseif ($status)
                                         @php [$lettre, $couleur] = \App\Models\PresenceRecord::BADGES[$status]; @endphp
-                                        <td class="presence-cell presence-cell--{{ $status }}" title="{{ \App\Models\PresenceRecord::STATUSES[$status] }}">
-                                            {{ $lettre }}<span class="visually-hidden"> ({{ \App\Models\PresenceRecord::STATUSES[$status] }})</span>
+                                        <td class="presence-cell presence-cell--{{ $status }}" title="{{ \App\Models\PresenceRecord::STATUSES[$status] }}{{ $isExtra ? ' (en plus)' : '' }}">
+                                            {{ $lettre }}@if ($isExtra)<sup>+</sup>@endif<span class="visually-hidden"> ({{ \App\Models\PresenceRecord::STATUSES[$status] }})</span>
                                         </td>
                                     @else
                                         <td class="text-muted" title="Non émargé">·<span class="visually-hidden">non émargé</span></td>
                                     @endif
                                 @endforeach
-                                <td class="fw-semibold">{{ $totals[$swimmer->id]['present'] }} / {{ $totals[$swimmer->id]['total'] }}</td>
+                                <td class="fw-semibold">{{ $totals[$swimmer->id]['present'] }} / {{ $totals[$swimmer->id]['total'] }}@if ($totals[$swimmer->id]['extra'] ?? 0) <span class="small text-primary">+{{ $totals[$swimmer->id]['extra'] }}</span>@endif</td>
                                 <td class="fw-semibold">{{ $totals[$swimmer->id]['rate'] !== null ? $totals[$swimmer->id]['rate'] . ' %' : '—' }}</td>
                             </tr>
                         @endforeach
@@ -86,7 +88,7 @@
                 </table>
             </div>
         </div>
-        <p class="small text-muted mt-2">P : présent · A : absent · E : excusé · « · » : non émargé. Présences = séances « présent » / séances émargées. Cliquez sur une date pour ouvrir la séance.</p>
+        <p class="small text-muted mt-2">P : présent · A : absent · E : excusé · « · » : non émargé · « – » : pas son jour d'entraînement (ne compte pas) · P<sup>+</sup> : venu en plus (bonus). Présences = séances « présent » / séances émargées, sur ses jours d'entraînement. Cliquez sur une date pour ouvrir la séance.</p>
     @endif
 </div>
 @endsection
@@ -98,5 +100,6 @@
     .presence-cell--present { background: #d1fae5 !important; color: #065f46; }
     .presence-cell--absent { background: #fee2e2 !important; color: #991b1b; }
     .presence-cell--excuse { background: #FBF6EC !important; color: #7a5518; }
+    .presence-cell--off { background: #f1f3f5 !important; color: #8a96a3; font-weight: 400; }
 </style>
 @endpush

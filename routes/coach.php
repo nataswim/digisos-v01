@@ -124,6 +124,7 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
     // Assiduité
     Route::get('assiduite', [AssiduityController::class, 'index'])->name('assiduity.index');
     Route::get('assiduite/nageur/{swimmer}', [AssiduityController::class, 'swimmer'])->name('assiduity.swimmer');
+    Route::put('assiduite/nageur/{swimmer}/jours', [AssiduityController::class, 'days'])->name('assiduity.days');
     Route::get('assiduite/groupe/{group}', [AssiduityController::class, 'group'])->name('assiduity.group');
 
     // Suivi des nageurs

@@ -85,6 +85,9 @@
                                     <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle" title="{{ $intent->summary }}">
                                         <i class="fas fa-user-xmark me-1" aria-hidden="true"></i>{{ \Illuminate\Support\Str::limit($intent->summary, 70) }}
                                     </span>
+                                @endif
+                                @if (isset($extraIds[$swimmer->id]))
+                                    <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle" title="Ce créneau n'est pas un de ses jours d'entraînement"><i class="fas fa-plus me-1" aria-hidden="true"></i>En plus</span>
                                 @elseif ($intent?->status === 'present')
                                     <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle"><i class="fas fa-user-check me-1" aria-hidden="true"></i>Présence confirmée par la famille</span>
                                 @endif
@@ -138,6 +141,30 @@
             </button>
         </div>
     </form>
+
+    {{-- Nageurs du groupe qui ne viennent pas habituellement ce jour-là (jours d'entraînement) --}}
+    @if ($offDay->isNotEmpty())
+        <details class="card border-0 shadow-sm mt-4 presence-offday">
+            <summary class="card-body fw-semibold">
+                <i class="fas fa-calendar-minus text-muted me-1" aria-hidden="true"></i>Autres nageurs du groupe, pas leur jour ({{ $offDay->count() }})
+            </summary>
+            <div class="px-3 pb-3">
+                <p class="small text-muted">Ce créneau n'est pas un de leurs jours d'entraînement : ils ne sont pas attendus et leur absence ne compte pas. S'ils viennent quand même, ajoutez-les (présent, compté « en plus »).</p>
+                <ul class="list-unstyled mb-0">
+                    @foreach ($offDay as $s)
+                        <li class="d-flex flex-wrap gap-2 align-items-center py-1 border-top">
+                            <span class="me-auto">{{ $s->full_name }}</span>
+                            <form method="POST" action="{{ route('coach.presence.add-swimmer', $session) }}">
+                                @csrf
+                                <input type="hidden" name="swimmer" value="{{ $s->id }}">
+                                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-user-plus me-1" aria-hidden="true"></i>Il est venu<span class="visually-hidden"> : {{ $s->full_name }}</span></button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </details>
+    @endif
 
     {{-- Ajouter un nageur hors groupe --}}
     @if ($others->isNotEmpty())

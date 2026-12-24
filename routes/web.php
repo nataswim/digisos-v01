@@ -253,6 +253,7 @@ Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(fu
     Route::get('/mes-presences', [\App\Http\Controllers\User\MemberPresenceIntentController::class, 'index'])->name('presence-intents.index');
     Route::put('/mes-presences', [\App\Http\Controllers\User\MemberPresenceIntentController::class, 'update'])->middleware('throttle:60,1')->name('presence-intents.update');
     Route::post('/mes-presences/periode', [\App\Http\Controllers\User\MemberPresenceIntentController::class, 'range'])->middleware('throttle:20,1')->name('presence-intents.range');
+    Route::put('/mes-presences/{swimmer}/jours', [\App\Http\Controllers\User\MemberPresenceIntentController::class, 'days'])->whereNumber('swimmer')->middleware('throttle:30,1')->name('presence-intents.days');
 
     // Mes performances : temps des nageurs rattachés au compte (module Performances)
     Route::get('/performances', \App\Http\Controllers\User\MemberPerformanceController::class)->name('performances.index');
