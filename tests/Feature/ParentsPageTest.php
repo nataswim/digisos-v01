@@ -17,7 +17,8 @@ class ParentsPageTest extends TestCase
             ->assertSee("Ce qu'il vaut mieux éviter", false)->assertSee('En période de compétition')
             ->assertSee('Le trajet du retour')->assertSee('Questions fréquentes des parents')
             ->assertSee('charte_bonnes_pratiques', false)->assertSee('nataswim.fr/articles/role-du-parent-de-nageur', false)
-            ->assertSee('cd-hero', false)->assertDontSee('<video', false);
+            ->assertSee('cd-hero', false)->assertDontSee('<video', false)
+            ->assertSee('écrire au président du club')->assertSee('Je suis à la fois parent et membre du club')->assertSee('fa-water', false)->assertDontSee('fa-car', false);
 
         // Liens : parcours du nageur, menu, plan du site
         $this->get(route('parcours'))->assertOk()->assertSee(route('parcours.parents'), false)->assertDontSee('<video', false);

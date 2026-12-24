@@ -26,7 +26,9 @@
     $faq = [
         ["Combien d'entraînements par semaine pour mon enfant ?", "Cela dépend de son groupe et de son âge : voyez les créneaux sur « Groupes et horaires », et parlez-en avec l'entraîneur. Ensuite, indiquez ses jours d'entraînement dans votre espace adhérent (« Mes présences / absences ») : seules ces séances vous seront demandées."],
         ["Comment prévenir d'une absence ?", "Dans votre espace adhérent, « Mes présences / absences » : un clic sur « Absent » pour une séance, ou « Absent sur une période » pour des vacances ou une blessure. L'entraîneur le voit tout de suite."],
-        ["Je ne suis pas d'accord avec l'entraîneur. Que faire ?", "Demandez un rendez-vous en dehors des séances (avant ou après, ou par la messagerie de votre espace). Évitez d'en parler devant votre enfant et pendant l'entraînement. Si le désaccord persiste, vous pouvez contacter un membre du comité directeur."],
+        ["Je ne suis pas d'accord avec l'entraîneur. Que faire ?", "Demandez un rendez-vous en dehors des séances (avant ou après, ou par la messagerie de votre espace). Évitez d'en parler devant votre enfant et pendant l'entraînement. Si le désaccord persiste, vous pouvez écrire au président du club en détaillant les éléments de votre désaccord."],
+        ["Je ne suis pas d'accord avec le fonctionnement du club ou de l'entraîneur. Que faire ?", "Écrivez au comité directeur en détaillant les éléments de votre désaccord, et surtout en précisant vos suggestions et les pistes d'amélioration que vous proposez. Un message clair, factuel et constructif permet au comité d'étudier la question et de vous répondre."],
+        ["Je suis à la fois parent et membre du club, et je ne suis pas d'accord avec les entraîneurs.", "Listez les éléments du désaccord et préparez un projet concret pour améliorer la situation, puis présentez-le au comité directeur. Gardez à l'esprit que la partie sportive (contenu des entraînements, groupes, engagements en compétition) relève de la compétence des entraîneurs. Pour enrichir votre projet, vous pouvez demander conseil et des pistes de solution à des entraîneurs d'autres clubs."],
         ["Que dire après une mauvaise course ?", "Pas grand-chose ! Laissez-le parler en premier, écoutez, félicitez l'effort. Une question ouverte aide : « Qu'est-ce que tu as ressenti ? ». L'analyse technique, c'est le rôle de l'entraîneur, plus tard."],
         ["Mon enfant est très stressé avant les compétitions.", "Restez calme vous-même : il copie souvent votre état d'esprit. Préparez le sac la veille, partez tôt, ne parlez pas de temps à faire. Prévenez l'entraîneur : il a l'habitude et saura l'aider."],
         ["Mon enfant n'a plus envie de venir.", "Écoutez sans juger et posez des questions ouvertes : fatigue, copains, école, peur de la compétition ? Parlez-en ensuite avec l'entraîneur. Une baisse de motivation est fréquente et souvent passagère."],
@@ -43,10 +45,10 @@
     :video="false"
     title="Le rôle des parents"
     eyebrow="Le parcours du nageur"
-    icon="fa-people-roof"
+    icon="fa-water"
     lead="Votre soutien compte autant que l'entraînement. Quelques repères simples pour accompagner votre enfant, de la piscine à la compétition.">
-    <a href="{{ route('parcours') }}" class="btn btn-outline-light"><i class="fas fa-route me-1" aria-hidden="true"></i>Le parcours du nageur</a>
-    <a href="#faq" class="btn btn-warning fw-bold"><i class="fas fa-circle-question me-1" aria-hidden="true"></i>Questions fréquentes</a>
+    <a href="{{ route('parcours') }}" class="btn btn-outline-light">Le parcours du nageur</a>
+    <a href="#faq" class="btn btn-warning fw-bold">Questions fréquentes</a>
 </x-public.hero>
 
 <div class="pa cd-data">
@@ -64,7 +66,7 @@
 
         {{-- Le trio --}}
         <section id="trio" class="mb-5" aria-labelledby="t-trio">
-            <h2 id="t-trio" class="ea-section-title mt-0">Une équipe à trois</h2>
+            <h2 id="t-trio" class="ea-section-title mt-0"><i class="fas fa-water me-2" aria-hidden="true"></i>Une équipe à trois</h2>
             <p class="pa-lead">Le nageur, l'entraîneur et les parents forment une équipe. Tout se passe mieux quand chacun connaît son rôle et que la confiance règne entre les trois.</p>
             <div class="row g-3">
                 @foreach ([
@@ -74,7 +76,6 @@
                 ] as [$icon, $qui, $role])
                     <div class="col-md-4">
                         <div class="pa-role h-100">
-                            <i class="fas {{ $icon }}" aria-hidden="true"></i>
                             <p class="mb-0"><strong>{{ $qui }}</strong> {{ $role }}</p>
                         </div>
                     </div>
@@ -84,14 +85,14 @@
 
         {{-- 6 gestes --}}
         <section id="gestes" class="mb-5" aria-labelledby="t-gestes">
-            <h2 id="t-gestes" class="ea-section-title mt-0">6 gestes qui aident votre enfant</h2>
+            <h2 id="t-gestes" class="ea-section-title mt-0"><i class="fas fa-water me-2" aria-hidden="true"></i>6 gestes qui aident votre enfant</h2>
             <p class="pa-lead">Pour l'aider à construire une bonne relation avec son entraîneur, basée sur la communication, la confiance et le respect.</p>
             <ol class="pa-gestes">
                 @foreach ($gestes as [$icon, $titre, $texte])
                     <li>
                         <span class="pa-num" aria-hidden="true">{{ $loop->iteration }}</span>
                         <div>
-                            <h3><i class="fas {{ $icon }} me-2" aria-hidden="true"></i>{{ $titre }}</h3>
+                            <h3>{{ $titre }}</h3>
                             <p class="mb-0">{{ $texte }}</p>
                         </div>
                     </li>
@@ -101,19 +102,19 @@
 
         {{-- À éviter --}}
         <section id="eviter" class="mb-5" aria-labelledby="t-eviter">
-            <h2 id="t-eviter" class="ea-section-title mt-0">Ce qu'il vaut mieux éviter</h2>
+            <h2 id="t-eviter" class="ea-section-title mt-0"><i class="fas fa-water me-2" aria-hidden="true"></i>Ce qu'il vaut mieux éviter</h2>
             <p class="pa-lead">D'après la charte de bonnes pratiques de la Fédération Française de Natation, que le club applique.</p>
             <ul class="pa-eviter">
                 @foreach ($eviter as $item)
-                    <li><i class="fas fa-xmark" aria-hidden="true"></i><span>{{ $item }}</span></li>
+                    <li>{{ $item }}</li>
                 @endforeach
             </ul>
-            <p class="pa-astuce"><i class="fas fa-lightbulb" aria-hidden="true"></i><span><strong>À la place :</strong> encouragez, écoutez quand c'est difficile, soyez attentif aux changements de comportement, et prenez rendez-vous avec l'entraîneur pour parler des progrès de votre enfant.</span></p>
+            <p class="pa-astuce"><span><strong>À la place :</strong> encouragez, écoutez quand c'est difficile, soyez attentif aux changements de comportement, et prenez rendez-vous avec l'entraîneur pour parler des progrès de votre enfant.</span></p>
         </section>
 
         {{-- Au quotidien --}}
         <section id="quotidien" class="mb-5" aria-labelledby="t-quotidien">
-            <h2 id="t-quotidien" class="ea-section-title mt-0">Au quotidien : ce que l'entraîneur ne voit pas</h2>
+            <h2 id="t-quotidien" class="ea-section-title mt-0"><i class="fas fa-water me-2" aria-hidden="true"></i>Au quotidien : ce que l'entraîneur ne voit pas</h2>
             <p class="pa-lead">L'entraîneur s'occupe du bassin. À la maison, vous avez une grande influence sur les habitudes qui font progresser.</p>
             <div class="row g-3">
                 @foreach ([
@@ -124,7 +125,6 @@
                 ] as [$icon, $titre, $texte])
                     <div class="col-sm-6 col-lg-3">
                         <div class="pa-card h-100">
-                            <i class="fas {{ $icon }}" aria-hidden="true"></i>
                             <h3>{{ $titre }}</h3>
                             <p class="mb-0">{{ $texte }}</p>
                         </div>
@@ -135,7 +135,7 @@
 
         {{-- En compétition --}}
         <section id="competition" class="mb-5" aria-labelledby="t-competition">
-            <h2 id="t-competition" class="ea-section-title mt-0">En période de compétition</h2>
+            <h2 id="t-competition" class="ea-section-title mt-0"><i class="fas fa-water me-2" aria-hidden="true"></i>En période de compétition</h2>
             <div class="pa-timeline">
                 <div class="pa-step">
                     <div class="pa-step-head">La veille</div>
@@ -164,7 +164,6 @@
                 </div>
             </div>
             <div class="pa-voiture">
-                <i class="fas fa-car-side" aria-hidden="true"></i>
                 <div>
                     <h3>Le trajet du retour</h3>
                     <p class="mb-0">C'est un moment fragile pour un nageur, mais aussi un moment privilégié entre vous. Préférez « Quand t'es-tu senti le plus engagé aujourd'hui ? » à « Pourquoi tu as raté ton virage ? ». Votre rôle : la sécurité affective. Celui de l'entraîneur : la technique.</p>
@@ -174,7 +173,7 @@
 
         {{-- FAQ --}}
         <section id="faq" class="mb-5" aria-labelledby="t-faq">
-            <h2 id="t-faq" class="ea-section-title mt-0">Questions fréquentes des parents</h2>
+            <h2 id="t-faq" class="ea-section-title mt-0"><i class="fas fa-water me-2" aria-hidden="true"></i>Questions fréquentes des parents</h2>
             @foreach ($faq as [$q, $a])
                 <details class="pa-faq"><summary>{{ $q }}</summary><p class="mb-0">{{ $a }}</p></details>
             @endforeach
@@ -192,7 +191,6 @@
                 ] as [$titre, $url, $desc])
                     <div class="col-md-6">
                         <a href="{{ $url }}" target="_blank" rel="noopener" class="pa-link">
-                            <i class="fas {{ str_ends_with(urldecode($url), '.pdf') ? 'fa-file-pdf' : 'fa-arrow-up-right-from-square' }}" aria-hidden="true"></i>
                             <span><strong>{{ $titre }}</strong><br><small>{{ $desc }}</small></span>
                             <span class="visually-hidden"> (nouvel onglet)</span>
                         </a>
@@ -200,9 +198,9 @@
                 @endforeach
             </div>
             <div class="d-flex flex-wrap gap-2 mt-4">
-                <a href="{{ route('schedule') }}" class="btn btn-dark"><i class="fas fa-calendar-alt me-1" aria-hidden="true"></i>Groupes et horaires</a>
-                <a href="{{ route('parcours') }}" class="btn btn-outline-dark"><i class="fas fa-route me-1" aria-hidden="true"></i>Le parcours du nageur</a>
-                <a href="{{ route('contact') }}" class="btn btn-outline-dark"><i class="fas fa-envelope me-1" aria-hidden="true"></i>Contacter le club</a>
+                <a href="{{ route('schedule') }}" class="btn btn-dark">Groupes et horaires</a>
+                <a href="{{ route('parcours') }}" class="btn btn-outline-dark">Le parcours du nageur</a>
+                <a href="{{ route('contact') }}" class="btn btn-outline-dark">Contacter le club</a>
             </div>
         </section>
     </div>
@@ -213,6 +211,9 @@
 @include('partials.club-data-styles')
 <style>
     .pa { background: #fff; color: #1c2111; }
+    /* Sous-titres : grands, #efa425 sur fond #12344d */
+    .pa h2.ea-section-title { background: #12344d; color: #efa425; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 800; padding: .7rem 1rem; border-bottom: 0; margin-bottom: 1rem; }
+    .pa h2.ea-section-title i { color: #efa425; }
     .pa-lead { font-size: 1.05rem; color: #4a5560; max-width: 760px; }
     .pa-toc { display: flex; flex-wrap: wrap; gap: .4rem; }
     .pa .pa-toc a { padding: .4rem .9rem; border: 1px solid #ccc; background: #f5f5f5; color: #222; font-weight: 600; text-decoration: none; font-size: .9rem; }
@@ -225,7 +226,7 @@
     .pa-gestes h3 i { color: #12344d; }
     .pa-num { flex: 0 0 2.4rem; height: 2.4rem; display: inline-grid; place-items: center; background: #35434b; color: #fff; font-weight: 800; font-size: 1.1rem; }
     .pa-eviter { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-    .pa-eviter li { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; background: #fdf1f1; border-left: 4px solid #b02a37; }
+    .pa-eviter li { padding: .7rem .9rem; background: #fdf1f1; border-left: 4px solid #b02a37; }
     .pa-eviter i { color: #b02a37; margin-top: .2rem; }
     .pa-astuce { display: flex; gap: .7rem; background: #fff8e6; border-left: 4px solid #efa525; padding: .8rem 1rem; margin: 0; }
     .pa-astuce i { color: #b7791f; margin-top: .2rem; }
