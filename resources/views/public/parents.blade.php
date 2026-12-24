@@ -22,20 +22,52 @@
         "Filmer ou photographier d'autres enfants sans autorisation (au bord du bassin, aux vestiaires).",
         "Utiliser un langage inadapté devant les enfants.",
     ];
-    // Questions fréquentes
+    // Questions fréquentes, rangées par thème
     $faq = [
-        ["Combien d'entraînements par semaine pour mon enfant ?", "Cela dépend de son groupe et de son âge : voyez les créneaux sur « Groupes et horaires », et parlez-en avec l'entraîneur. Ensuite, indiquez ses jours d'entraînement dans votre espace adhérent (« Mes présences / absences ») : seules ces séances vous seront demandées."],
-        ["Comment prévenir d'une absence ?", "Dans votre espace adhérent, « Mes présences / absences » : un clic sur « Absent » pour une séance, ou « Absent sur une période » pour des vacances ou une blessure. L'entraîneur le voit tout de suite."],
-        ["Je ne suis pas d'accord avec l'entraîneur. Que faire ?", "Demandez un rendez-vous en dehors des séances (avant ou après, ou par la messagerie de votre espace). Évitez d'en parler devant votre enfant et pendant l'entraînement. Si le désaccord persiste, vous pouvez écrire au président du club en détaillant les éléments de votre désaccord."],
-        ["Je ne suis pas d'accord avec le fonctionnement du club ou de l'entraîneur. Que faire ?", "Écrivez au comité directeur en détaillant les éléments de votre désaccord, et surtout en précisant vos suggestions et les pistes d'amélioration que vous proposez. Un message clair, factuel et constructif permet au comité d'étudier la question et de vous répondre."],
-        ["Je suis à la fois parent et membre du club, et je ne suis pas d'accord avec les entraîneurs.", "Listez les éléments du désaccord et préparez un projet concret pour améliorer la situation, puis présentez-le au comité directeur. Gardez à l'esprit que la partie sportive (contenu des entraînements, groupes, engagements en compétition) relève de la compétence des entraîneurs. Pour enrichir votre projet, vous pouvez demander conseil et des pistes de solution à des entraîneurs d'autres clubs."],
-        ["Que dire après une mauvaise course ?", "Pas grand-chose ! Laissez-le parler en premier, écoutez, félicitez l'effort. Une question ouverte aide : « Qu'est-ce que tu as ressenti ? ». L'analyse technique, c'est le rôle de l'entraîneur, plus tard."],
-        ["Mon enfant est très stressé avant les compétitions.", "Restez calme vous-même : il copie souvent votre état d'esprit. Préparez le sac la veille, partez tôt, ne parlez pas de temps à faire. Prévenez l'entraîneur : il a l'habitude et saura l'aider."],
-        ["Mon enfant n'a plus envie de venir.", "Écoutez sans juger et posez des questions ouvertes : fatigue, copains, école, peur de la compétition ? Parlez-en ensuite avec l'entraîneur. Une baisse de motivation est fréquente et souvent passagère."],
-        ["Puis-je filmer ou prendre des photos ?", "Votre enfant, oui, avec discrétion. Les autres enfants, seulement avec l'accord de leurs parents et du club. Jamais aux vestiaires. Et prévenez les enfants si vous filmez."],
-        ["Puis-je regarder l'entraînement ?", "Cela dépend des règles de la piscine et du groupe : demandez à l'entraîneur. Si vous restez, soyez un spectateur discret, sans consignes depuis le bord du bassin."],
-        ["Faut-il un régime ou des compléments ?", "Pour un enfant, des repas équilibrés et réguliers, une gourde à chaque séance et un bon sommeil suffisent dans la grande majorité des cas. Pour toute question de santé, parlez-en à votre médecin."],
-        ["À qui parler si une situation me paraît anormale ?", "Comportement inadapté d'un adulte, harcèlement, changement brutal du comportement de votre enfant : parlez-en tout de suite à l'entraîneur ou à un dirigeant du club. La charte de la FFN demande à chacun d'être vigilant."],
+        'Communication' => [
+            ["Comment le club communique-t-il avec les familles ?", "Par l'application CNBB (notifications : convocations, séances, changements d'horaire, infos du club, et « Mes notifications »), par la messagerie de votre espace adhérent, par WhatsApp et par e-mail. Installez l'application et activez les notifications pour ne rien manquer."],
+            ["Comment contacter un entraîneur ?", "Par la messagerie de votre espace adhérent, par WhatsApp ou par e-mail, ou en demandant un rendez-vous avant ou après la séance. Pendant l'entraînement, l'entraîneur s'occupe des nageurs : évitez de l'interrompre."],
+            ["Un entraînement est annulé ou l'horaire change : comment le saurai-je ?", "Vous recevez une notification « Horaires » sur votre téléphone (elle reste aussi dans « Mes notifications »), et/ou un e-mail du club ou un message WhatsApp."],
+            ["Je n'ai pas reçu de réponse à mon message.", "Les entraîneurs et les dirigeants sont souvent bénévoles : comptez quelques jours. Nous répondons toujours aux messages des nageurs et des parents."],
+        ],
+        'Entraînements et absences' => [
+            ["Combien d'entraînements par semaine pour mon enfant ?", "Cela dépend de son groupe et de son âge : voyez les créneaux sur « Groupes et horaires », et parlez-en avec l'entraîneur. Ensuite, indiquez ses jours d'entraînement dans votre espace adhérent (« Mes présences / absences ») : seules ces séances vous seront demandées."],
+            ["Comment prévenir d'une absence ?", "Dans votre espace adhérent, « Mes présences / absences » : un clic sur « Absent » pour une séance, ou « Absent sur une période » pour des vacances ou une blessure. L'entraîneur le voit tout de suite."],
+            ["Puis-je regarder l'entraînement ?", "Cela dépend des règles de la piscine et du groupe : demandez à l'entraîneur. Si vous restez, soyez un spectateur discret, sans consignes depuis le bord du bassin."],
+        ],
+        'Groupes' => [
+            ["Qui décide du groupe de mon enfant ?", "Les entraîneurs, selon l'âge, le niveau, la motivation et l'assiduité, en lien avec le parcours du nageur, et en accord avec les parents et le nageur."],
+            ["Quand un changement de groupe peut-il avoir lieu ?", "En général en début de saison, et souvent en cours d'année : quand le nageur est prêt (par exemple aux vacances), ou quand il n'est pas assidu, pas investi ou perturbe le déroulement des séances."],
+            ["Mon enfant voudrait changer de groupe (horaires, copains…).", "Parlez-en à l'entraîneur. La décision reste sportive : un groupe trop fort ou trop facile ne l'aide pas à progresser."],
+        ],
+        'Responsabilités' => [
+            ["Qui est responsable de mon enfant, et à quel moment ?", "L'entraîneur est responsable pendant la séance, sur le bassin. Avant et après, dans le hall, les vestiaires ou le parking, c'est vous. Pour les plus jeunes, accompagnez votre enfant et vérifiez que l'entraîneur est présent."],
+            ["Mon enfant peut-il rentrer seul après l'entraînement ?", "Ce sont les parents qui sont responsables de leur enfant avant et après la séance : c'est donc à vous de décider s'il peut rentrer seul, et de l'organiser."],
+            ["Que font le club, l'entraîneur et les parents ?", "Le club organise (créneaux, licences, compétitions, encadrement). L'entraîneur entraîne et prépare les compétitions : c'est la partie sportive. Les parents accompagnent, préviennent des absences, répondent aux convocations et soutiennent leur enfant."],
+        ],
+        'Compétitions et déplacements' => [
+            ["Comment fonctionne le covoiturage pour les compétitions ?", "Dans « Mes compétitions », pour chaque convocation, indiquez votre déplacement : « Nous cherchons une place en voiture », « Nous participons au covoiturage » (avec le nombre de places), « Nous partons seuls ou avec… » ou « Nous nous rendons directement sur place ». Une famille qui a de la place clique sur « Je l'emmène » : vous êtes prévenu."],
+            ["Mon numéro de téléphone est-il visible ?", "Seulement si vous l'acceptez, et uniquement par les familles des nageurs de votre voiture et par l'encadrement."],
+            ["Personne ne peut emmener mon enfant : que faire ?", "Trois jours avant la compétition, les familles qui ont une voiture reçoivent un rappel. Si rien ne se débloque, prévenez l'entraîneur."],
+            ["Un adulte du club peut-il transporter mon enfant ?", "Selon la charte de la FFN, un nageur n'est pas seul en voiture avec un adulte sans l'autorisation écrite et nominative de ses parents."],
+            ["Que dire après une mauvaise course ?", "Pas grand-chose ! Laissez-le parler en premier, écoutez, félicitez l'effort. Une question ouverte aide : « Qu'est-ce que tu as ressenti ? ». L'analyse technique, c'est le rôle de l'entraîneur, plus tard."],
+            ["Mon enfant est très stressé avant les compétitions.", "Restez calme vous-même : il copie souvent votre état d'esprit. Préparez le sac la veille, partez tôt, ne parlez pas de temps à faire. Prévenez l'entraîneur : il a l'habitude et saura l'aider."],
+        ],
+        'Stages' => [
+            ["Comment se passent les stages ?", "Les stages sont proposés pendant les vacances à certains groupes. L'inscription se fait auprès de l'entraîneur ; une participation financière peut être demandée selon le type de stage."],
+            ["Un stage avec nuitée : quelles règles ?", "D'après la charte de la FFN : au moins deux adultes encadrent ; les chambres sont partagées entre jeunes du même sexe et d'âge proche ; un adulte ne partage une chambre avec des enfants qu'avec l'autorisation des parents."],
+        ],
+        'Bien-être et sécurité' => [
+            ["Mon enfant n'a plus envie de venir.", "Écoutez sans juger et posez des questions ouvertes : fatigue, copains, école, peur de la compétition ? Parlez-en ensuite avec l'entraîneur. Une baisse de motivation est fréquente et souvent passagère."],
+            ["Faut-il un régime ou des compléments ?", "Pour un enfant, des repas équilibrés et réguliers, une gourde à chaque séance et un bon sommeil suffisent dans la grande majorité des cas. Pour toute question de santé, parlez-en à votre médecin."],
+            ["Puis-je filmer ou prendre des photos ?", "Votre enfant, oui, avec discrétion. Les autres enfants, seulement avec l'accord de leurs parents et du club. Jamais aux vestiaires. Et prévenez les enfants si vous filmez."],
+            ["À qui parler si une situation me paraît anormale ?", "Comportement inadapté d'un adulte, harcèlement, changement brutal du comportement de votre enfant : parlez-en tout de suite à l'entraîneur ou à un dirigeant du club. La charte de la FFN demande à chacun d'être vigilant."],
+        ],
+        'Désaccords' => [
+            ["Je ne suis pas d'accord avec l'entraîneur. Que faire ?", "Demandez un rendez-vous en dehors des séances (avant ou après, ou par la messagerie de votre espace). Évitez d'en parler devant votre enfant et pendant l'entraînement. Si le désaccord persiste, vous pouvez écrire au président du club en détaillant les éléments de votre désaccord."],
+            ["Je ne suis pas d'accord avec le fonctionnement du club ou de l'entraîneur. Que faire ?", "Écrivez au comité directeur en détaillant les éléments de votre désaccord, et surtout en précisant vos suggestions et les pistes d'amélioration que vous proposez. Un message clair, factuel et constructif permet au comité d'étudier la question et de vous répondre."],
+            ["Je suis à la fois parent et membre du club, et je ne suis pas d'accord avec les entraîneurs.", "Listez les éléments du désaccord et préparez un projet concret pour améliorer la situation, puis présentez-le au comité directeur. Gardez à l'esprit que la partie sportive (contenu des entraînements, groupes, engagements en compétition) relève de la compétence des entraîneurs. Pour enrichir votre projet, vous pouvez demander conseil et des pistes de solution à des entraîneurs d'autres clubs."],
+        ],
     ];
 @endphp
 
@@ -174,8 +206,16 @@
         {{-- FAQ --}}
         <section id="faq" class="mb-5" aria-labelledby="t-faq">
             <h2 id="t-faq" class="ea-section-title mt-0"><i class="fas fa-water me-2" aria-hidden="true"></i>Questions fréquentes des parents</h2>
-            @foreach ($faq as [$q, $a])
-                <details class="pa-faq"><summary>{{ $q }}</summary><p class="mb-0">{{ $a }}</p></details>
+            <nav class="pa-faq-themes mb-3" aria-label="Thèmes des questions">
+                @foreach (array_keys($faq) as $theme)
+                    <a href="#faq-{{ \Illuminate\Support\Str::slug($theme) }}">{{ $theme }}</a>
+                @endforeach
+            </nav>
+            @foreach ($faq as $theme => $questions)
+                <h3 id="faq-{{ \Illuminate\Support\Str::slug($theme) }}" class="pa-faq-theme">{{ $theme }}</h3>
+                @foreach ($questions as [$q, $a])
+                    <details class="pa-faq"><summary>{{ $q }}</summary><p class="mb-0">{{ $a }}</p></details>
+                @endforeach
             @endforeach
         </section>
 
@@ -241,6 +281,10 @@
     .pa-voiture { display: flex; gap: 1rem; align-items: flex-start; background: #12344d; background-image: linear-gradient(314deg, #12344d 85%, #efa525 85px); color: #fff; padding: 1.1rem 1.3rem; }
     .pa-voiture i { font-size: 1.8rem; color: #fff; }
     .pa-voiture h3 { color: #fff; font-size: 1.1rem; font-weight: 700; }
+    .pa-faq-themes { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .pa .pa-faq-themes a { padding: .3rem .75rem; border: 1px solid #12344d; color: #12344d; font-weight: 600; font-size: .88rem; text-decoration: none; }
+    .pa .pa-faq-themes a:hover, .pa .pa-faq-themes a:focus-visible { background: #12344d; color: #efa425; }
+    .pa-faq-theme { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #12344d; border-bottom: 2px solid #efa425; padding-bottom: .3rem; margin: 1.4rem 0 .7rem; scroll-margin-top: 90px; }
     .pa-faq { border: 1px solid #ddd; background: #fff; padding: .75rem 1rem; margin-bottom: .5rem; }
     .pa-faq summary { font-weight: 700; cursor: pointer; }
     .pa-faq[open] summary { margin-bottom: .45rem; }

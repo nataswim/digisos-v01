@@ -12,9 +12,24 @@
         .parcours-vues-boutons { border-radius: 0; padding: 0; background: #f5f5f5; border: 1px solid #ccc; }
         .parcours-vue { border-radius: 0; text-transform: uppercase; font-size: .85rem; letter-spacing: .03em; }
         .parcours-vue[aria-selected="true"] { background: #35434b; }
-        .parcours-parents { background: #12344d; background-image: linear-gradient(314deg, #12344d 80%, #efa525 80px); color: #fff; padding: 1.2rem 1.4rem; display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
-        .parcours-parents h2 { color: #fff; font-size: 1.25rem; margin: 0; }
-        .parcours-parents p { margin: 0; opacity: .9; }
+        /* Étapes P1 à P5 : même style que les sous-titres de la page « Le rôle des parents » (#efa425 sur #12344d) */
+        .parcours-etape-btn { background: #12344d; border: 3px solid #12344d; border-radius: 0; color: #efa425; }
+        .parcours-etape-btn .parcours-etape-nom { color: #efa425; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 800; }
+        .parcours-etape-btn .parcours-etape-public { color: rgba(255, 255, 255, .85); }
+        .parcours-etape-btn .parcours-num { background: #efa425; color: #12344d; border-radius: 0; }
+        .parcours-etape-btn:hover, .parcours-etape-btn:focus-visible { border-color: #efa425; transform: none; }
+        .parcours-etape-btn[aria-selected="true"] { background: #12344d; border-color: #efa425; box-shadow: 0 8px 18px -10px rgba(18, 52, 77, .8); }
+        .parcours-etape { border-top: 0; border-radius: 0; padding-top: 0; overflow: hidden; }
+        .parcours-etape-tete { background: #12344d; color: #fff; margin: 0 calc(-1 * clamp(1.1rem, 3vw, 2rem)) 1.5rem; padding: 1rem clamp(1.1rem, 3vw, 2rem); }
+        .parcours-etape-tete .parcours-h3 { color: #efa425; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 800; }
+        .parcours-etape-tete .parcours-kicker { color: rgba(255, 255, 255, .8); }
+        .parcours-etape-tete .parcours-intention { color: #fff; }
+        .parcours-etape-tete .parcours-num { background: #efa425; color: #12344d; border-radius: 0; }
+        .parcours-club { border-radius: 0; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .parcours-club > .parcours-h4, .parcours-club > p { grid-column: 1 / -1; }
+        .parcours-parents-lien { background: #12344d; background-image: linear-gradient(314deg, #12344d 80%, #efa525 80px); color: #fff; padding: 1.2rem 1.4rem; display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
+        .parcours-parents-lien h2 { color: #fff; font-size: 1.25rem; margin: 0; }
+        .parcours-parents-lien p { margin: 0; opacity: .9; }
     </style>
 @endpush
 
@@ -117,7 +132,7 @@
                     </header>
 
                     <div class="row g-4">
-                        <div class="col-lg-7">
+                        <div class="col-12">
                             <p class="parcours-texte">{{ $e['periode'] }}</p>
 
                             <ul class="parcours-idees">
@@ -180,7 +195,8 @@
                             @endif
                         </div>
 
-                        <div class="col-lg-5">
+                        {{-- « Au CNBB » en bas, pour lire d'abord l'étape puis les groupes du club --}}
+                        <div class="col-12">
                             <div class="parcours-club">
                                 <h4 class="parcours-h4 mb-3"><i class="fas fa-swimmer me-2" aria-hidden="true"></i>Au CNBB</h4>
                                 @forelse ($auClub as $g)
@@ -334,8 +350,8 @@
 
 {{-- Lien vers la page « Le rôle des parents » --}}
 <section class="container-xl my-4">
-    <div class="parcours-parents">
-        <i class="fas fa-people-roof fa-2x" aria-hidden="true" style="color: #efa525;"></i>
+    <div class="parcours-parents-lien">
+        <i class="fas fa-water fa-2x" aria-hidden="true" style="color: #fff;"></i>
         <div class="me-auto">
             <h2>Parents : quel est votre rôle ?</h2>
             <p>Des repères simples pour accompagner votre enfant, de l'entraînement à la compétition.</p>
