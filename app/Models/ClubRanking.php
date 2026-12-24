@@ -19,12 +19,12 @@ class ClubRanking extends Model
 
     protected $fillable = [
         'season', 'sex', 'pool', 'event', 'rank', 'last_name', 'first_name', 'birth_year',
-        'time_cs', 'location', 'swum_on', 'planning_swimmer_id', 'is_hidden',
+        'time_cs', 'location', 'swum_on', 'planning_swimmer_id', 'is_hidden', 'source', 'swim_performance_id', 'is_shadowed',
     ];
 
     protected $casts = [
         'season' => 'integer', 'pool' => 'integer', 'rank' => 'integer', 'birth_year' => 'integer',
-        'time_cs' => 'integer', 'swum_on' => 'date', 'is_hidden' => 'boolean',
+        'time_cs' => 'integer', 'swum_on' => 'date', 'is_hidden' => 'boolean', 'is_shadowed' => 'boolean',
     ];
 
     public function swimmer(): BelongsTo
@@ -32,9 +32,16 @@ class ClubRanking extends Model
         return $this->belongsTo(PlanningSwimmer::class, 'planning_swimmer_id');
     }
 
+    /** Lignes affichées : ni masquées (RGPD), ni remplacées par une performance plus rapide du site. */
     public function scopeVisible(Builder $query): Builder
     {
-        return $query->where('is_hidden', false);
+        return $query->where('is_hidden', false)->where('is_shadowed', false);
+    }
+
+    /** Ligne issue des performances du site (et non de l'import du ranking extraNat). */
+    public function isFromPerformances(): bool
+    {
+        return $this->source === 'performances';
     }
 
     /** Même nageur : nom, prénom et année de naissance. */

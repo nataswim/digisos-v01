@@ -113,7 +113,8 @@ class PerformanceAnalysisTest extends TestCase
             ->assertSee('Analyse des performances')->assertSee('Léo PROGRES')->assertSee('Inès STABLE')->assertSee('Polyvalence')->assertSee('Grille fictive')
             ->assertSee(route('club-rankings.profile', 'leo-progres-2010'))->assertDontSee(route('coach.performances.swimmer', $leo))
             ->assertDontSee('page Qualifiés')->getContent();
-        $this->assertStringNotContainsString('ranking-club/nageur/ines', $html);
+        // Depuis le 24/12/2026, les performances alimentent le ranking : Inès a aussi sa fiche publique
+        $this->assertStringContainsString('ranking-club/nageur/ines', $html);
         $this->get(route('committee.performances', ['saison' => '2026-2027', 'sexe' => 'F']))->assertOk()->assertSee('Inès STABLE')->assertDontSee('Léo PROGRES</a>', false);
         $this->get(route('committee.sport', ['saison' => '2026-2027']))->assertSee(route('committee.performances', ['saison' => '2026-2027']), false);
 

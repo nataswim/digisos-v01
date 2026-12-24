@@ -36,7 +36,7 @@
                                             <td class="fw-semibold text-nowrap">{{ R::seasonLabel($s->season) }}</td>
                                             <td>{{ R::SEXES[$s->sex] ?? $s->sex }}</td>
                                             <td>{{ $s->pool }} m</td>
-                                            <td class="text-end">{{ $s->total }}</td>
+                                            <td class="text-end">{{ $s->total }}@if ($s->from_performances)<br><span class="small text-primary" title="Temps issus des performances du site">dont {{ $s->from_performances }} perf.</span>@endif</td>
                                             <td class="text-end">{{ $s->swimmers }}</td>
                                             <td class="text-end text-nowrap">
                                                 <a href="{{ route('club-rankings.index', ['saison' => $s->season, 'sexe' => $s->sex, 'bassin' => $s->pool]) }}"
@@ -61,6 +61,13 @@
                         </div>
                         <p class="form-text mb-0 mt-2">Réimporter une saison, un sexe et un bassin remplace leur classement : pas de doublon.</p>
                     @endif
+                    <div class="border-top mt-3 pt-3">
+                        <p class="small mb-2"><i class="fas fa-link text-primary me-1" aria-hidden="true"></i><strong>Performances du site</strong> : les meilleurs temps validés en compétition ou meeting (import extraNat des performances, saisie des coachs) sont ajoutés au ranking automatiquement, s'ils manquent ou s'ils sont plus rapides. Les contre-la-montre à l'entraînement ne comptent pas.</p>
+                        <form method="POST" action="{{ route('admin.club-rankings.sync-performances') }}">
+                            @csrf
+                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-rotate me-1" aria-hidden="true"></i>Recalculer maintenant</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

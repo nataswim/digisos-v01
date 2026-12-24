@@ -25,9 +25,14 @@ class ClubRankingController extends Controller
         // Nombre de nageurs distincts calculé en PHP (concaténation SQL différente entre MySQL et SQLite)
         $swimmers = ClubRanking::select('season', 'sex', 'pool', 'last_name', 'first_name', 'birth_year')->distinct()->get()
             ->countBy(fn ($r) => "{$r->season}|{$r->sex}|{$r->pool}");
-        $scopes = ClubRanking::selectRaw('season, sex, pool, count(*) as total')
+        $fromPerf = ClubRanking::where('source', 'performances')->selectRaw('season, sex, pool, count(*) as total')
+            ->groupBy('season', 'sex', 'pool')->get()->mapWithKeys(fn ($r) => ["{$r->season}|{$r->sex}|{$r->pool}" => (int) $r->total]);
+        $scopes = ClubRanking::where('is_shadowed', false)->selectRaw('season, sex, pool, count(*) as total')
             ->groupBy('season', 'sex', 'pool')->orderByDesc('season')->orderBy('sex')->orderBy('pool')->get()
-            ->each(fn ($s) => $s->swimmers = $swimmers["{$s->season}|{$s->sex}|{$s->pool}"] ?? 0);
+            ->each(function ($s) use ($swimmers, $fromPerf) {
+                $s->swimmers = $swimmers["{$s->season}|{$s->sex}|{$s->pool}"] ?? 0;
+                $s->from_performances = $fromPerf["{$s->season}|{$s->sex}|{$s->pool}"] ?? 0;
+            });
 
         $hidden = ClubRanking::where('is_hidden', true)
             ->selectRaw('last_name, first_name, birth_year, count(*) as total')
@@ -85,12 +90,22 @@ class ClubRankingController extends Controller
             'pool' => ['nullable', Rule::in(array_keys(ClubRanking::POOLS))],
         ]);
 
-        $deleted = ClubRanking::where('season', $data['season'])
+        // Lignes du ranking extraNat seulement : celles issues des performances suivent les performances
+        $deleted = ClubRanking::where('source', 'ffn')->where('season', $data['season'])
             ->when($data['sex'] ?? null, fn ($q, $s) => $q->where('sex', $s))
             ->when($data['pool'] ?? null, fn ($q, $p) => $q->where('pool', $p))
             ->delete();
+        app(\App\Services\PerformanceRankingSync::class)->run();
 
-        return back()->with('success', "{$deleted} ligne(s) supprimée(s).");
+        return back()->with('success', "{$deleted} ligne(s) du ranking extraNat supprimée(s). Les temps issus des performances du site restent affichés.");
+    }
+
+    /** Recalcule les lignes du ranking issues des performances du site (aussi fait automatiquement). */
+    public function syncPerformances(): RedirectResponse
+    {
+        $r = app(\App\Services\PerformanceRankingSync::class)->run();
+
+        return back()->with('success', "Ranking mis à jour depuis les performances : {$r['added']} temps ajouté(s), dont {$r['shadowed']} plus rapide(s) que le ranking extraNat.");
     }
 
     /** Masquer ou réafficher un nageur sur toutes les saisons. */

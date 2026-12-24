@@ -838,6 +838,7 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->prefix('admin')->na
         Route::get('importer', 'create')->name('create');
         Route::post('importer', 'store')->middleware('throttle:30,1')->name('store');
         Route::delete('saison', 'destroy')->name('destroy');
+        Route::post('performances', 'syncPerformances')->middleware('throttle:10,1')->name('sync-performances');
         Route::patch('nageur', 'visibility')->name('visibility');
         Route::get('fiche', 'editProfile')->name('profile.edit');
         Route::post('fiche', 'updateProfile')->middleware('throttle:30,1')->name('profile.update');

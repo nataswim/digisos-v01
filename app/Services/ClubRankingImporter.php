@@ -44,7 +44,7 @@ class ClubRankingImporter
                     'rows' => $mine->count(),
                     'events' => $mine->pluck('event')->unique()->count(),
                     'swimmers' => $mine->map(fn ($r) => self::key($r['last_name'], $r['first_name'], $r['birth_year']))->unique()->count(),
-                    'existing' => ClubRanking::where('season', $scope['season'])->where('sex', $scope['sex'])->where('pool', $scope['pool'])->count(),
+                    'existing' => ClubRanking::where('source', 'ffn')->where('season', $scope['season'])->where('sex', $scope['sex'])->where('pool', $scope['pool'])->count(),
                 ];
             })->all(),
             'linked' => $rows->map(fn ($r) => self::key($r['last_name'], $r['first_name'], $r['birth_year']))
@@ -62,9 +62,10 @@ class ClubRankingImporter
             ->map(fn ($r) => self::key($r->last_name, $r->first_name, $r->birth_year))->flip();
         $now = now();
 
-        return DB::transaction(function () use ($parsed, $index, $hidden, $now) {
+        $count = DB::transaction(function () use ($parsed, $index, $hidden, $now) {
+            // Seules les lignes extraNat sont remplacées ; celles issues des performances sont recalculées ensuite
             foreach ($parsed['scopes'] as $scope) {
-                ClubRanking::where('season', $scope['season'])->where('sex', $scope['sex'])->where('pool', $scope['pool'])->delete();
+                ClubRanking::where('source', 'ffn')->where('season', $scope['season'])->where('sex', $scope['sex'])->where('pool', $scope['pool'])->delete();
             }
 
             $insert = collect($parsed['rows'])->map(function ($r) use ($index, $hidden, $now) {
@@ -84,5 +85,10 @@ class ClubRankingImporter
 
             return $insert->count();
         });
+
+        // Les performances du site plus rapides (ou absentes du ranking) sont ajoutées
+        app(PerformanceRankingSync::class)->run();
+
+        return $count;
     }
 }

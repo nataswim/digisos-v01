@@ -54,6 +54,13 @@ class SwimPerformance extends Model
 
     protected $casts = ['performed_on' => 'date', 'pool' => 'integer', 'time_cs' => 'integer'];
 
+    /** Le ranking du club suit les performances : recalcul en fin de requête (App\Services\PerformanceRankingSync). */
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Services\PerformanceRankingSync::schedule());
+        static::deleted(fn () => \App\Services\PerformanceRankingSync::schedule());
+    }
+
     public function swimmer(): BelongsTo
     {
         return $this->belongsTo(PlanningSwimmer::class, 'planning_swimmer_id');
