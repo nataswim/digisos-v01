@@ -101,6 +101,19 @@ Route::get('/fonctionnalites',           [PublicController::class, 'features'])-
 Route::get('/mentions-legales',          [PublicController::class, 'legal'])->name('legal');
 Route::get('/politique-confidentialite', [PublicController::class, 'privacy'])->name('privacy');
 Route::get('/plans-inscription',         [PublicController::class, 'pricing'])->name('pricing');
+
+// Dossier d'inscription en ligne (public, sans compte obligatoire ; reprise par lien secret)
+Route::prefix('inscription/dossier')->name('registration.')->controller(\App\Http\Controllers\PublicRegistrationController::class)->group(function () {
+    Route::get('/', 'start')->name('start');
+    Route::post('/', 'create')->middleware('throttle:10,1,rg-create')->name('create');
+    Route::get('/{token}', 'show')->name('show');
+    Route::get('/{token}/pdf', 'download')->middleware('throttle:30,1,rg-pdf')->name('pdf');
+    Route::post('/{token}/terminer', 'finish')->middleware('throttle:10,1,rg-finish')->name('finish');
+    Route::post('/{token}/pieces', 'upload')->middleware('throttle:30,1,rg-upload')->name('upload');
+    Route::delete('/{token}/pieces/{file}', 'removeFile')->name('files.destroy');
+    Route::get('/{token}/{step}', 'step')->name('step');
+    Route::post('/{token}/{step}', 'save')->middleware('throttle:120,1,rg-save')->name('save');
+});
 Route::get('/contact',                   [PublicController::class, 'contact'])->name('contact');
 Route::post('/contact',                  [PublicController::class, 'contactSend'])->middleware('throttle:5,1')->name('contact.send');
 Route::get('/revue-de-presse',           [PublicController::class, 'press'])->name('press');

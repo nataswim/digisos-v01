@@ -7,6 +7,7 @@
         ['lists.year', 'Par année de naissance', 'fa-cake-candles', ['saison' => $s]],
         ['lists.city', 'Par commune', 'fa-map-marker-alt', ['saison' => $s]],
         ['create', 'Nouvel adhérent', 'fa-user-plus', ['saison' => $s]],
+        ['registrations.index', 'Pré-inscriptions', 'fa-file-signature', []],
         ['import', 'Importer le tableau', 'fa-file-import', ['saison' => $s]],
         ['categories.index', 'Catégories et tarifs', 'fa-tags', []],
     ] as [$r, $label, $icon, $params])

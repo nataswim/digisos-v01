@@ -71,6 +71,9 @@
     <a href="#tarifs" class="btn btn-primary btn-lg">
         <i class="fas fa-euro-sign me-2" aria-hidden="true"></i>Voir les tarifs
     </a>
+    <a href="{{ route('registration.start') }}" class="btn btn-warning btn-lg fw-bold">
+        <i class="fas fa-file-signature me-2" aria-hidden="true"></i>Me pré-inscrire en ligne
+    </a>
     <a href="#dossier" class="btn btn-secondary btn-lg">
         <i class="fas fa-folder-open me-2" aria-hidden="true"></i>Préparer mon dossier
     </a>
@@ -215,6 +218,14 @@
             <h2 class="display-6 fw-bold mb-3">Votre dossier d'inscription</h2>
             <p class="lead text-muted">Les pièces à réunir pour un dossier complet</p>
         </header>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 p-3 mb-5" style="background:#12344d;color:#fff">
+            <div class="me-auto">
+                <strong style="color:#efa425;font-size:1.15rem">Nouveau : la pré-inscription en ligne</strong><br>
+                Pré-inscrivez-vous sur ordinateur ou téléphone, téléchargez la fiche remplie, signez-la et déposez-la au club avec le règlement. Remise famille calculée automatiquement.
+            </div>
+            <a href="{{ route('registration.start') }}" class="btn btn-warning fw-bold">Me pré-inscrire en ligne</a>
+        </div>
 
         <div class="row g-4 g-lg-5">
             <div class="col-lg-7">

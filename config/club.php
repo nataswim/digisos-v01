@@ -58,4 +58,17 @@ return [
     | (présents + pouvoirs). 0.5 = « plus de la moitié ». À adapter aux statuts.
     */
     'committee_quorum' => 0.5,
+
+    /*
+    | Dossier d'inscription en ligne : coordonnées bancaires affichées pour le virement.
+    | À renseigner dans le .env du serveur (jamais dans le dépôt public) : CLUB_BANK_NAME, CLUB_IBAN, CLUB_BIC.
+    */
+    'registration' => [
+        'bank' => env('CLUB_BANK_NAME'),
+        'iban' => env('CLUB_IBAN'),
+        'bic' => env('CLUB_BIC'),
+        'address' => '40 Boulevard de la République - 79300 Bressuire',
+        'email' => env('CLUB_REGISTRATION_EMAIL', 'cnbb079@gmail.com'),
+        'deposit' => "Boîte aux lettres du club, derrière l'abribus en bas de Cœur d'O, ou remise à un entraîneur",
+    ],
 ];

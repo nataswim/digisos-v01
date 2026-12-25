@@ -33,6 +33,17 @@ Route::prefix('adherents')->name('members.')->group(function () {
     Route::patch('reglements/{payment}', [MembershipPaymentController::class, 'update'])->name('payments.update');
     Route::delete('reglements/{payment}', [MembershipPaymentController::class, 'destroy'])->name('payments.destroy');
 
+    // Dossiers d'inscription en ligne
+    Route::controller(\App\Http\Controllers\Admin\Members\RegistrationController::class)->prefix('dossiers-en-ligne')->name('registrations.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{registration}', 'show')->whereNumber('registration')->name('show');
+        Route::put('/{registration}', 'update')->whereNumber('registration')->name('update');
+        Route::post('/{registration}/enregistrer', 'import')->whereNumber('registration')->name('import');
+        Route::get('/{registration}/pdf', 'pdf')->whereNumber('registration')->name('pdf');
+        Route::get('/{registration}/pieces/{file}', 'file')->whereNumber('registration')->name('file');
+        Route::delete('/{registration}', 'destroy')->whereNumber('registration')->name('destroy');
+    });
+
     Route::get('/', [MemberController::class, 'index'])->name('index');
     Route::get('nouveau', [MemberController::class, 'create'])->name('create');
     Route::post('/', [MemberController::class, 'store'])->name('store');
