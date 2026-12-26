@@ -184,6 +184,7 @@
                             <i class="fas fa-book-medical me-1" aria-hidden="true"></i>Nouvel exercice dans la bibliothèque
                         </a>
                     </div>
+                    <script type="application/json" id="exercise-data">@json($exercises->groupBy(fn ($e) => $e->category ?: 'Autres')->map(fn ($l) => $l->map(fn ($e) => ['id' => $e->id, 'name' => $e->name, 'image' => $e->image])->values()))</script>
                     <template id="tpl-item">@include('coach.training._item', ['i' => '__I__', 'item' => ['sets' => 3]])</template>
                 @endif
             </div>
@@ -292,7 +293,7 @@
     .tr-field--sm select { min-width: 110px; }
     .tr-times { font-weight: 700; padding-bottom: .35rem; }
     .tr-remove { padding-bottom: .35rem; }
-    .tr-item-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
+    .tr-item-thumb { width: 84px; height: 84px; object-fit: contain; background: #F1F5F9; border-radius: 10px; }
     .tr-swimmers { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .25rem 1rem; max-height: 340px; overflow-y: auto; padding: .5rem; border: 1px solid #e2e8f0; border-radius: 10px; }
     .tr-actions { position: sticky; bottom: 0; padding: .75rem 0; background: linear-gradient(to top, #f8fafc 70%, rgba(248,250,252,0)); z-index: 5; }
     .training-form .card-header h2 { color: #0e1655; }
@@ -393,7 +394,7 @@
         if (btn.hasAttribute('data-add-item')) {
             var item = fromTemplate('tpl-item', { '__I__': cle() });
             form.querySelector('[data-items]').appendChild(item);
-            item.querySelector('select').focus();
+            item.querySelector('[data-exercise-cat]').focus();
         }
         totaux();
     });
@@ -405,14 +406,43 @@
         var u = e.target.value.trim(); pv.hidden = !u; if (u) pv.src = u;
     });
 
-    // ----- Vignette de l'exercice choisi -----
-    form.addEventListener('change', function (e) {
-        if (!e.target.matches('[data-exercise]')) return;
-        var opt = e.target.selectedOptions[0];
-        var img = e.target.closest('[data-item]').querySelector('[data-thumb]');
-        var src = opt ? opt.getAttribute('data-image') : '';
+    // ----- Exercice : catégorie, puis exercice ; vignette et lien vers la fiche -----
+    var exData = {};
+    try { exData = JSON.parse((document.getElementById('exercise-data') || {}).textContent || '{}'); } catch (err) {}
+    var exShow = @json(route('coach.exercises.show', ['exercise' => '__ID__']));
+    function majExercice(item) {
+        var sel = item.querySelector('[data-exercise]');
+        var opt = sel.selectedOptions[0];
+        var img = item.querySelector('[data-thumb]');
+        var src = opt && opt.value ? opt.getAttribute('data-image') : '';
         img.hidden = !src;
         if (src) img.src = src;
+        var lien = item.querySelector('[data-exercise-link]');
+        lien.hidden = !(opt && opt.value);
+        if (opt && opt.value) lien.href = exShow.replace('__ID__', opt.value);
+    }
+    form.addEventListener('change', function (e) {
+        var item = e.target.closest('[data-item]');
+        if (!item) return;
+        if (e.target.matches('[data-exercise-cat]')) {
+            var sel = item.querySelector('[data-exercise]');
+            var liste = exData[e.target.value] || [];
+            sel.innerHTML = '';
+            var vide = document.createElement('option');
+            vide.value = '';
+            vide.textContent = e.target.value ? 'Choisir un exercice…' : "Choisissez d'abord une catégorie";
+            sel.appendChild(vide);
+            liste.forEach(function (ex) {
+                var o = document.createElement('option');
+                o.value = ex.id; o.textContent = ex.name; o.setAttribute('data-image', ex.image || '');
+                sel.appendChild(o);
+            });
+            sel.disabled = !e.target.value;
+            majExercice(item);
+            if (e.target.value) sel.focus();
+            totaux();
+        }
+        if (e.target.matches('[data-exercise]')) majExercice(item);
     });
 
     // ----- Créneau du planning -----

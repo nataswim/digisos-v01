@@ -80,7 +80,7 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
     Route::get('seances/listes', [TrainingListController::class, 'edit'])->name('training-lists.edit');
     Route::put('seances/listes', [TrainingListController::class, 'update'])->name('training-lists.update');
     Route::resource('seances/exercices', TrainingExerciseController::class)
-        ->except(['show'])->parameters(['exercices' => 'exercise'])->names('exercises');
+        ->parameters(['exercices' => 'exercise'])->names('exercises');
     Route::patch('seances/{training}/publication', [TrainingSessionController::class, 'toggle'])->name('training.toggle');
     Route::post('seances/{training}/dupliquer', [TrainingSessionController::class, 'duplicate'])->name('training.duplicate');
     Route::resource('seances', TrainingSessionController::class)->parameters(['seances' => 'training'])->names('training');

@@ -24,11 +24,31 @@ class TrainingExercise extends Model
         return $query->where('is_active', true);
     }
 
+    /** Séances (PPG, maison) qui utilisent l'exercice, les plus récentes d'abord. */
+    public function sessions(): \Illuminate\Support\Collection
+    {
+        return TrainingSession::whereIn('type', ['ppg', 'maison'])->orderByDesc('session_date')->get()
+            ->filter(fn ($s) => collect($s->content['items'] ?? [])->contains('exercise_id', $this->id))
+            ->values();
+    }
+
     /** Nombre de séances qui utilisent l'exercice. */
     public function usageCount(): int
     {
-        return TrainingSession::whereIn('type', ['ppg', 'maison'])->get(['content'])
-            ->filter(fn ($s) => collect($s->content['items'] ?? [])->contains('exercise_id', $this->id))
-            ->count();
+        return $this->sessions()->count();
+    }
+
+    /** Adresse à intégrer pour une vidéo YouTube ou Vimeo, sinon null (simple lien). */
+    public function embedUrl(): ?string
+    {
+        $url = (string) $this->video_url;
+        if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $url, $m)) {
+            return "https://www.youtube-nocookie.com/embed/{$m[1]}";
+        }
+        if (preg_match('~vimeo\.com/(?:video/)?(\d+)~', $url, $m)) {
+            return "https://player.vimeo.com/video/{$m[1]}";
+        }
+
+        return null;
     }
 }

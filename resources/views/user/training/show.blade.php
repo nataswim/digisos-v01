@@ -49,8 +49,8 @@
                                         @endforeach
                                     </div>
                                 </fieldset>
-                                <label for="c-{{ $sw->id }}" class="visually-hidden">Commentaire pour le coach</label>
-                                <input type="text" id="c-{{ $sw->id }}" name="comment" maxlength="500" class="form-control form-control-sm mb-2" value="{{ $done?->comment }}" placeholder="Un mot pour le coach (facultatif)">
+                                <label for="c-{{ $sw->id }}" class="small fw-semibold mb-1">Ressenti, difficulté, suggestion… <span class="fw-normal text-muted">(facultatif, lu par le coach)</span></label>
+                                <textarea id="c-{{ $sw->id }}" name="comment" maxlength="500" rows="2" class="form-control form-control-sm mb-2" placeholder="Ex. : exercice 3 trop dur, gêne à l'épaule, j'ai aimé le gainage, envie de plus de cardio…">{{ $done?->comment }}</textarea>
                                 <div class="d-flex flex-wrap gap-2">
                                     <button class="btn btn-success btn-sm"><i class="fas fa-check me-1" aria-hidden="true"></i>{{ $done ? 'Mettre à jour' : 'Séance faite' }}</button>
                                 </div>

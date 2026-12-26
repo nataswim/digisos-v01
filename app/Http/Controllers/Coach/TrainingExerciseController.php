@@ -33,6 +33,22 @@ class TrainingExerciseController extends Controller
         ]);
     }
 
+    /** Fiche d'un exercice : image entière, description, posture, vidéo, séances qui l'utilisent. */
+    public function show(TrainingExercise $exercise): View
+    {
+        $siblings = TrainingExercise::where('category', $exercise->category)->orderByDesc('is_active')->orderBy('name')->get(['id', 'name']);
+        $pos = $siblings->search(fn ($e) => $e->id === $exercise->id);
+
+        return view('coach.training.exercises.show', [
+            'exercise' => $exercise,
+            'sessions' => $exercise->sessions(),
+            'previous' => $pos > 0 ? $siblings[$pos - 1] : null,
+            'next' => $siblings[$pos + 1] ?? null,
+            'position' => $pos + 1,
+            'count' => $siblings->count(),
+        ]);
+    }
+
     public function create(): View
     {
         return view('coach.training.exercises.form', ['exercise' => new TrainingExercise(['is_active' => true]), 'categories' => TrainingList::labels('categories')]);
@@ -54,7 +70,7 @@ class TrainingExerciseController extends Controller
     {
         $exercise->update($this->validated($request));
 
-        return redirect()->route('coach.exercises.index')->with('success', "Exercice « {$exercise->name} » mis à jour.");
+        return redirect()->route('coach.exercises.show', $exercise)->with('success', "Exercice « {$exercise->name} » mis à jour.");
     }
 
     /** Un exercice utilisé dans des séances est seulement désactivé, pour ne pas casser ces séances. */

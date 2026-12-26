@@ -37,20 +37,23 @@
             @foreach ($exercises as $exercise)
                 <div class="col-sm-6 col-lg-4 col-xl-3">
                     <div class="card border-0 shadow-sm h-100 {{ $exercise->is_active ? '' : 'opacity-50' }}">
-                        @if ($exercise->image)
-                            <img src="{{ $exercise->image }}" alt="" class="card-img-top" style="height: 160px; object-fit: cover" loading="lazy">
-                        @else
-                            <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height: 160px" aria-hidden="true"><i class="fas fa-dumbbell fa-2x"></i></div>
-                        @endif
+                        <a href="{{ route('coach.exercises.show', $exercise) }}" class="ex-thumb" tabindex="-1" aria-hidden="true">
+                            @if ($exercise->image)
+                                <img src="{{ $exercise->image }}" alt="" loading="lazy">
+                            @else
+                                <i class="fas fa-dumbbell fa-2x"></i>
+                            @endif
+                        </a>
                         <div class="card-body d-flex flex-column">
-                            <h2 class="h6 fw-bold mb-1">{{ $exercise->name }}</h2>
+                            <h2 class="h6 fw-bold mb-1"><a href="{{ route('coach.exercises.show', $exercise) }}" class="text-reset text-decoration-none">{{ $exercise->name }}</a></h2>
                             <div class="mb-2">
                                 @if ($exercise->category)<span class="badge bg-light text-dark border">{{ $exercise->category }}</span>@endif
                                 @unless ($exercise->is_active)<span class="badge bg-secondary">Désactivé</span>@endunless
                             </div>
                             <p class="small text-muted flex-grow-1">{{ \Illuminate\Support\Str::limit($exercise->description, 90) }}</p>
                             <div class="d-flex gap-1">
-                                <a href="{{ route('coach.exercises.edit', $exercise) }}" class="btn btn-sm btn-outline-primary flex-grow-1">Modifier<span class="visually-hidden"> {{ $exercise->name }}</span></a>
+                                <a href="{{ route('coach.exercises.show', $exercise) }}" class="btn btn-sm btn-primary flex-grow-1">Voir<span class="visually-hidden"> {{ $exercise->name }}</span></a>
+                                <a href="{{ route('coach.exercises.edit', $exercise) }}" class="btn btn-sm btn-outline-primary">Modifier<span class="visually-hidden"> {{ $exercise->name }}</span></a>
                                 <form method="POST" action="{{ route('coach.exercises.destroy', $exercise) }}" onsubmit="return confirm('Supprimer cet exercice ?')">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">Supprimer {{ $exercise->name }}</span></button>
@@ -65,3 +68,11 @@
     @endif
 </div>
 @endsection
+
+@push('styles')
+<style>
+    /* Images de tailles différentes : affichées entières, centrées, dans un cadre de hauteur fixe */
+    .ex-thumb { display: flex; align-items: center; justify-content: center; height: 190px; padding: .5rem; background: #F1F5F9; color: #90a1b9; border-radius: .375rem .375rem 0 0; }
+    .ex-thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+</style>
+@endpush

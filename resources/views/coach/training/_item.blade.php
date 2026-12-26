@@ -4,18 +4,30 @@
     <div class="card-body">
         <div class="d-flex flex-wrap gap-3 align-items-start">
             <img src="{{ $current?->image }}" alt="" class="tr-item-thumb" data-thumb @if (! $current?->image) hidden @endif>
-            <div class="flex-grow-1" style="min-width: 220px">
-                <label class="form-label small mb-0 fw-semibold" for="{{ $id }}-ex">Exercice</label>
-                <select id="{{ $id }}-ex" name="{{ $n }}[exercise_id]" class="form-select" data-exercise>
-                    <option value="">Choisir dans la bibliothèque…</option>
-                    @foreach ($exercises->groupBy(fn ($e) => $e->category ?: 'Autres') as $categorie => $liste)
-                        <optgroup label="{{ $categorie }}">
-                            @foreach ($liste as $exercise)
-                                <option value="{{ $exercise->id }}" data-image="{{ $exercise->image }}" @selected(($item['exercise_id'] ?? null) == $exercise->id)>{{ $exercise->name }}</option>
-                            @endforeach
-                        </optgroup>
-                    @endforeach
-                </select>
+            @php
+                $parCategorie = $exercises->groupBy(fn ($e) => $e->category ?: 'Autres');
+                $cat = $current ? ($current->category ?: 'Autres') : null;
+            @endphp
+            <div class="flex-grow-1 row g-2" style="min-width: 260px">
+                <div class="col-sm-5">
+                    <label class="form-label small mb-0 fw-semibold" for="{{ $id }}-cat">1. Catégorie</label>
+                    <select id="{{ $id }}-cat" class="form-select" data-exercise-cat>
+                        <option value="">Choisir une catégorie…</option>
+                        @foreach ($parCategorie as $categorie => $liste)
+                            <option value="{{ $categorie }}" @selected($cat === $categorie)>{{ $categorie }} ({{ $liste->count() }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-sm-7">
+                    <label class="form-label small mb-0 fw-semibold" for="{{ $id }}-ex">2. Exercice</label>
+                    <select id="{{ $id }}-ex" name="{{ $n }}[exercise_id]" class="form-select" data-exercise @disabled(! $cat)>
+                        <option value="">{{ $cat ? 'Choisir un exercice…' : "Choisissez d'abord une catégorie" }}</option>
+                        @foreach ($cat ? $parCategorie[$cat] : [] as $exercise)
+                            <option value="{{ $exercise->id }}" data-image="{{ $exercise->image }}" @selected(($item['exercise_id'] ?? null) == $exercise->id)>{{ $exercise->name }}</option>
+                        @endforeach
+                    </select>
+                    <a href="{{ $current ? route('coach.exercises.show', $current) : '#' }}" target="_blank" rel="noopener" class="small" data-exercise-link @if (! $current) hidden @endif><i class="fas fa-eye me-1" aria-hidden="true"></i>Voir la fiche de l'exercice<span class="visually-hidden"> (nouvel onglet)</span></a>
+                </div>
             </div>
             <div class="d-flex gap-1 ms-auto">
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-move="-1" title="Monter"><i class="fas fa-arrow-up" aria-hidden="true"></i><span class="visually-hidden">Monter l'exercice</span></button>

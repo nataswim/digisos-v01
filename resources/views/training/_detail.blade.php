@@ -102,7 +102,7 @@
                 <div class="row g-0">
                     @if (! empty($step['image']))
                         <div class="col-sm-4 col-lg-3">
-                            <img src="{{ $step['image'] }}" alt="Illustration : {{ $step['title'] ?? 'étape ' . $loop->iteration }}" class="training-exercise-img" loading="lazy">
+                            <a href="{{ $step['image'] }}" data-zoom data-caption="{{ $step['title'] ?? 'Étape ' . $loop->iteration }}" class="h-100"><img src="{{ $step['image'] }}" alt="Illustration : {{ $step['title'] ?? 'étape ' . $loop->iteration }}" class="training-exercise-img" loading="lazy"></a>
                         </div>
                     @endif
                     <div class="{{ ! empty($step['image']) ? 'col-sm-8 col-lg-9' : 'col-12' }}">
@@ -138,45 +138,53 @@
 
         @forelse ($session->items() as $item)
             @php $exercise = $exercises->get($item['exercise_id']); @endphp
-            <section class="card border-0 shadow-sm mb-3 training-exercise">
-                <div class="row g-0">
-                    <div class="col-sm-4 col-lg-3">
-                        @if ($exercise?->image)
-                            <img src="{{ $exercise->image }}" alt="Illustration : {{ $exercise->name }}" class="training-exercise-img" loading="lazy">
-                        @else
-                            <div class="training-exercise-img training-exercise-img--empty" aria-hidden="true"><i class="fas fa-dumbbell fa-2x"></i></div>
-                        @endif
-                    </div>
-                    <div class="col-sm-8 col-lg-9">
-                        <div class="card-body">
-                            <h3 class="h5 fw-bold mb-1">
-                                <span class="training-step">{{ $loop->iteration }}</span>{{ $exercise?->name ?? 'Exercice supprimé' }}
-                            </h3>
-                            @if ($exercise?->category)<span class="badge bg-light text-dark border mb-2">{{ $exercise->category }}</span>@endif
+            <section class="card border-0 shadow-sm mb-4 training-exercise">
+                <div class="card-body pb-2">
+                    <h3 class="h5 fw-bold mb-1">
+                        <span class="training-step">{{ $loop->iteration }}</span>{{ $exercise?->name ?? 'Exercice supprimé' }}
+                    </h3>
+                    @if ($exercise?->category)<span class="badge bg-light text-dark border">{{ $exercise->category }}</span>@endif
+                </div>
 
-                            <ul class="list-unstyled training-effort mb-2">
-                                <li><i class="fas fa-repeat me-2" aria-hidden="true"></i><strong>{{ TS::effortLabel($item) }}</strong></li>
-                                @if (! empty($item['rest_sets']))<li><i class="fas fa-pause me-2" aria-hidden="true"></i>Repos entre les séries : <strong>{{ TS::formatSeconds($item['rest_sets']) }}</strong></li>@endif
-                                @if (! empty($item['rest_after']))<li><i class="fas fa-hourglass-half me-2" aria-hidden="true"></i>Repos avant l'exercice suivant : <strong>{{ TS::formatSeconds($item['rest_after']) }}</strong></li>@endif
-                                @if (! empty($item['load']))<li><i class="fas fa-weight-hanging me-2" aria-hidden="true"></i>Charge : <strong>{{ $item['load'] }}</strong></li>@endif
-                            </ul>
+                {{-- Ce qu'il faut faire : bande bien visible --}}
+                <ul class="training-band list-unstyled mb-0">
+                    <li><i class="fas fa-repeat" aria-hidden="true"></i><span><small>À faire</small><strong>{{ TS::effortLabel($item) }}</strong></span></li>
+                    @if (! empty($item['rest_sets']))<li><i class="fas fa-pause" aria-hidden="true"></i><span><small>Repos entre les séries</small><strong>{{ TS::formatSeconds($item['rest_sets']) }}</strong></span></li>@endif
+                    @if (! empty($item['rest_after']))<li><i class="fas fa-hourglass-half" aria-hidden="true"></i><span><small>Repos avant l'exercice suivant</small><strong>{{ TS::formatSeconds($item['rest_after']) }}</strong></span></li>@endif
+                    @if (! empty($item['load']))<li><i class="fas fa-weight-hanging" aria-hidden="true"></i><span><small>Charge</small><strong>{{ $item['load'] }}</strong></span></li>@endif
+                </ul>
 
-                            @if (! empty($item['note']))
-                                <p class="mb-2"><i class="fas fa-bullhorn me-2 text-primary" aria-hidden="true"></i>{{ $item['note'] }}</p>
-                            @endif
-                            @if ($exercise?->description)
-                                <p class="small mb-2">{{ $exercise->description }}</p>
-                            @endif
-                            @if ($exercise?->tips)
-                                <p class="small mb-2 training-tips"><i class="fas fa-lightbulb me-1" aria-hidden="true"></i><strong>Posture :</strong> {{ $exercise->tips }}</p>
-                            @endif
-                            @if ($exercise?->video_url)
-                                <a href="{{ $exercise->video_url }}" target="_blank" rel="noopener" class="small d-print-none">
-                                    <i class="fas fa-play-circle me-1" aria-hidden="true"></i>Voir la vidéo<span class="visually-hidden"> : {{ $exercise->name }} (nouvel onglet)</span>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
+                <div class="card-body">
+                    @if (! empty($item['note']))
+                        <p class="training-note mb-3"><i class="fas fa-bullhorn me-2" aria-hidden="true"></i><strong>Consigne du coach :</strong> {{ $item['note'] }}</p>
+                    @endif
+
+                    @if ($exercise?->image)
+                        <figure class="training-figure mb-3">
+                            <a href="{{ $exercise->image }}" data-zoom data-caption="{{ $exercise->name }}">
+                                <img src="{{ $exercise->image }}" alt="Illustration : {{ $exercise->name }}" loading="lazy">
+                            </a>
+                            <figcaption class="small text-muted d-print-none"><i class="fas fa-search-plus me-1" aria-hidden="true"></i>Touchez l'image pour l'agrandir</figcaption>
+                        </figure>
+                    @endif
+
+                    @if ($exercise?->description)
+                        <details class="training-more">
+                            <summary>Description de l'exercice</summary>
+                            <div style="white-space: pre-line">{{ $exercise->description }}</div>
+                        </details>
+                    @endif
+                    @if ($exercise?->tips)
+                        <details class="training-more">
+                            <summary>Posture et conseils</summary>
+                            <div style="white-space: pre-line">{{ $exercise->tips }}</div>
+                        </details>
+                    @endif
+                    @if ($exercise?->video_url)
+                        <a href="{{ $exercise->video_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary mt-2 d-print-none">
+                            <i class="fas fa-play-circle me-1" aria-hidden="true"></i>Voir la vidéo<span class="visually-hidden"> : {{ $exercise->name }} (nouvel onglet)</span>
+                        </a>
+                    @endif
                 </div>
             </section>
         @empty
@@ -188,6 +196,8 @@
         @endif
     @endif
 </article>
+
+@include('training._zoom')
 
 @once
 @push('styles')
@@ -201,19 +211,41 @@
     .training-block .card-header { border-left: 5px solid var(--type-color); }
     .training-line-main { font-size: 1.05rem; }
     .training-zone { color: #fff; min-width: 2.2em; }
-    .training-exercise-img { width: 100%; height: 100%; min-height: 180px; max-height: 260px; object-fit: cover; border-radius: .5rem 0 0 .5rem; }
+    .training-exercise-img { width: 100%; height: 100%; min-height: 180px; max-height: 260px; object-fit: contain; background: #F1F5F9; border-radius: .5rem 0 0 .5rem; }
     .training-exercise-img--empty { display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #90a1b9; }
     .training-step { display: inline-flex; align-items: center; justify-content: center; width: 1.8em; height: 1.8em; margin-right: .5rem; border-radius: 50%; background: var(--type-color); color: #fff; font-size: .85rem; }
     .training-effort li { margin-bottom: .25rem; }
     .training-tips { background: #FBF6EC; border-radius: 8px; padding: .5rem .75rem; }
+    .training-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, max-content)); gap: .6rem 1.75rem; margin: 0; padding: .85rem 1.25rem; background: #35434b; color: #fff; }
+    .training-band li { display: flex; align-items: center; gap: .6rem; }
+    .training-band i { color: #efa425; font-size: 1.15rem; width: 1.2em; text-align: center; }
+    .training-band small { display: block; font-size: .75rem; color: #d6dde2; text-transform: uppercase; letter-spacing: .03em; }
+    .training-band strong { font-size: 1.15rem; }
+    .training-note { background: #F0F9FF; border-left: 4px solid var(--type-color); border-radius: 6px; padding: .6rem .85rem; }
+    .training-figure { text-align: center; }
+    .training-figure img { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border-radius: 8px; background: #F1F5F9; }
+    .training-figure figcaption { margin-top: .35rem; }
+    .training-more { border-top: 1px solid #e5e9ec; }
+    .training-more summary { list-style: none; cursor: pointer; padding: .7rem 0; font-weight: 700; color: #12344d; display: flex; align-items: center; justify-content: space-between; }
+    .training-more summary::-webkit-details-marker { display: none; }
+    .training-more summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; transition: transform .2s; color: #efa425; }
+    .training-more[open] summary::after { transform: rotate(180deg); }
+    .training-more > div { padding: 0 0 .85rem; }
     @media (max-width: 575.98px) {
         .training-exercise-img { border-radius: .5rem .5rem 0 0; max-height: 220px; }
+        .training-band { grid-template-columns: 1fr 1fr; gap: .6rem 1rem; padding: .75rem 1rem; }
+        .training-band strong { font-size: 1.05rem; }
+        .training-band small { font-size: .68rem; }
+        .training-figure img { max-height: 300px; }
     }
     @media print {
         nav, footer, .navbar, .shop-ticker, .d-print-none, .cookie-consent, .social-share, .skip-link { display: none !important; }
         body { background: #fff !important; }
         .training-sheet .card { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; }
         .training-exercise-img { max-height: 160px; }
+        .training-figure img { max-height: 200px; }
+        .training-band { background: #fff; color: #000; border: 1px solid #999; }
+        .training-band small { color: #333; }
         a[href]::after { content: none !important; }
     }
 </style>
