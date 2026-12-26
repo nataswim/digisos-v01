@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\PlanningSwimmer;
 use App\Models\TrainingCompletion;
+use App\Models\TrainingExercise;
 use App\Models\TrainingSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,16 +73,56 @@ class MemberTrainingController extends Controller
 
     public function show(Request $request, TrainingSession $training): View
     {
-        abort_unless(
-            $training->isPublished() && ! $training->isInternal()
-            && $training->swimmers()->linkedTo($request->user()->id)->exists(),
-            404
-        );
-        $training->load(['swimmers' => fn ($q) => $q->linkedTo($request->user()->id)]);
+        $this->authorizeView($request, $training);
 
         return view('user.training.show', [
             'session' => $training,
             'exercises' => $training->exercises(),
+            'completions' => TrainingCompletion::where('training_session_id', $training->id)
+                ->whereIn('planning_swimmer_id', $training->swimmers->pluck('id'))->get()->keyBy('planning_swimmer_id'),
+        ]);
+    }
+
+    /**
+     * Mode « Lancer la séance » (téléphone) : un exercice à la fois, minuteur des séries et des récupérations
+     * avec bip, puis « Séance faite » à la fin. Seulement pour les séances avec exercices (PPG, maison).
+     */
+    public function run(Request $request, TrainingSession $training): View|RedirectResponse
+    {
+        $this->authorizeView($request, $training);
+        if ($training->isSwim() || $training->hasSteps() || empty($training->items())) {
+            return redirect()->route('user.training.show', $training);
+        }
+        $exercises = $training->exercises();
+
+        // Programme à dérouler : un élément par exercice et par tour
+        $plan = [];
+        $rounds = max(1, (int) $training->rounds);
+        for ($tour = 1; $tour <= $rounds; $tour++) {
+            foreach ($training->items() as $item) {
+                $ex = $exercises->get($item['exercise_id'] ?? null);
+                $plan[] = [
+                    'name' => $ex?->name ?? 'Exercice',
+                    'image' => $ex?->image,
+                    'level' => $ex?->level,
+                    'note' => $item['note'] ?? null,
+                    'load' => $item['load'] ?? null,
+                    'sets' => max(1, (int) ($item['sets'] ?? 1)),
+                    'reps' => (int) ($item['reps'] ?? 0),
+                    'duration' => (int) ($item['duration'] ?? 0),
+                    'rest_sets' => (int) ($item['rest_sets'] ?? 0),
+                    'rest_after' => (int) ($item['rest_after'] ?? 0),
+                    'description' => TrainingExercise::lines($ex?->description),
+                    'tips' => TrainingExercise::lines($ex?->tips),
+                    'round' => $tour,
+                ];
+            }
+        }
+
+        return view('user.training.run', [
+            'session' => $training,
+            'plan' => $plan,
+            'rounds' => $rounds,
             'completions' => TrainingCompletion::where('training_session_id', $training->id)
                 ->whereIn('planning_swimmer_id', $training->swimmers->pluck('id'))->get()->keyBy('planning_swimmer_id'),
         ]);
@@ -106,7 +147,23 @@ class MemberTrainingController extends Controller
             ['user_id' => $request->user()->id, 'feeling' => $data['feeling'] ?? null, 'comment' => $data['comment'] ?? null, 'done_at' => now()]
         );
 
-        return back()->with('success', 'Bravo ' . $swimmer->first_name . ' ! Séance notée comme faite : le coach le voit.');
+        $message = 'Bravo ' . $swimmer->first_name . ' ! Séance notée comme faite : le coach le voit.';
+        if ($request->input('retour') === 'fiche') {
+            return redirect()->to(route('user.training.show', $training) . '#seance-faite')->with('success', $message);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /** Séance publiée, non interne, et visant un nageur du compte ; sinon 404. Charge les nageurs du compte. */
+    private function authorizeView(Request $request, TrainingSession $training): void
+    {
+        abort_unless(
+            $training->isPublished() && ! $training->isInternal()
+            && $training->swimmers()->linkedTo($request->user()->id)->exists(),
+            404
+        );
+        $training->load(['swimmers' => fn ($q) => $q->linkedTo($request->user()->id)]);
     }
 
     public function uncomplete(Request $request, TrainingSession $training, PlanningSwimmer $swimmer): RedirectResponse

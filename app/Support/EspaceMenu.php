@@ -221,6 +221,8 @@ class EspaceMenu
                     ['Tableau de bord coachs', 'fa-chalkboard-teacher', 'coach.dashboard', []],
                     ['Séances', 'fa-dumbbell', 'coach.training.index', []],
                     ["Bibliothèque d'exercices", 'fa-book-medical', 'coach.exercises.index', []],
+                    ['Modèles de séances', 'fa-clone', 'coach.templates.index', []],
+                    ['Ressentis des nageurs', 'fa-face-smile', 'coach.training.feedback', []],
                     ['Émargement', 'fa-clipboard-check', 'coach.presence.index', []],
                     ['Assiduité', 'fa-chart-column', 'coach.assiduity.index', []],
                     ['Suivi des nageurs', 'fa-clipboard-list', 'coach.notes.index', []],
@@ -340,6 +342,8 @@ class EspaceMenu
                     ['Nouvelle fiche école de natation', 'fa-children', 'coach.training.create', ['coach.training.create'], ['type' => 'ecole']],
                     ['Nouvelle fiche divers', 'fa-shapes', 'coach.training.create', ['coach.training.create'], ['type' => 'divers']],
                     ["Bibliothèque d'exercices", 'fa-book-medical', 'coach.exercises.index', ['coach.exercises.*']],
+                    ['Modèles de séances', 'fa-clone', 'coach.templates.index', ['coach.templates.*']],
+                    ['Ressentis des nageurs', 'fa-face-smile', 'coach.training.feedback', ['coach.training.feedback']],
                     ['Listes (nages, matériel…)', 'fa-list', 'coach.training-lists.edit', ['coach.training-lists.*']],
                 ]],
                 ['label' => 'Présences', 'icon' => 'fa-clipboard-check', 'links' => [

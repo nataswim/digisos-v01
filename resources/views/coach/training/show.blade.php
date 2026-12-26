@@ -10,6 +10,16 @@
         </a>
         <a href="{{ route('coach.training.edit', $session) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit me-1" aria-hidden="true"></i>Modifier</a>
         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1" aria-hidden="true"></i>Imprimer</button>
+        <details class="tr-tpl">
+            <summary class="btn btn-sm btn-outline-secondary"><i class="fas fa-clone me-1" aria-hidden="true"></i>Enregistrer comme modèle</summary>
+            <form method="POST" action="{{ route('coach.templates.store', $session) }}" class="d-flex gap-1 mt-1">
+                @csrf
+                <label for="tpl-title" class="visually-hidden">Nom du modèle</label>
+                <input type="text" id="tpl-title" name="title" maxlength="255" class="form-control form-control-sm" value="{{ $session->title }}">
+                <button class="btn btn-sm btn-primary">Enregistrer</button>
+            </form>
+        </details>
+        @push('styles')<style>.tr-tpl summary { list-style: none; } .tr-tpl summary::-webkit-details-marker { display: none; } .tr-tpl[open] { flex-basis: 100%; order: 10; }</style>@endpush
         <span class="badge fs-6 ms-auto {{ $session->isInternal() ? 'bg-dark' : ($session->isPublished() ? 'bg-success' : 'bg-secondary') }}">{{ $session->isInternal() ? 'Fiche coachs' : \App\Models\TrainingSession::STATUSES[$session->status] }}</span>
     </div>
 

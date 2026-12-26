@@ -9,12 +9,20 @@
             <a href="{{ route('user.training.index', ['semaine' => $session->session_date->copy()->startOfWeek()->toDateString()]) }}" class="btn btn-outline-primary btn-sm">
                 <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Mes entraînements
             </a>
-            <a href="{{ route('user.sessions.index') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-list-check me-1" aria-hidden="true"></i>Mes séances</a>
+            <a href="{{ route('user.sessions.index') }}" class="btn btn-danger btn-sm"><i class="fas fa-list-check me-1" aria-hidden="true"></i>Mes séances</a>
             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="fas fa-print me-1" aria-hidden="true"></i>Imprimer</button>
             @if ($session->swimmers->isNotEmpty())
                 <span class="small text-muted ms-auto">Pour : {{ $session->swimmers->map->full_name->join(', ') }}</span>
             @endif
         </div>
+
+        @if (! $session->isSwim() && ! $session->hasSteps() && ! empty($session->items()))
+            <a href="{{ route('user.training.run', $session) }}" class="btn btn-lg w-100 mb-4 d-print-none tr-run-btn">
+                <i class="fas fa-play me-2" aria-hidden="true"></i>Lancer la séance
+                <small class="d-block fw-normal">Un exercice à la fois, avec minuteur et bip</small>
+            </a>
+            @push('styles')<style>.tr-run-btn.btn { display: block; background: #12344d; color: #fff !important; font-weight: 800; border-radius: 12px; padding: .9rem 1rem; font-size: 1.25rem; } .tr-run-btn.btn:hover, .tr-run-btn.btn:focus { background: #0b2436; color: #efa425 !important; } .tr-run-btn small { display: block; color: #efa425; font-size: .85rem; font-weight: 500; }</style>@endpush
+        @endif
 
         @include('training._detail', ['session' => $session, 'exercises' => $exercises])
 

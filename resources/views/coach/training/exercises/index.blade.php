@@ -8,7 +8,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
         <div>
             <h1 class="h3 fw-bold mb-1">Bibliothèque d'exercices</h1>
-            <p class="text-muted mb-0">Exercices de PPG et de séances à la maison, réutilisables dans toutes les séances.</p>
+            <p class="text-muted mb-0">Exercices de PPG et de séances à la maison, réutilisables dans toutes les séances. Les derniers ajoutés apparaissent en premier.</p>
         </div>
         <a href="{{ route('coach.exercises.create') }}" class="btn btn-primary"><i class="fas fa-plus me-2" aria-hidden="true"></i>Nouvel exercice</a>
     </div>
@@ -26,12 +26,27 @@
                     @foreach ($categories as $c)<option value="{{ $c }}" @selected($category === $c)>{{ $c }}</option>@endforeach
                 </select>
             </div>
+            <div>
+                <label for="niveau" class="form-label small mb-1">Niveau</label>
+                <select id="niveau" name="niveau" class="form-select">
+                    <option value="">Tous</option>
+                    @foreach (\App\Models\TrainingExercise::LEVELS as $n => $l)<option value="{{ $n }}" @selected($level === $n)>{{ $n }} · {{ $l }}</option>@endforeach
+                </select>
+            </div>
+            <div>
+                <label for="materiel" class="form-label small mb-1">Matériel</label>
+                <select id="materiel" name="materiel" class="form-select">
+                    <option value="">Tout</option>
+                    @foreach ($equipmentList as $m)<option value="{{ $m }}" @selected($equipment === $m)>{{ $m }}</option>@endforeach
+                </select>
+            </div>
             <button class="btn btn-outline-primary">Filtrer</button>
+            @if ($search !== '' || $category || $level || $equipment !== '')<a href="{{ route('coach.exercises.index') }}" class="btn btn-link">Tout afficher</a>@endif
         </div>
     </form>
 
     @if ($exercises->isEmpty())
-        <div class="card border-0 shadow-sm"><div class="card-body text-center text-muted py-5">Aucun exercice{{ $search !== '' || $category ? ' pour ce filtre' : ' pour l\'instant' }}.</div></div>
+        <div class="card border-0 shadow-sm"><div class="card-body text-center text-muted py-5">Aucun exercice{{ $search !== '' || $category || $level || $equipment !== '' ? ' pour ce filtre' : ' pour l\'instant' }}.</div></div>
     @else
         <div class="row g-3">
             @foreach ($exercises as $exercise)
@@ -48,8 +63,10 @@
                             <h2 class="h6 fw-bold mb-1"><a href="{{ route('coach.exercises.show', $exercise) }}" class="text-reset text-decoration-none">{{ $exercise->name }}</a></h2>
                             <div class="mb-2">
                                 @if ($exercise->category)<span class="badge bg-light text-dark border">{{ $exercise->category }}</span>@endif
+                                @if ($exercise->level)@include('training._level', ['level' => $exercise->level, 'small' => true])@endif
                                 @unless ($exercise->is_active)<span class="badge bg-secondary">Désactivé</span>@endunless
                             </div>
+                            @if ($exercise->equipment)<p class="small mb-1"><i class="fas fa-toolbox me-1 text-muted" aria-hidden="true"></i>{{ implode(', ', $exercise->equipment) }}</p>@endif
                             <p class="small text-muted flex-grow-1">{{ \Illuminate\Support\Str::limit($exercise->description, 90) }}</p>
                             <div class="d-flex gap-1">
                                 <a href="{{ route('coach.exercises.show', $exercise) }}" class="btn btn-sm btn-primary flex-grow-1">Voir<span class="visually-hidden"> {{ $exercise->name }}</span></a>

@@ -12,7 +12,7 @@
     if ($interne && ! $steps) {
         $steps = [['title' => $ecole ? 'Accueil et échauffement' : '']];
     }
-    if ($type === 'natation' && ! $session->exists && ! old('content')) {
+    if ($type === 'natation' && ! $session->exists && ! old('content') && ! $blocks) {
         // Trame de départ : échauffement, corps de séance, retour au calme
         $kinds = $lists['blocks'];
         $blocks = [
@@ -47,6 +47,25 @@
             </div>
         @endif
     </div>
+
+    @if ($templates->isNotEmpty())
+        <form method="GET" action="{{ route('coach.training.create') }}" class="card border-0 shadow-sm mb-4">
+            <div class="card-body d-flex flex-wrap align-items-end gap-2">
+                <input type="hidden" name="type" value="{{ $type }}">
+                @if (request('creneau'))<input type="hidden" name="creneau" value="{{ request('creneau') }}">@endif
+                @if (request('date'))<input type="hidden" name="date" value="{{ request('date') }}">@endif
+                <div class="flex-grow-1">
+                    <label for="modele" class="form-label fw-semibold mb-1"><i class="fas fa-clone me-1" aria-hidden="true"></i>Partir d'un modèle</label>
+                    <select id="modele" name="modele" class="form-select">
+                        <option value="">Séance vierge</option>
+                        @foreach ($templates as $t)<option value="{{ $t->id }}" @selected((int) request('modele') === $t->id)>{{ $t->title }}</option>@endforeach
+                    </select>
+                </div>
+                <button class="btn btn-outline-primary">Utiliser ce modèle</button>
+                <a href="{{ route('coach.templates.index', ['type' => $type]) }}" class="btn btn-link">Gérer les modèles</a>
+            </div>
+        </form>
+    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
@@ -184,7 +203,7 @@
                             <i class="fas fa-book-medical me-1" aria-hidden="true"></i>Nouvel exercice dans la bibliothèque
                         </a>
                     </div>
-                    <script type="application/json" id="exercise-data">@json($exercises->groupBy(fn ($e) => $e->category ?: 'Autres')->map(fn ($l) => $l->map(fn ($e) => ['id' => $e->id, 'name' => $e->name, 'image' => $e->image])->values()))</script>
+                    <script type="application/json" id="exercise-data">@json($exercises->groupBy(fn ($e) => $e->category ?: 'Autres')->map(fn ($l) => $l->map(fn ($e) => ['id' => $e->id, 'name' => $e->name . ($e->level ? ' · niv. ' . $e->level : ''), 'image' => $e->image])->values()))</script>
                     <template id="tpl-item">@include('coach.training._item', ['i' => '__I__', 'item' => ['sets' => 3]])</template>
                 @endif
             </div>

@@ -18,6 +18,8 @@ use App\Http\Controllers\Coach\SwimRecordController;
 use App\Http\Controllers\Coach\TrainingExerciseController;
 use App\Http\Controllers\Coach\TrainingListController;
 use App\Http\Controllers\Coach\TrainingSessionController;
+use App\Http\Controllers\Coach\TrainingTemplateController;
+use App\Http\Controllers\Coach\TrainingFeedbackController;
 use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 
@@ -81,6 +83,11 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
     Route::put('seances/listes', [TrainingListController::class, 'update'])->name('training-lists.update');
     Route::resource('seances/exercices', TrainingExerciseController::class)
         ->parameters(['exercices' => 'exercise'])->names('exercises');
+    Route::get('seances/modeles', [TrainingTemplateController::class, 'index'])->name('templates.index');
+    Route::put('seances/modeles/{template}', [TrainingTemplateController::class, 'update'])->name('templates.update');
+    Route::delete('seances/modeles/{template}', [TrainingTemplateController::class, 'destroy'])->name('templates.destroy');
+    Route::post('seances/{training}/modele', [TrainingTemplateController::class, 'store'])->name('templates.store');
+    Route::get('seances/ressentis', [TrainingFeedbackController::class, 'index'])->name('training.feedback');
     Route::patch('seances/{training}/publication', [TrainingSessionController::class, 'toggle'])->name('training.toggle');
     Route::post('seances/{training}/dupliquer', [TrainingSessionController::class, 'duplicate'])->name('training.duplicate');
     Route::resource('seances', TrainingSessionController::class)->parameters(['seances' => 'training'])->names('training');

@@ -18,18 +18,26 @@ class TrainingExerciseController extends Controller
     {
         $category = $request->query('categorie');
         $search = trim((string) $request->query('q', ''));
+        $level = in_array($request->integer('niveau'), array_keys(TrainingExercise::LEVELS), true) ? $request->integer('niveau') : null;
+        $equipment = trim((string) $request->query('materiel', ''));
 
+        // Les derniers exercices ajoutés en premier
         $exercises = TrainingExercise::query()
             ->when($category, fn ($q) => $q->where('category', $category))
+            ->when($level, fn ($q) => $q->where('level', $level))
+            ->when($equipment !== '', fn ($q) => $q->whereJsonContains('equipment', $equipment))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
-            ->orderByDesc('is_active')->orderBy('category')->orderBy('name')
+            ->latest('id')
             ->paginate(24)->withQueryString();
 
         return view('coach.training.exercises.index', [
             'exercises' => $exercises,
             'categories' => TrainingList::labels('categories'),
+            'equipmentList' => TrainingList::labels('exercise_equipment'),
             'category' => $category,
             'search' => $search,
+            'level' => $level,
+            'equipment' => $equipment,
         ]);
     }
 
@@ -51,7 +59,7 @@ class TrainingExerciseController extends Controller
 
     public function create(): View
     {
-        return view('coach.training.exercises.form', ['exercise' => new TrainingExercise(['is_active' => true]), 'categories' => TrainingList::labels('categories')]);
+        return view('coach.training.exercises.form', ['exercise' => new TrainingExercise(['is_active' => true]), 'categories' => TrainingList::labels('categories'), 'equipmentList' => TrainingList::labels('exercise_equipment')]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -63,7 +71,7 @@ class TrainingExerciseController extends Controller
 
     public function edit(TrainingExercise $exercise): View
     {
-        return view('coach.training.exercises.form', ['exercise' => $exercise, 'categories' => TrainingList::labels('categories')]);
+        return view('coach.training.exercises.form', ['exercise' => $exercise, 'categories' => TrainingList::labels('categories'), 'equipmentList' => TrainingList::labels('exercise_equipment')]);
     }
 
     public function update(Request $request, TrainingExercise $exercise): RedirectResponse
@@ -93,6 +101,9 @@ class TrainingExerciseController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:100'],
+            'level' => ['nullable', 'integer', 'between:1,5'],
+            'equipment' => ['nullable', 'array'],
+            'equipment.*' => ['string', 'max:100'],
             'image' => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/)#i'],
             'video_url' => ['nullable', 'url:http,https', 'max:500'],
             'description' => ['nullable', 'string', 'max:3000'],
@@ -100,6 +111,8 @@ class TrainingExerciseController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ], ['image.regex' => "L'image doit être choisie dans la médiathèque."]);
         $data['is_active'] = $request->boolean('is_active');
+        $data['equipment'] = array_values(array_filter($data['equipment'] ?? [])) ?: null;
+        $data['level'] = $data['level'] ?? null;
 
         return $data;
     }

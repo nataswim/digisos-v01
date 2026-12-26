@@ -76,9 +76,9 @@ class TrainingExercisePagesTest extends TestCase
         $session->swimmers()->attach($nageur->id);
 
         $this->actingAs($parent)->get("/user/entrainements/{$session->id}")->assertOk()
-            ->assertSee('training-band', false)->assertSee('3 séries × 30 s')->assertSee('Repos entre les séries')->assertSee('40 s')
+            ->assertSee('training-band', false)->assertSee('3 séries × 30 s')->assertSee('Récup')->assertSee('40 s')
             ->assertSee('href="/storage/media/pompes.png" data-zoom', false)
-            ->assertSee('<summary>Description de l\'exercice</summary>', false)->assertSee('<summary>Posture et conseils</summary>', false)
+            ->assertSee("Description de l'exercice")->assertSee('Posture et conseils')->assertSee('<li>Mains sous les épaules.</li>', false)
             ->assertSee('Consigne du coach')->assertSee('Ressenti, difficulté, suggestion')->assertDontSee('Un mot pour le coach');
     }
 }

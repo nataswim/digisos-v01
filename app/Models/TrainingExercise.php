@@ -10,9 +10,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class TrainingExercise extends Model
 {
-    protected $fillable = ['name', 'category', 'image', 'video_url', 'description', 'tips', 'is_active', 'created_by'];
+    /** Niveaux de 1 (très facile) à 5 (très difficile). */
+    public const LEVELS = [1 => 'Très facile', 2 => 'Facile', 3 => 'Moyen', 4 => 'Difficile', 5 => 'Très difficile'];
 
-    protected $casts = ['is_active' => 'boolean'];
+    protected $fillable = ['name', 'category', 'level', 'equipment', 'image', 'video_url', 'description', 'tips', 'is_active', 'created_by'];
+
+    protected $casts = ['is_active' => 'boolean', 'level' => 'integer', 'equipment' => 'array'];
+
+    /** « Niveau 3 · Moyen » */
+    public function getLevelLabelAttribute(): ?string
+    {
+        return $this->level ? 'Niveau ' . $this->level . ' · ' . self::LEVELS[$this->level] : null;
+    }
+
+    /** Lignes d'un texte (description, posture), pour un affichage en liste à puces. */
+    public static function lines(?string $text): array
+    {
+        return collect(preg_split('/\R+/', (string) $text))
+            ->map(fn ($l) => trim(preg_replace('/^\s*[-•*–]\s*/u', '', $l)))
+            ->filter()->values()->all();
+    }
 
     public function author(): BelongsTo
     {

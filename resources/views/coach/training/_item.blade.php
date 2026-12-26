@@ -23,7 +23,7 @@
                     <select id="{{ $id }}-ex" name="{{ $n }}[exercise_id]" class="form-select" data-exercise @disabled(! $cat)>
                         <option value="">{{ $cat ? 'Choisir un exercice…' : "Choisissez d'abord une catégorie" }}</option>
                         @foreach ($cat ? $parCategorie[$cat] : [] as $exercise)
-                            <option value="{{ $exercise->id }}" data-image="{{ $exercise->image }}" @selected(($item['exercise_id'] ?? null) == $exercise->id)>{{ $exercise->name }}</option>
+                            <option value="{{ $exercise->id }}" data-image="{{ $exercise->image }}" @selected(($item['exercise_id'] ?? null) == $exercise->id)>{{ $exercise->name }}{{ $exercise->level ? ' · niv. ' . $exercise->level : '' }}</option>
                         @endforeach
                     </select>
                     <a href="{{ $current ? route('coach.exercises.show', $current) : '#' }}" target="_blank" rel="noopener" class="small" data-exercise-link @if (! $current) hidden @endif><i class="fas fa-eye me-1" aria-hidden="true"></i>Voir la fiche de l'exercice<span class="visually-hidden"> (nouvel onglet)</span></a>

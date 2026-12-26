@@ -15,6 +15,7 @@ class TrainingList extends Model
         'equipment' => ['Matériel', 'Plaquettes, pull-buoy, élastique, tapis…'],
         'categories' => ["Catégories d'exercices (PPG / maison)", 'Gainage, haut du corps, mobilité…'],
         'school_equipment' => ['Matériel école de natation', 'Frites, cerceaux, tapis flottant…'],
+        'exercise_equipment' => ['Matériel des exercices (PPG / maison)', 'Sans matériel, tapis, élastique, haltères…'],
     ];
 
     protected $fillable = ['list', 'label', 'sort_order'];

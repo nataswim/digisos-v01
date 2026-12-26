@@ -26,10 +26,29 @@
                 <datalist id="liste-categories">@foreach ($categories as $c)<option value="{{ $c }}">@endforeach</datalist>
             </div>
 
+            <div class="col-md-4">
+                <label for="level" class="form-label fw-semibold">Niveau</label>
+                <select id="level" name="level" class="form-select">
+                    <option value="">Non précisé</option>
+                    @foreach (\App\Models\TrainingExercise::LEVELS as $n => $l)<option value="{{ $n }}" @selected((int) old('level', $exercise->level) === $n)>{{ $n }} · {{ $l }}</option>@endforeach
+                </select>
+            </div>
+            <div class="col-md-8">
+                <span class="form-label fw-semibold d-block">Matériel nécessaire</span>
+                @php $materiel = old('equipment', $exercise->equipment ?? []); @endphp
+                <div class="d-flex flex-wrap gap-2 mt-1">
+                    @foreach (collect($equipmentList)->merge($materiel)->unique() as $i => $m)
+                        <input type="checkbox" class="btn-check" name="equipment[]" id="eq-{{ $i }}" value="{{ $m }}" @checked(in_array($m, $materiel, true))>
+                        <label class="btn btn-sm btn-outline-secondary rounded-pill" for="eq-{{ $i }}">{{ $m }}</label>
+                    @endforeach
+                </div>
+                <div class="form-text">Liste modifiable dans <a href="{{ route('coach.training-lists.edit') }}">Listes</a>.</div>
+            </div>
+
             <div class="col-12">
                 <span class="form-label fw-semibold d-block mb-2">Image ou illustration</span>
                 <div class="d-flex flex-wrap gap-3 align-items-start">
-                    <img src="{{ $image }}" alt="" id="image-preview" class="rounded" style="width: 160px; height: 120px; object-fit: cover" @if (! $image) hidden @endif>
+                    <img src="{{ $image }}" alt="" id="image-preview" class="rounded" style="width: 160px; height: 120px; object-fit: contain; background: #F1F5F9" @if (! $image) hidden @endif>
                     <div class="flex-grow-1" style="min-width: 240px">
                         <div class="input-group">
                             <input type="text" id="image" name="image" maxlength="500" class="form-control" value="{{ $image }}" placeholder="Choisir une image…" aria-label="Image de l'exercice">

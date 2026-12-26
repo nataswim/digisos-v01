@@ -22,6 +22,8 @@
                 <div>
                     <h1 class="h3 fw-bold mb-1">{{ $exercise->name }}</h1>
                     @if ($exercise->category)<span class="badge bg-light text-dark border">{{ $exercise->category }}</span>@endif
+                    @include('training._level', ['level' => $exercise->level])
+                    @if ($exercise->equipment)<div class="small mt-1"><i class="fas fa-toolbox me-1 text-muted" aria-hidden="true"></i>Matériel : {{ implode(', ', $exercise->equipment) }}</div>@endif
                     @unless ($exercise->is_active)<span class="badge bg-secondary">Désactivé : n'est plus proposé dans les séances</span>@endunless
                 </div>
                 <a href="{{ route('coach.exercises.edit', $exercise) }}" class="btn btn-primary btn-sm"><i class="fas fa-pen me-1" aria-hidden="true"></i>Modifier</a>
@@ -42,16 +44,10 @@
         <div class="card-body">
             <div class="row g-4">
                 <div class="col-md-6">
-                    <h2 class="h6 fw-bold text-uppercase" style="color:#12344d">Description</h2>
-                    <p class="mb-0" style="white-space: pre-line">{{ $exercise->description ?: '—' }}</p>
+                    @include('training._text', ['title' => "Description de l'exercice", 'text' => $exercise->description, 'kind' => 'desc', 'open' => true])
                 </div>
                 <div class="col-md-6">
-                    <h2 class="h6 fw-bold text-uppercase" style="color:#12344d">Posture et conseils</h2>
-                    @if ($exercise->tips)
-                        <p class="mb-0 p-2 rounded" style="white-space: pre-line; background:#FBF6EC">{{ $exercise->tips }}</p>
-                    @else
-                        <p class="mb-0">—</p>
-                    @endif
+                    @include('training._text', ['title' => 'Posture et conseils', 'text' => $exercise->tips, 'kind' => 'tips', 'open' => true])
                 </div>
             </div>
 

@@ -9,6 +9,7 @@ use App\Models\PlanningSwimmer;
 use App\Models\TrainingExercise;
 use App\Models\TrainingList;
 use App\Models\TrainingSession;
+use App\Models\TrainingTemplate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -67,6 +68,13 @@ class TrainingSessionController extends Controller
                 default => ['items' => []],
             },
         ]);
+
+        // Pré-remplissage depuis un modèle du même type
+        if ($templateId = $request->integer('modele')) {
+            if ($template = TrainingTemplate::where('type', $type)->find($templateId)) {
+                $session->fill($template->only(['title', 'objective', 'equipment', 'instructions', 'rounds', 'content']));
+            }
+        }
 
         // Pré-remplissage depuis un créneau du planning
         if ($slotId = $request->integer('creneau')) {
@@ -166,6 +174,7 @@ class TrainingSessionController extends Controller
             'swimmers' => $swimmers,
             'slots' => PlanningSlot::with('group')->active()->whereHas('group', fn ($q) => $q->where('is_active', true))->chronological()->get(),
             'exercises' => TrainingExercise::active()->orderBy('category')->orderBy('name')->get(),
+            'templates' => $session->exists ? collect() : TrainingTemplate::where('type', $session->type)->orderBy('title')->get(['id', 'title']),
             'lists' => collect(array_keys(TrainingList::LISTS))->mapWithKeys(fn ($l) => [$l => TrainingList::labels($l)]),
             'selectedGroups' => $groupes = old('groups', $session->relationLoaded('groups') ? $session->groups->pluck('id')->all() : []),
             // Nouvelle séance depuis un créneau : nageurs du groupe cochés d'office
