@@ -21,9 +21,19 @@
                 <input type="text" id="name" name="name" required maxlength="255" class="form-control" value="{{ old('name', $exercise->name) }}" placeholder="Planche ventrale">
             </div>
             <div class="col-md-4">
+                @php $cat = old('category', $exercise->category); @endphp
                 <label for="category" class="form-label fw-semibold">Catégorie</label>
-                <input type="text" id="category" name="category" list="liste-categories" maxlength="100" class="form-control" value="{{ old('category', $exercise->category) }}">
-                <datalist id="liste-categories">@foreach ($categories as $c)<option value="{{ $c }}">@endforeach</datalist>
+                <select id="category" name="category" class="form-select" data-category>
+                    <option value="">Sans catégorie</option>
+                    @foreach ($categories as $c)<option value="{{ $c }}" @selected($cat === $c)>{{ $c }}</option>@endforeach
+                    <option value="__new__" @selected($cat === '__new__')>+ Ajouter une catégorie…</option>
+                </select>
+                <div class="mt-2" data-new-category @if ($cat !== '__new__') hidden @endif>
+                    <label for="new_category" class="visually-hidden">Nom de la nouvelle catégorie</label>
+                    <input type="text" id="new_category" name="new_category" maxlength="100" class="form-control @error('new_category') is-invalid @enderror" value="{{ old('new_category') }}" placeholder="Nom de la nouvelle catégorie">
+                    @error('new_category')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">Elle sera ajoutée à la liste des catégories.</div>
+                </div>
             </div>
 
             <div class="col-md-4">
@@ -90,6 +100,16 @@
 @endsection
 
 @push('scripts')
+<script>
+(function () {
+    var sel = document.querySelector('[data-category]'), bloc = document.querySelector('[data-new-category]');
+    if (!sel || !bloc) return;
+    sel.addEventListener('change', function () {
+        bloc.hidden = sel.value !== '__new__';
+        if (!bloc.hidden) bloc.querySelector('input').focus();
+    });
+})();
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var champ = document.getElementById('image'), apercu = document.getElementById('image-preview');

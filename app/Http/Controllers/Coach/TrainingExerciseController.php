@@ -32,7 +32,7 @@ class TrainingExerciseController extends Controller
 
         return view('coach.training.exercises.index', [
             'exercises' => $exercises,
-            'categories' => TrainingList::labels('categories'),
+            'categories' => $this->categories(),
             'equipmentList' => TrainingList::labels('exercise_equipment'),
             'category' => $category,
             'search' => $search,
@@ -59,7 +59,7 @@ class TrainingExerciseController extends Controller
 
     public function create(): View
     {
-        return view('coach.training.exercises.form', ['exercise' => new TrainingExercise(['is_active' => true]), 'categories' => TrainingList::labels('categories'), 'equipmentList' => TrainingList::labels('exercise_equipment')]);
+        return view('coach.training.exercises.form', ['exercise' => new TrainingExercise(['is_active' => true]), 'categories' => $this->categories(), 'equipmentList' => TrainingList::labels('exercise_equipment')]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -71,7 +71,7 @@ class TrainingExerciseController extends Controller
 
     public function edit(TrainingExercise $exercise): View
     {
-        return view('coach.training.exercises.form', ['exercise' => $exercise, 'categories' => TrainingList::labels('categories'), 'equipmentList' => TrainingList::labels('exercise_equipment')]);
+        return view('coach.training.exercises.form', ['exercise' => $exercise, 'categories' => $this->categories(), 'equipmentList' => TrainingList::labels('exercise_equipment')]);
     }
 
     public function update(Request $request, TrainingExercise $exercise): RedirectResponse
@@ -96,11 +96,20 @@ class TrainingExerciseController extends Controller
         return redirect()->route('coach.exercises.index')->with('success', "Exercice « {$exercise->name} » supprimé.");
     }
 
+    /** Catégories de la liste, plus celles déjà utilisées par des exercices. */
+    private function categories(): array
+    {
+        return collect(TrainingList::labels('categories'))
+            ->merge(TrainingExercise::whereNotNull('category')->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category'))
+            ->unique(fn ($c) => mb_strtolower($c))->values()->all();
+    }
+
     private function validated(Request $request): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:100'],
+            'new_category' => ['nullable', 'required_if:category,__new__', 'string', 'max:100'],
             'level' => ['nullable', 'integer', 'between:1,5'],
             'equipment' => ['nullable', 'array'],
             'equipment.*' => ['string', 'max:100'],
@@ -109,7 +118,21 @@ class TrainingExerciseController extends Controller
             'description' => ['nullable', 'string', 'max:3000'],
             'tips' => ['nullable', 'string', 'max:3000'],
             'is_active' => ['nullable', 'boolean'],
-        ], ['image.regex' => "L'image doit être choisie dans la médiathèque."]);
+        ], ['image.regex' => "L'image doit être choisie dans la médiathèque.", 'new_category.required_if' => 'Indiquez le nom de la nouvelle catégorie.']);
+
+        // Nouvelle catégorie : ajoutée à la liste des catégories (Séances → Listes)
+        if (($data['category'] ?? null) === '__new__') {
+            $data['category'] = mb_substr(trim($data['new_category']), 0, 100);
+        }
+        unset($data['new_category']);
+        if (filled($data['category'] ?? null)) {
+            $existing = collect(TrainingList::labels('categories'))->first(fn ($c) => mb_strtolower($c) === mb_strtolower($data['category']));
+            if ($existing) {
+                $data['category'] = $existing;
+            } else {
+                TrainingList::create(['list' => 'categories', 'label' => $data['category'], 'sort_order' => (int) TrainingList::where('list', 'categories')->max('sort_order') + 1]);
+            }
+        }
         $data['is_active'] = $request->boolean('is_active');
         $data['equipment'] = array_values(array_filter($data['equipment'] ?? [])) ?: null;
         $data['level'] = $data['level'] ?? null;

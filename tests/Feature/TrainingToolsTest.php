@@ -57,6 +57,29 @@ class TrainingToolsTest extends TestCase
         $this->get(route('coach.training-lists.edit'))->assertOk()->assertSee('Matériel des exercices (PPG / maison)');
     }
 
+    public function test_categorie_choisie_dans_la_liste_ou_ajoutee(): void
+    {
+        $coach = $this->user('coach');
+        \App\Models\TrainingList::replace('categories', ['Gainage', 'Jambes']);
+        TrainingExercise::create(['name' => 'Ancien', 'category' => 'Souplesse', 'is_active' => true]); // catégorie hors liste, déjà utilisée
+
+        $this->actingAs($coach)->get(route('coach.exercises.create'))->assertOk()
+            ->assertSee('<option value="Gainage"', false)->assertSee('<option value="Souplesse"', false)->assertSee('+ Ajouter une catégorie');
+
+        // Catégorie de la liste
+        $this->post(route('coach.exercises.store'), ['name' => 'Squat', 'category' => 'Jambes', 'is_active' => 1])->assertSessionHasNoErrors();
+        // Nouvelle catégorie : obligatoire si « Ajouter », puis ajoutée à la liste
+        $this->post(route('coach.exercises.store'), ['name' => 'Corde', 'category' => '__new__', 'new_category' => ''])->assertSessionHasErrors('new_category');
+        $this->post(route('coach.exercises.store'), ['name' => 'Corde', 'category' => '__new__', 'new_category' => ' Cardio ', 'is_active' => 1])->assertSessionHasNoErrors();
+        $this->assertSame('Cardio', TrainingExercise::where('name', 'Corde')->value('category'));
+        $this->assertSame(['Gainage', 'Jambes', 'Cardio'], \App\Models\TrainingList::labels('categories'));
+        // Même nom, autre casse : pas de doublon
+        $this->post(route('coach.exercises.store'), ['name' => 'Burpees', 'category' => '__new__', 'new_category' => 'cardio', 'is_active' => 1]);
+        $this->assertSame('Cardio', TrainingExercise::where('name', 'Burpees')->value('category'));
+        $this->assertCount(3, \App\Models\TrainingList::labels('categories'));
+        $this->get(route('coach.exercises.edit', TrainingExercise::where('name', 'Corde')->first()))->assertSee('<option value="Cardio" selected>', false);
+    }
+
     public function test_fiche_adherent_et_lancer_la_seance(): void
     {
         $nageur = PlanningSwimmer::create(['first_name' => 'Léo', 'last_name' => 'Fictif', 'is_active' => true]);
