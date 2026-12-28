@@ -96,6 +96,7 @@ class TrainingTransferTest extends TestCase
         $this->assertSame(['Gainage modifié', ['Tapis', 'Élastique'], $v->id], [$g->name, $g->equipment, $g->video_exercise_id]);
         $this->assertSame(2, TrainingExercise::count());
         $this->assertContains('Catégorie fictive', TrainingList::labels('categories'));
+        $this->assertContains('Corde à sauter', TrainingList::labels('exercise_equipment'));
         $this->assertSame([], Storage::disk('local')->files('imports/seances'));
 
         // Fichier Excel en Windows-1252, séparateur virgule
@@ -118,11 +119,13 @@ class TrainingTransferTest extends TestCase
         // Modifier titre, muscles, Spécial nageurs ; créer une vidéo externe
         $edited = str_replace(['Planche;Plank;travaillés;Abdominaux:4;', ';non;oui'], ['"Planche ventrale";Plank;travaillés;"Abdominaux:5 | Fessiers:3";', ';oui;oui'], $csv)
             . ";Élastique;\"Rotation externe fictive\";;travaillés;\"Épaules:4\";\"Coude au corps\";;;;;;;https://youtu.be/abcdefghijk;;;oui;oui\r\n"
-            . ";;\"Sans lien\";;;;;;;;;;;;;;;\r\n";
+            . ";;\"Sans lien\";;;;;;;;;;;;;;;\r\n"
+            . ";\"Poids du corps\";\"Planche bis\";Plank;;;;;;;;;;https://youtu.be/zzzzzzzzzzz;;;non;oui\r\n";
         $this->post(route('coach.transfer.upload', 'videos'), ['fichier' => $this->csv($edited)]);
         $token = substr(basename(Storage::disk('local')->files('imports/seances')[0], '.csv'), strlen('videos-'));
         $this->get(route('coach.transfer.preview', ['videos', $token]))->assertOk()
-            ->assertSee('Planche ventrale</strong> : titre, muscles, Spécial nageurs', false)->assertSee('nouvelle vidéo : le lien vidéo est obligatoire');
+            ->assertSee('Planche ventrale</strong> : titre, muscles, Spécial nageurs', false)->assertSee('nouvelle vidéo : le lien vidéo est obligatoire')
+            ->assertSeeText('titre anglais « Plank » déjà utilisé à la ligne 2 pour ce matériel');
         $this->post(route('coach.transfer.confirm', ['videos', $token]))->assertSessionHas('success');
 
         $v->refresh();

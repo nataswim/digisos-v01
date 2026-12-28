@@ -171,6 +171,16 @@ class TrainingLibraryTransfer
         foreach ($newCategories as $i => $cat) {
             TrainingList::create(['list' => 'categories', 'label' => $cat, 'sort_order' => (int) TrainingList::where('list', 'categories')->max('sort_order') + 1]);
         }
+        // Le nouveau matériel rejoint aussi sa liste, pour apparaître dans le filtre et le formulaire
+        $equipment = array_map('mb_strtolower', TrainingList::labels('exercise_equipment'));
+        foreach (array_merge($preview['create'], $preview['update']) as $entry) {
+            foreach ($entry['data']['equipment'] ?? [] as $item) {
+                if ($item !== '' && ! in_array(mb_strtolower($item), $equipment, true)) {
+                    $equipment[] = mb_strtolower($item);
+                    TrainingList::create(['list' => 'exercise_equipment', 'label' => $item, 'sort_order' => (int) TrainingList::where('list', 'exercise_equipment')->max('sort_order') + 1]);
+                }
+            }
+        }
         foreach ($preview['update'] as $entry) {
             TrainingExercise::where('uuid', $entry['reference'])->first()?->update($entry['data']);
         }
@@ -188,6 +198,7 @@ class TrainingLibraryTransfer
     {
         $result = ['create' => [], 'update' => [], 'unchanged' => [], 'errors' => []];
         $seen = [];
+        $pairs = [];
         $bySlug = VideoExercise::whereIn('slug', array_filter(array_column($rows, 'reference')))->get()->keyBy('slug');
 
         foreach ($rows as $row) {
@@ -267,6 +278,19 @@ class TrainingLibraryTransfer
                     $data['folder'] = $folder;
                 }
             }
+            // Un même titre anglais ne peut exister qu'une fois par matériel (contrainte de la base)
+            $pair = mb_strtolower(($data['folder'] ?? $existing?->folder ?? ($folder ?: 'other')) . '|' . $data['title_en']);
+            [$pairFolder, $pairTitle] = explode('|', $pair, 2);
+            $clash = $pairs[$pair] ?? null;
+            if (! $clash && VideoExercise::where('folder', $pairFolder)->whereRaw('lower(title_en) = ?', [$pairTitle])
+                ->when($existing, fn ($q) => $q->where('id', '!=', $existing->id))->exists()) {
+                $clash = 'déjà dans la bibliothèque';
+            }
+            if ($clash) {
+                $result['errors'][] = ['line' => $line, 'name' => $title, 'messages' => ["titre anglais « {$data['title_en']} » {$clash} pour ce matériel : changez le titre anglais"]];
+                continue;
+            }
+            $pairs[$pair] = "déjà utilisé à la ligne {$line}";
             $entry = ['line' => $line, 'name' => $title, 'reference' => $ref, 'data' => $data];
             if (! $existing) {
                 $entry['data']['folder'] = $folder ?: 'other';
