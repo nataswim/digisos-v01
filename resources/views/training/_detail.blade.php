@@ -17,10 +17,12 @@
                 <p class="lead mb-2">{{ $session->objective }}</p>
             @endif
             <ul class="list-inline text-muted mb-0 training-meta">
+                @if ($session->session_date)
                 <li class="list-inline-item">
                     <i class="far fa-calendar me-1" aria-hidden="true"></i>
                     {{ $session->type === 'maison' ? 'À faire avant le ' : '' }}{{ $session->session_date->translatedFormat('l j F Y') }}
                 </li>
+                @endif
                 @if ($session->time_range)
                     <li class="list-inline-item"><i class="far fa-clock me-1" aria-hidden="true"></i>{{ $session->time_range }}</li>
                 @endif

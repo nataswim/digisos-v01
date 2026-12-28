@@ -63,4 +63,21 @@ class TrainingTemplate extends Model
 
         return implode(' · ', $parts);
     }
+
+    /** Séance non enregistrée reprenant le programme du modèle (pour l'aperçu). */
+    public function toSession(): TrainingSession
+    {
+        return new TrainingSession([
+            'type' => $this->type,
+            'title' => $this->title,
+            'objective' => $this->objective,
+            'equipment' => $this->equipment,
+            'instructions' => $this->instructions,
+            'rounds' => $this->rounds ?: 1,
+            'content' => $this->content ?? [],
+            'total_duration' => $this->total_duration,
+            'total_distance' => $this->total_distance,
+            'status' => 'draft',
+        ]);
+    }
 }

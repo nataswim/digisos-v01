@@ -28,6 +28,24 @@ class TrainingTemplateController extends Controller
         ]);
     }
 
+    /** Aperçu d'un modèle, avec le rendu d'une séance (sans date ni nageurs). */
+    public function show(TrainingTemplate $template): View
+    {
+        $session = $template->toSession();
+        $siblings = TrainingTemplate::where('type', $template->type)->orderBy('title')->pluck('title', 'id');
+        $ids = $siblings->keys()->values();
+        $pos = $ids->search($template->id);
+
+        return view('coach.training.template-show', [
+            'template' => $template->load('author'),
+            'session' => $session,
+            'exercises' => $session->exercises(),
+            'previous' => $pos > 0 ? $ids[$pos - 1] : null,
+            'next' => $ids[$pos + 1] ?? null,
+            'position' => [$pos + 1, $ids->count()],
+        ]);
+    }
+
     /** Enregistre le programme d'une séance comme modèle. */
     public function store(Request $request, TrainingSession $training): RedirectResponse
     {

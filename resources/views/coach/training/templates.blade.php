@@ -2,6 +2,8 @@
 
 @section('title', 'Modèles de séances')
 
+@push('styles')<style>.tpl-actions .btn-sm:not(.btn-primary) { padding-left: .5rem; padding-right: .5rem; } .tpl-actions .btn-primary { min-width: 0; }</style>@endpush
+
 @section('content')
 @php use App\Models\TrainingSession as TS; @endphp
 <div class="container-lg">
@@ -29,12 +31,13 @@
                 <div class="col-md-6 col-xl-4">
                     <div class="card border-0 shadow-sm h-100" style="border-top: 4px solid {{ TS::TYPES[$k][2] }} !important">
                         <div class="card-body d-flex flex-column">
-                            <h3 class="h6 fw-bold mb-1">{{ $t->title }}</h3>
+                            <h3 class="h6 fw-bold mb-1"><a href="{{ route('coach.templates.show', $t) }}" class="text-reset text-decoration-none">{{ $t->title }}</a></h3>
                             <p class="small text-muted mb-1">{{ $t->summary() ?: '—' }}</p>
                             @if ($t->objective)<p class="small mb-1">{{ $t->objective }}</p>@endif
                             <p class="small text-muted mb-3">Créé le {{ $t->created_at->format('d/m/Y') }}@if ($t->author) par {{ $t->author->name }}@endif</p>
-                            <div class="mt-auto d-flex flex-wrap gap-1">
+                            <div class="mt-auto d-flex flex-wrap gap-1 tpl-actions">
                                 <a href="{{ route('coach.training.create', ['type' => $t->type, 'modele' => $t->id]) }}" class="btn btn-sm btn-primary flex-grow-1"><i class="fas fa-plus me-1" aria-hidden="true"></i>Utiliser</a>
+                                <a href="{{ route('coach.templates.show', $t) }}" class="btn btn-sm btn-outline-primary" title="Voir le modèle"><i class="fas fa-eye" aria-hidden="true"></i><span class="visually-hidden">Voir {{ $t->title }}</span></a>
                                 <details class="tr-rename">
                                     <summary class="btn btn-sm btn-outline-secondary" title="Renommer"><i class="fas fa-pen" aria-hidden="true"></i><span class="visually-hidden">Renommer {{ $t->title }}</span></summary>
                                     <form method="POST" action="{{ route('coach.templates.update', $t) }}" class="d-flex gap-1 mt-1">

@@ -105,6 +105,7 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
     Route::resource('seances/exercices', TrainingExerciseController::class)
         ->parameters(['exercices' => 'exercise'])->names('exercises');
     Route::get('seances/modeles', [TrainingTemplateController::class, 'index'])->name('templates.index');
+    Route::get('seances/modeles/{template}', [TrainingTemplateController::class, 'show'])->name('templates.show');
     Route::put('seances/modeles/{template}', [TrainingTemplateController::class, 'update'])->name('templates.update');
     Route::delete('seances/modeles/{template}', [TrainingTemplateController::class, 'destroy'])->name('templates.destroy');
     Route::post('seances/{training}/modele', [TrainingTemplateController::class, 'store'])->name('templates.store');
