@@ -5,17 +5,27 @@
         <div class="d-flex flex-wrap gap-3 align-items-start">
             <img src="{{ $current?->image }}" alt="" class="tr-item-thumb" data-thumb @if (! $current?->image) hidden @endif>
             @php
-                $parCategorie = $exercises->groupBy(fn ($e) => $e->category ?: 'Autres');
-                $cat = $current ? ($current->category ?: 'Autres') : null;
+                $parCategorie = $exercises->groupBy(fn ($e) => \App\Models\VideoExercise::groupOf($e));
+                $cat = $current ? \App\Models\VideoExercise::groupOf($current) : null;
             @endphp
             <div class="flex-grow-1 row g-2" style="min-width: 260px">
                 <div class="col-sm-5">
                     <label class="form-label small mb-0 fw-semibold" for="{{ $id }}-cat">1. Catégorie</label>
                     <select id="{{ $id }}-cat" class="form-select" data-exercise-cat>
                         <option value="">Choisir une catégorie…</option>
-                        @foreach ($parCategorie as $categorie => $liste)
-                            <option value="{{ $categorie }}" @selected($cat === $categorie)>{{ $categorie }} ({{ $liste->count() }})</option>
-                        @endforeach
+                        <optgroup label="Mes exercices">
+                            @foreach ($parCategorie as $categorie => $liste)
+                                <option value="{{ $categorie }}" @selected($cat === $categorie)>{{ $categorie }} ({{ $liste->count() }})</option>
+                            @endforeach
+                        </optgroup>
+                        @if (($videoGroups ?? collect())->isNotEmpty())
+                            <optgroup label="Bibliothèque vidéos">
+                                @if ($videoSwim ?? 0)<option value="video:nageurs">★ Spécial nageurs ({{ $videoSwim }})</option>@endif
+                                @foreach (\App\Models\VideoExercise::FOLDERS as $k => $label)
+                                    @if ($videoGroups[$k] ?? 0)<option value="video:{{ $k }}">Vidéos · {{ $label }} ({{ $videoGroups[$k] }})</option>@endif
+                                @endforeach
+                            </optgroup>
+                        @endif
                     </select>
                 </div>
                 <div class="col-sm-7">
@@ -26,6 +36,7 @@
                             <option value="{{ $exercise->id }}" data-image="{{ $exercise->image }}" @selected(($item['exercise_id'] ?? null) == $exercise->id)>{{ $exercise->name }}{{ $exercise->level ? ' · niv. ' . $exercise->level : '' }}</option>
                         @endforeach
                     </select>
+                    <input type="search" class="form-control form-control-sm mt-1" placeholder="Filtrer la liste…" aria-label="Filtrer la liste des exercices" data-exercise-filter hidden>
                     <a href="{{ $current ? route('coach.exercises.show', $current) : '#' }}" target="_blank" rel="noopener" class="small" data-exercise-link @if (! $current) hidden @endif><i class="fas fa-eye me-1" aria-hidden="true"></i>Voir la fiche de l'exercice<span class="visually-hidden"> (nouvel onglet)</span></a>
                 </div>
             </div>

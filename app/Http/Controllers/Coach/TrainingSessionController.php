@@ -174,6 +174,8 @@ class TrainingSessionController extends Controller
             'swimmers' => $swimmers,
             'slots' => PlanningSlot::with('group')->active()->whereHas('group', fn ($q) => $q->where('is_active', true))->chronological()->get(),
             'exercises' => TrainingExercise::active()->orderBy('category')->orderBy('name')->get(),
+            'videoGroups' => \App\Models\VideoExercise::active()->selectRaw('folder, count(*) as n')->groupBy('folder')->pluck('n', 'folder'),
+            'videoSwim' => \App\Models\VideoExercise::active()->where('for_swimmers', true)->count(),
             'templates' => $session->exists ? collect() : TrainingTemplate::where('type', $session->type)->orderBy('title')->get(['id', 'title']),
             'lists' => collect(array_keys(TrainingList::LISTS))->mapWithKeys(fn ($l) => [$l => TrainingList::labels($l)]),
             'selectedGroups' => $groupes = old('groups', $session->relationLoaded('groups') ? $session->groups->pluck('id')->all() : []),
@@ -186,6 +188,7 @@ class TrainingSessionController extends Controller
 
     private function save(Request $request, TrainingSession $session): void
     {
+        $this->resolveVideoItems($request);
         $type = $session->exists ? $session->type : $request->input('type');
         $wasPublished = $session->exists && $session->isPublished();
 
@@ -327,6 +330,28 @@ class TrainingSessionController extends Controller
             ], fn ($v) => filled($v)))
             ->filter()
             ->values()->all();
+    }
+
+    /**
+     * Un exercice choisi dans la bibliothèque vidéo arrive sous la forme « v123 » : il est remplacé par
+     * l'exercice lié à la vidéo (créé au besoin) avant la validation.
+     */
+    private function resolveVideoItems(Request $request): void
+    {
+        $items = $request->input('content.items');
+        if (! is_array($items)) {
+            return;
+        }
+        foreach ($items as $k => $item) {
+            $id = (string) ($item['exercise_id'] ?? '');
+            if (preg_match('/^v(\d+)$/', $id, $m)) {
+                $video = \App\Models\VideoExercise::active()->find((int) $m[1]);
+                $items[$k]['exercise_id'] = $video ? $video->trainingExercise($request->user()->id)->id : null;
+            }
+        }
+        $content = (array) $request->input('content', []);
+        $content['items'] = $items;
+        $request->merge(['content' => $content]);
     }
 
     private function cleanItems(array $items): array

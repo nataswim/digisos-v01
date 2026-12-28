@@ -98,6 +98,32 @@
         </div>
     </section>
 
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 fw-bold">Ajouter à une séance PPG ou maison</h2>
+            @if ($sessions->isEmpty())
+                <p class="text-muted mb-0">Aucune séance PPG ou maison à venir. <a href="{{ route('coach.training.create', ['type' => 'ppg']) }}">Créer une séance PPG</a> · <a href="{{ route('coach.training.create', ['type' => 'maison']) }}">une séance maison</a></p>
+            @else
+                <p class="small text-muted">L'exercice est ajouté à la fin de la séance ; vous pourrez ensuite le déplacer ou ajuster ses réglages dans la séance.</p>
+                <form method="POST" action="{{ route('coach.videos.add-to-session', $video) }}" class="row g-2 align-items-end">
+                    @csrf
+                    <div class="col-md-5">
+                        <label for="session_id" class="form-label small mb-1">Séance</label>
+                        <select id="session_id" name="session_id" class="form-select" required>
+                            @foreach ($sessions as $s)
+                                <option value="{{ $s->id }}">{{ $s->session_date->format('d/m') }} · {{ $s->type_label }} · {{ $s->title }}{{ $s->status === 'published' ? '' : ' (brouillon)' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-2"><label for="sets" class="form-label small mb-1">Séries</label><input type="number" id="sets" name="sets" min="1" max="50" value="3" class="form-control"></div>
+                    <div class="col-4 col-md-2"><label for="duration" class="form-label small mb-1">Durée (s)</label><input type="number" id="duration" name="duration" min="0" max="3600" step="5" value="30" class="form-control"></div>
+                    <div class="col-4 col-md-1"><label for="reps" class="form-label small mb-1">ou rép.</label><input type="number" id="reps" name="reps" min="0" max="1000" class="form-control"></div>
+                    <div class="col-md-2"><button class="btn btn-primary w-100"><i class="fas fa-plus me-1" aria-hidden="true"></i>Ajouter</button></div>
+                </form>
+            @endif
+        </div>
+    </section>
+
     @if ($others->isNotEmpty())
         <p class="small text-muted">Existe aussi avec : @foreach ($others as $o)<a href="{{ route('coach.videos.show', $o) }}" class="me-2">{{ $o->folder_label }}</a>@endforeach</p>
     @endif

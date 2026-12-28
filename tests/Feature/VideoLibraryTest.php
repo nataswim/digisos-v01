@@ -122,6 +122,50 @@ class VideoLibraryTest extends TestCase
         $this->actingAs($this->user('user'))->get(route('coach.videos.index'))->assertForbidden();
     }
 
+    public function test_video_choisie_directement_dans_une_seance(): void
+    {
+        $this->import();
+        $coach = $this->user('coach');
+        $v = VideoExercise::where('title_en', 'Ab Rollups')->firstOrFail();
+        $v->update(['for_swimmers' => true]);
+
+        // Formulaire : la bibliothèque vidéos apparaît dans « 1. Catégorie »
+        $this->actingAs($coach)->get('/coach/seances/create?type=ppg')->assertOk()
+            ->assertSee('<optgroup label="Bibliothèque vidéos">', false)->assertSee('value="video:bodyweight"', false)
+            ->assertSee('Vidéos · Poids du corps (1)')->assertSee('★ Spécial nageurs (1)');
+
+        // Liste chargée à la demande
+        $this->getJson(route('coach.videos.options', ['materiel' => 'bodyweight']))->assertOk()
+            ->assertExactJson([['id' => 'v' . $v->id, 'name' => 'Enroulements abdominaux', 'image' => $v->image_url, 'url' => route('coach.videos.show', $v)]]);
+        $this->getJson(route('coach.videos.options', ['nageurs' => 1]))->assertJsonPath('0.name', 'Enroulements abdominaux · Poids du corps');
+        $this->getJson(route('coach.videos.options', ['materiel' => 'inconnu']))->assertNotFound();
+
+        // Enregistrement : « v123 » devient l'exercice lié (créé une seule fois)
+        $post = fn ($title) => $this->post('/coach/seances', ['type' => 'ppg', 'title' => $title, 'session_date' => today()->toDateString(), 'action' => 'draft',
+            'content' => ['items' => [['exercise_id' => 'v' . $v->id, 'sets' => 3, 'duration' => 30]]]]);
+        $post('PPG vidéo')->assertSessionHasNoErrors()->assertRedirect();
+        $ex = TrainingExercise::where('video_exercise_id', $v->id)->firstOrFail();
+        $this->assertSame([$ex->id], collect(TrainingSession::where('title', 'PPG vidéo')->first()->items())->pluck('exercise_id')->all());
+        $post('PPG vidéo 2')->assertSessionHasNoErrors();
+        $this->assertSame(1, TrainingExercise::where('video_exercise_id', $v->id)->count());
+
+        // Dans le formulaire de modification, l'exercice est rangé dans « Vidéos (sans catégorie) »
+        $this->get(route('coach.training.edit', TrainingSession::where('title', 'PPG vidéo')->first()))->assertOk()
+            ->assertSee('<option value="Vidéos (sans catégorie)" selected>', false);
+
+        // Depuis la fiche vidéo : « Ajouter à une séance »
+        $maison = TrainingSession::create(['type' => 'maison', 'title' => 'Maison fictive', 'session_date' => today()->addDay(), 'status' => 'draft', 'content' => ['items' => []]]);
+        $chair = VideoExercise::where('folder', 'chair')->firstOrFail();
+        $this->get(route('coach.videos.show', $chair))->assertSee('Ajouter à une séance PPG ou maison')->assertSee('Maison fictive (brouillon)');
+        $this->post(route('coach.videos.add-to-session', $chair), ['session_id' => $maison->id, 'sets' => 2, 'reps' => 12])->assertSessionHas('success');
+        $item = $maison->fresh()->items()[0];
+        $this->assertSame([2, 12], [$item['sets'], $item['reps']]);
+        $this->assertSame($chair->id, TrainingExercise::find($item['exercise_id'])->video_exercise_id);
+        $this->assertNotNull($maison->fresh()->total_duration);
+        $natation = TrainingSession::create(['type' => 'natation', 'title' => 'Bassin', 'session_date' => today(), 'status' => 'draft']);
+        $this->post(route('coach.videos.add-to-session', $chair), ['session_id' => $natation->id])->assertNotFound();
+    }
+
     public function test_video_dans_la_seance_de_l_adherent(): void
     {
         $this->import();

@@ -104,6 +104,29 @@ class VideoExercise extends Model
             ->map(fn ($s) => collect($s['items'])->map(fn ($i) => $s['heading'] . ' : ' . $i)->implode("\n"))->implode("\n");
     }
 
+    /**
+     * Exercice de la bibliothèque des séances lié à cette vidéo : le premier déjà lié, sinon créé
+     * (nom, matériel, consignes, autres rubriques, vidéo). Sert à mettre une vidéo directement dans une séance.
+     */
+    public function trainingExercise(?int $userId = null): TrainingExercise
+    {
+        return $this->trainingExercises()->orderBy('id')->first() ?? TrainingExercise::create([
+            'name' => $this->title,
+            'equipment' => [$this->equipmentLabel()],
+            'description' => $this->mainText() ?: null,
+            'tips' => $this->otherText() ?: null,
+            'video_exercise_id' => $this->id,
+            'is_active' => true,
+            'created_by' => $userId,
+        ]);
+    }
+
+    /** Groupe d'un exercice dans le choix « 1. Catégorie » du formulaire de séance. */
+    public static function groupOf(TrainingExercise $e): string
+    {
+        return $e->category ?: ($e->video_exercise_id ? 'Vidéos (sans catégorie)' : 'Autres');
+    }
+
     /** Matériel de la bibliothèque des séances correspondant au dossier. */
     public function equipmentLabel(): string
     {

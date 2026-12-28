@@ -197,13 +197,16 @@
                             @include('coach.training._item', ['i' => $i, 'item' => $item])
                         @endforeach
                     </div>
+                    @if (($videoGroups ?? collect())->isNotEmpty())
+                        <p class="small text-muted mb-2"><i class="fas fa-film me-1" aria-hidden="true"></i>Dans « 1. Catégorie », choisissez vos exercices ou la <strong>bibliothèque vidéos</strong> (par matériel, ou « Spécial nageurs ») : une vidéo choisie est ajoutée à vos exercices à l'enregistrement.</p>
+                    @endif
                     <div class="d-flex flex-wrap gap-2">
                         <button type="button" class="btn btn-primary" data-add-item><i class="fas fa-plus me-1" aria-hidden="true"></i>Ajouter un exercice</button>
                         <a href="{{ route('coach.exercises.create') }}" class="btn btn-outline-secondary" target="_blank" rel="noopener">
                             <i class="fas fa-book-medical me-1" aria-hidden="true"></i>Nouvel exercice dans la bibliothèque
                         </a>
                     </div>
-                    <script type="application/json" id="exercise-data">@json($exercises->groupBy(fn ($e) => $e->category ?: 'Autres')->map(fn ($l) => $l->map(fn ($e) => ['id' => $e->id, 'name' => $e->name . ($e->level ? ' · niv. ' . $e->level : ''), 'image' => $e->image])->values()))</script>
+                    <script type="application/json" id="exercise-data">@json($exercises->groupBy(fn ($e) => \App\Models\VideoExercise::groupOf($e))->map(fn ($l) => $l->map(fn ($e) => ['id' => $e->id, 'name' => $e->name . ($e->level ? ' · niv. ' . $e->level : ''), 'image' => $e->image])->values()))</script>
                     <template id="tpl-item">@include('coach.training._item', ['i' => '__I__', 'item' => ['sets' => 3]])</template>
                 @endif
             </div>
@@ -438,31 +441,77 @@
         if (src) img.src = src;
         var lien = item.querySelector('[data-exercise-link]');
         lien.hidden = !(opt && opt.value);
-        if (opt && opt.value) lien.href = exShow.replace('__ID__', opt.value);
+        if (opt && opt.value) {
+            lien.href = opt.getAttribute('data-url') || exShow.replace('__ID__', opt.value);
+            lien.innerHTML = (opt.getAttribute('data-url') ? '<i class="fas fa-film me-1" aria-hidden="true"></i>Voir la vidéo' : '<i class="fas fa-eye me-1" aria-hidden="true"></i>Voir la fiche de l\'exercice') + '<span class="visually-hidden"> (nouvel onglet)</span>';
+        }
     }
     form.addEventListener('change', function (e) {
         var item = e.target.closest('[data-item]');
         if (!item) return;
         if (e.target.matches('[data-exercise-cat]')) {
             var sel = item.querySelector('[data-exercise]');
-            var liste = exData[e.target.value] || [];
-            sel.innerHTML = '';
-            var vide = document.createElement('option');
-            vide.value = '';
-            vide.textContent = e.target.value ? 'Choisir un exercice…' : "Choisissez d'abord une catégorie";
-            sel.appendChild(vide);
-            liste.forEach(function (ex) {
-                var o = document.createElement('option');
-                o.value = ex.id; o.textContent = ex.name; o.setAttribute('data-image', ex.image || '');
-                sel.appendChild(o);
-            });
-            sel.disabled = !e.target.value;
-            majExercice(item);
-            if (e.target.value) sel.focus();
+            var cat = e.target.value;
+            var filtre = item.querySelector('[data-exercise-filter]');
+            filtre.value = '';
+            if (cat.indexOf('video:') === 0) {
+                remplir(item, null, 'Chargement des vidéos…');
+                chargerVideos(cat.slice(6)).then(function (liste) {
+                    if (e.target.value === cat) { remplir(item, liste); sel.focus(); }
+                }).catch(function () { remplir(item, [], 'Impossible de charger les vidéos'); });
+            } else {
+                remplir(item, exData[cat] || []);
+                if (cat) sel.focus();
+            }
             totaux();
         }
         if (e.target.matches('[data-exercise]')) majExercice(item);
     });
+    form.addEventListener('input', function (e) {
+        if (!e.target.matches('[data-exercise-filter]')) return;
+        var item = e.target.closest('[data-item]');
+        // On reconstruit la liste (Safari ne sait pas masquer des options)
+        var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+        var q = norm(e.target.value);
+        var sel = item.querySelector('[data-exercise]');
+        var choisi = sel.value;
+        var liste = (item._liste || []).filter(function (ex) { return q === '' || norm(ex.name).indexOf(q) !== -1 || String(ex.id) === choisi; });
+        remplir(item, liste, null, true);
+        sel.value = choisi;
+        majExercice(item);
+    });
+
+    // Liste d'exercices d'une catégorie (mes exercices) ou d'un matériel de la bibliothèque vidéo
+    var videoCache = {};
+    var videoUrl = @json(route('coach.videos.options'));
+    function chargerVideos(groupe) {
+        if (!videoCache[groupe]) {
+            var url = videoUrl + (groupe === 'nageurs' ? '?nageurs=1' : '?materiel=' + encodeURIComponent(groupe));
+            videoCache[groupe] = fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+        }
+        return videoCache[groupe];
+    }
+    function remplir(item, liste, message, filtrage) {
+        if (!filtrage) item._liste = liste || [];
+        var sel = item.querySelector('[data-exercise]');
+        var cat = item.querySelector('[data-exercise-cat]').value;
+        sel.innerHTML = '';
+        var vide = document.createElement('option');
+        vide.value = '';
+        vide.textContent = message || (cat ? 'Choisir un exercice…' : "Choisissez d'abord une catégorie");
+        sel.appendChild(vide);
+        (liste || []).forEach(function (ex) {
+            var o = document.createElement('option');
+            o.value = ex.id; o.textContent = ex.name; o.setAttribute('data-image', ex.image || '');
+            if (ex.url) o.setAttribute('data-url', ex.url);
+            sel.appendChild(o);
+        });
+        sel.disabled = !cat || !liste;
+        var filtre = item.querySelector('[data-exercise-filter]');
+        if (!filtrage) filtre.hidden = !liste || liste.length < 12;
+        majExercice(item);
+    }
 
     // ----- Créneau du planning -----
     var slot = form.querySelector('[data-slot-select]');
