@@ -208,7 +208,7 @@ class TrainingSession extends Model
     {
         $ids = collect($this->items())->pluck('exercise_id')->filter()->unique();
 
-        return $ids->isEmpty() ? collect() : TrainingExercise::whereIn('id', $ids)->get()->keyBy('id');
+        return $ids->isEmpty() ? collect() : TrainingExercise::with('videoExercise')->whereIn('id', $ids)->get()->keyBy('id');
     }
 
     // ------------------------------------------------------------------

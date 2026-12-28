@@ -2,7 +2,7 @@
 @php
     $menu = [
         ['label' => 'Tableau de bord', 'icon' => 'fa-home', 'route' => 'coach.dashboard', 'active' => ['coach.dashboard']],
-        ['label' => 'Séances', 'icon' => 'fa-dumbbell', 'active' => ['coach.training.*', 'coach.exercises.*', 'coach.training-lists.*', 'coach.templates.*'], 'items' => [
+        ['label' => 'Séances', 'icon' => 'fa-dumbbell', 'active' => ['coach.training.*', 'coach.exercises.*', 'coach.training-lists.*', 'coach.templates.*', 'coach.videos.*'], 'items' => [
             ['Séances de la semaine', 'fa-calendar-week', 'coach.training.index', 'coach.training.index'],
             ['Nouvelle séance natation', 'fa-person-swimming', 'coach.training.create', '-', ['type' => 'natation']],
             ['Nouvelle séance PPG', 'fa-dumbbell', 'coach.training.create', '-', ['type' => 'ppg']],
@@ -10,6 +10,7 @@
             ['Nouvelle fiche école de natation', 'fa-children', 'coach.training.create', '-', ['type' => 'ecole']],
             ['Nouvelle fiche divers', 'fa-shapes', 'coach.training.create', '-', ['type' => 'divers']],
             ["Bibliothèque d'exercices", 'fa-book-medical', 'coach.exercises.index', 'coach.exercises.*'],
+            ['Bibliothèque vidéos', 'fa-film', 'coach.videos.index', 'coach.videos.*'],
             ['Modèles de séances', 'fa-clone', 'coach.templates.index', 'coach.templates.*'],
             ['Ressentis des nageurs', 'fa-face-smile', 'coach.training.feedback', 'coach.training.feedback'],
             ['Listes (nages, matériel…)', 'fa-list', 'coach.training-lists.edit', 'coach.training-lists.*'],

@@ -112,6 +112,7 @@
                     ['Tableau de bord coachs', 'fa-chalkboard-teacher', 'coach.dashboard', []],
                     ['Séances', 'fa-dumbbell', 'coach.training.index', [], fn () => \App\Models\TrainingSession::count()],
                     ["Bibliothèque d'exercices", 'fa-book-medical', 'coach.exercises.index', []],
+                    ['Bibliothèque vidéos', 'fa-film', 'coach.videos.index', []],
                     ['Ressentis des nageurs', 'fa-face-smile', 'coach.training.feedback', []],
                     ['Émargement', 'fa-clipboard-check', 'coach.presence.index', []],
                     ['Assiduité', 'fa-chart-column', 'coach.assiduity.index', []],

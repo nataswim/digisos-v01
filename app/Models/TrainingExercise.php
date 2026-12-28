@@ -13,9 +13,21 @@ class TrainingExercise extends Model
     /** Niveaux de 1 (très facile) à 5 (très difficile). */
     public const LEVELS = [1 => 'Très facile', 2 => 'Facile', 3 => 'Moyen', 4 => 'Difficile', 5 => 'Très difficile'];
 
-    protected $fillable = ['name', 'category', 'level', 'equipment', 'image', 'video_url', 'description', 'tips', 'is_active', 'created_by'];
+    protected $fillable = ['name', 'category', 'level', 'equipment', 'image', 'video_url', 'video_exercise_id', 'description', 'tips', 'is_active', 'created_by'];
 
     protected $casts = ['is_active' => 'boolean', 'level' => 'integer', 'equipment' => 'array'];
+
+    /** Vidéo de la bibliothèque vidéo liée (lecture en boucle dans les séances). */
+    public function videoExercise(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(VideoExercise::class);
+    }
+
+    /** Adresse de la vidéo liée (fichier .mp4), ou null. */
+    public function getLoopVideoAttribute(): ?string
+    {
+        return $this->video_exercise_id ? $this->videoExercise?->video_url : null;
+    }
 
     /** « Niveau 3 · Moyen » */
     public function getLevelLabelAttribute(): ?string

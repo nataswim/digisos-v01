@@ -163,7 +163,11 @@
                         <p class="training-note mb-3"><i class="fas fa-bullhorn me-2" aria-hidden="true"></i><strong>Consigne du coach :</strong> {{ $item['note'] }}</p>
                     @endif
 
-                    @if ($exercise?->image)
+                    @if ($exercise?->loop_video)
+                        <figure class="training-figure training-figure--video mb-3">
+                            <video data-loop muted loop playsinline preload="none" src="{{ $exercise->loop_video }}" aria-label="Vidéo de l'exercice : {{ $exercise->name }}"></video>
+                        </figure>
+                    @elseif ($exercise?->image)
                         <figure class="training-figure mb-3">
                             <a href="{{ $exercise->image }}" data-zoom data-caption="{{ $exercise->name }}" class="training-zoomable">
                                 <img src="{{ $exercise->image }}" alt="Illustration : {{ $exercise->name }}" loading="lazy">
@@ -192,6 +196,7 @@
 </article>
 
 @include('training._zoom')
+@include('training._loop-video')
 
 @once
 @push('styles')
@@ -218,6 +223,7 @@
     .training-note { background: #F0F9FF; border-left: 4px solid var(--type-color); border-radius: 6px; padding: .6rem .85rem; }
     .training-figure { text-align: center; }
     .training-figure img { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border-radius: 8px; background: #F1F5F9; }
+    .training-figure--video video { display: block; width: 100%; max-width: 560px; max-height: 420px; margin: 0 auto; object-fit: contain; border-radius: 8px; background: #fff; }
     .training-zoomable { position: relative; display: inline-block !important; max-width: 100%; }
     .training-zoom-icon { position: absolute; right: .5rem; bottom: .5rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(18, 52, 77, .85); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
     .training-head.card { background: linear-gradient(129deg, #f9be38 85%, #2f80b8 0); }
@@ -237,6 +243,7 @@
         .training-sheet .card { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; }
         .training-exercise-img { max-height: 160px; }
         .training-figure img { max-height: 200px; }
+        .training-figure--video { display: none; }
         .training-band { background: #fff; color: #000; border: 1px solid #999; }
         .training-band small { color: #333; }
         a[href]::after { content: none !important; }

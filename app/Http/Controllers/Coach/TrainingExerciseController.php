@@ -27,7 +27,7 @@ class TrainingExerciseController extends Controller
             ->when($level, fn ($q) => $q->where('level', $level))
             ->when($equipment !== '', fn ($q) => $q->whereJsonContains('equipment', $equipment))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
-            ->latest('id')
+            ->with('videoExercise')->latest('id')
             ->paginate(24)->withQueryString();
 
         return view('coach.training.exercises.index', [

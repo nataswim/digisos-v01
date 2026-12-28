@@ -31,7 +31,9 @@
         </div>
 
         <div class="ex-figure">
-            @if ($exercise->image)
+            @if ($exercise->loop_video)
+                <video data-loop muted loop playsinline preload="auto" src="{{ $exercise->loop_video }}" aria-label="Vidéo : {{ $exercise->name }}" style="max-width:100%;max-height:60vh"></video>
+            @elseif ($exercise->image)
                 <a href="{{ $exercise->image }}" data-zoom data-caption="{{ $exercise->name }}">
                     <img src="{{ $exercise->image }}" alt="Illustration : {{ $exercise->name }}">
                 </a>
@@ -39,7 +41,8 @@
                 <div class="text-muted py-5"><i class="fas fa-dumbbell fa-3x mb-2" aria-hidden="true"></i><p class="mb-0">Pas d'image : <a href="{{ route('coach.exercises.edit', $exercise) }}">en ajouter une</a>.</p></div>
             @endif
         </div>
-        @if ($exercise->image)<p class="small text-muted text-center mt-1 mb-0"><i class="fas fa-search-plus me-1" aria-hidden="true"></i>Cliquez sur l'image pour l'agrandir</p>@endif
+        @if ($exercise->videoExercise)<p class="small text-muted text-center mt-1 mb-0"><i class="fas fa-film me-1" aria-hidden="true"></i>Vidéo de la bibliothèque : <a href="{{ route('coach.videos.show', $exercise->videoExercise) }}">{{ $exercise->videoExercise->title }} ({{ $exercise->videoExercise->folder_label }})</a></p>@endif
+        @if (! $exercise->loop_video && $exercise->image)<p class="small text-muted text-center mt-1 mb-0"><i class="fas fa-search-plus me-1" aria-hidden="true"></i>Cliquez sur l'image pour l'agrandir</p>@endif
 
         <div class="card-body">
             <div class="row g-4">
@@ -84,6 +87,7 @@
     </section>
 </div>
 @include('training._zoom')
+@include('training._loop-video')
 @endsection
 
 @push('styles')

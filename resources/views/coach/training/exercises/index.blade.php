@@ -11,6 +11,7 @@
             <p class="text-muted mb-0">Exercices de PPG et de séances à la maison, réutilisables dans toutes les séances. Les derniers ajoutés apparaissent en premier.</p>
         </div>
         <a href="{{ route('coach.exercises.create') }}" class="btn btn-primary"><i class="fas fa-plus me-2" aria-hidden="true"></i>Nouvel exercice</a>
+            <a href="{{ route('coach.videos.index') }}" class="btn btn-outline-primary"><i class="fas fa-film me-1" aria-hidden="true"></i>Bibliothèque vidéos</a>
     </div>
 
     <form method="GET" class="card border-0 shadow-sm mb-4" role="search">
@@ -53,7 +54,9 @@
                 <div class="col-sm-6 col-lg-4 col-xl-3">
                     <div class="card border-0 shadow-sm h-100 {{ $exercise->is_active ? '' : 'opacity-50' }}">
                         <a href="{{ route('coach.exercises.show', $exercise) }}" class="ex-thumb" tabindex="-1" aria-hidden="true">
-                            @if ($exercise->image)
+                            @if ($exercise->loop_video && ! $exercise->image)
+                                <video data-loop muted loop playsinline preload="none" src="{{ $exercise->loop_video }}"></video>
+                            @elseif ($exercise->image)
                                 <img src="{{ $exercise->image }}" alt="" loading="lazy">
                             @else
                                 <i class="fas fa-dumbbell fa-2x"></i>
@@ -84,12 +87,14 @@
         <div class="mt-3">{{ $exercises->links() }}</div>
     @endif
 </div>
+@include('training._loop-video')
 @endsection
 
 @push('styles')
 <style>
     /* Images de tailles différentes : affichées entières, centrées, dans un cadre de hauteur fixe */
     .ex-thumb { display: flex; align-items: center; justify-content: center; height: 190px; padding: .5rem; background: #F1F5F9; color: #90a1b9; border-radius: .375rem .375rem 0 0; }
+    .ex-thumb video { max-width: 100%; max-height: 100%; object-fit: contain; }
     .ex-thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 </style>
 @endpush

@@ -36,7 +36,7 @@
 
         <div class="p-3">
             <p class="run-note mb-3" data-note hidden></p>
-            <figure class="run-figure mb-3" data-figure hidden><img src="" alt="" data-image></figure>
+            <figure class="run-figure mb-3" data-figure hidden><video muted loop playsinline preload="auto" data-video hidden></video><img src="" alt="" data-image hidden></figure>
 
             <div class="d-grid gap-2 mb-3">
                 <button type="button" class="btn run-btn-main btn-lg" data-run-done hidden><i class="fas fa-check me-2" aria-hidden="true"></i>Série terminée</button>
@@ -115,6 +115,7 @@
     .run-sub { font-size: 1rem; color: #e3e8eb; }
     .run-note { background: #F0F9FF; border-left: 4px solid var(--type-color); border-radius: 6px; padding: .5rem .75rem; }
     .run-figure { text-align: center; margin: 0; }
+    .run-figure video { display: block; width: 100%; max-height: 38vh; object-fit: contain; border-radius: 10px; background: #fff; }
     .run-figure img { max-width: 100%; max-height: 34vh; object-fit: contain; border-radius: 10px; background: #F1F5F9; }
     .run-more { border-radius: 10px; margin-bottom: .5rem; background: #EEF6FB; }
     .run-more--tips { background: #FDF5E4; }
@@ -164,7 +165,7 @@
     var el = {
         progress: $('[data-progress]'), position: $('[data-position]'), name: $('[data-name]'), meta: $('[data-meta]'),
         band: $('[data-band]'), phase: $('[data-phase]'), big: $('[data-big]'), sub: $('[data-sub]'),
-        note: $('[data-note]'), figure: $('[data-figure]'), image: $('[data-image]'), done: $('[data-run-done]'),
+        note: $('[data-note]'), figure: $('[data-figure]'), image: $('[data-image]'), video: $('[data-video]'), done: $('[data-run-done]'),
         pause: $('[data-run-pause]'), next: $('[data-next]'),
         descWrap: $('[data-desc-wrap]'), desc: $('[data-desc]'), tipsWrap: $('[data-tips-wrap]'), tips: $('[data-tips]')
     };
@@ -190,7 +191,11 @@
             if (ex.load) meta.push('Charge : ' + ex.load);
             el.meta.textContent = meta.join(' · ');
             el.note.hidden = !ex.note; el.note.textContent = ex.note ? 'Consigne du coach : ' + ex.note : '';
-            el.figure.hidden = !ex.image; if (ex.image) { el.image.src = ex.image; el.image.alt = 'Illustration : ' + ex.name; }
+            el.figure.hidden = !(ex.image || ex.video);
+            el.video.hidden = !ex.video; el.image.hidden = !!ex.video || !ex.image;
+            if (ex.video) { if (el.video.getAttribute('src') !== ex.video) { el.video.src = ex.video; } el.video.setAttribute('aria-label', 'Vidéo : ' + ex.name); el.video.muted = true; var pv = el.video.play(); if (pv) pv.catch(function () {}); }
+            else { el.video.pause(); el.video.removeAttribute('src'); }
+            if (!ex.video && ex.image) { el.image.src = ex.image; el.image.alt = 'Illustration : ' + ex.name; }
             liste(el.desc, el.descWrap, ex.description); liste(el.tips, el.tipsWrap, ex.tips);
             lastShown = step.ex;
         }

@@ -104,6 +104,7 @@ class MemberTrainingController extends Controller
                 $plan[] = [
                     'name' => $ex?->name ?? 'Exercice',
                     'image' => $ex?->image,
+                    'video' => $ex?->loop_video,
                     'level' => $ex?->level,
                     'note' => $item['note'] ?? null,
                     'load' => $item['load'] ?? null,
