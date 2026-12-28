@@ -60,7 +60,7 @@ class VideoExerciseController extends Controller
 
         return response()->json($videos->map(fn (VideoExercise $v) => [
             'id' => 'v' . $v->id,
-            'name' => $v->title . ($swim ? ' · ' . $v->folder_label : '') . ($v->video_path ? '' : ' (sans vidéo)'),
+            'name' => $v->title . ($swim ? ' · ' . $v->folder_label : '') . ($v->video_url ? '' : ' (sans vidéo)'),
             'image' => $v->image_url,
             'url' => route('coach.videos.show', $v),
         ])->values());

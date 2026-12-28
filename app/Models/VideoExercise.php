@@ -30,14 +30,15 @@ class VideoExercise extends Model
         'wall' => 'Mur',
         'yoga' => 'Yoga',
         'gym_and_other' => 'Salle et machines',
+        'other' => 'Autre',
     ];
 
     /** Rubriques mises en avant comme « consignes » (le reste comme « respiration / conseils »). */
     public const MAIN_SECTIONS = ['Conseils', "Point d'attention"];
 
-    protected $fillable = ['folder', 'slug', 'title_en', 'title', 'muscle_type', 'muscles', 'sections', 'video_path', 'image_path', 'text_path', 'is_active', 'for_swimmers'];
+    protected $fillable = ['folder', 'slug', 'title_en', 'title', 'muscle_type', 'muscles', 'sections', 'video_path', 'external_video', 'image_path', 'external_image', 'text_path', 'is_active', 'for_swimmers', 'customized'];
 
-    protected $casts = ['muscles' => 'array', 'sections' => 'array', 'is_active' => 'boolean', 'for_swimmers' => 'boolean'];
+    protected $casts = ['muscles' => 'array', 'sections' => 'array', 'is_active' => 'boolean', 'for_swimmers' => 'boolean', 'customized' => 'boolean'];
 
     public function getRouteKeyName(): string
     {
@@ -59,14 +60,32 @@ class VideoExercise extends Model
         return self::FOLDERS[$this->folder] ?? ucfirst(str_replace('_', ' ', $this->folder));
     }
 
+    /** Vidéo : fichier importé sur le serveur, sinon lien externe (vidéo créée par import CSV). */
     public function getVideoUrlAttribute(): ?string
     {
-        return self::publicUrl($this->video_path);
+        return self::publicUrl($this->video_path) ?? ($this->external_video ?: null);
     }
 
     public function getImageUrlAttribute(): ?string
     {
-        return self::publicUrl($this->image_path);
+        return self::publicUrl($this->image_path) ?? ($this->external_image ?: null);
+    }
+
+    /** Adresse lisible par la balise video (fichier du serveur ou lien direct .mp4 / .webm / .mov), sinon null. */
+    public function getPlayableUrlAttribute(): ?string
+    {
+        if ($this->video_path) {
+            return self::publicUrl($this->video_path);
+        }
+        $path = strtolower((string) parse_url((string) $this->external_video, PHP_URL_PATH));
+
+        return preg_match('/\.(mp4|webm|m4v|mov)$/', $path) ? $this->external_video : null;
+    }
+
+    /** Lien YouTube / Vimeo à intégrer (vidéo externe), sinon null : la vidéo se lit avec la balise video. */
+    public function getEmbedUrlAttribute(): ?string
+    {
+        return $this->video_path ? null : (new TrainingExercise(['video_url' => $this->external_video]))->embedUrl();
     }
 
     /** Adresse publique d'un fichier du disque public, chaque segment encodé (espaces, apostrophes, &). */

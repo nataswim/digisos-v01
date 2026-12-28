@@ -79,6 +79,18 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
     Route::resource('documents', CoachDocumentController::class)->except(['show']);
 
     // Séances & entraînements
+    // Export (coachs) / import (administrateurs) des bibliothèques, séances et modèles
+    Route::controller(\App\Http\Controllers\Coach\TrainingTransferController::class)->prefix('seances/transfert')->name('transfer.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('exercices.csv', 'exportExercises')->name('exercises');
+        Route::get('videos.csv', 'exportVideos')->name('videos');
+        Route::get('seances.json', 'exportSessions')->name('sessions');
+        Route::get('modeles.json', 'exportTemplates')->name('templates');
+        Route::get('seance/{training}.json', 'exportSession')->whereNumber('training')->name('session');
+        Route::post('{kind}', 'upload')->whereIn('kind', ['exercices', 'videos', 'seances'])->middleware('throttle:20,1')->name('upload');
+        Route::get('{kind}/{token}', 'preview')->whereIn('kind', ['exercices', 'videos', 'seances'])->name('preview');
+        Route::post('{kind}/{token}', 'confirm')->whereIn('kind', ['exercices', 'videos', 'seances'])->middleware('throttle:20,1')->name('confirm');
+    });
     Route::get('seances/listes', [TrainingListController::class, 'edit'])->name('training-lists.edit');
     Route::put('seances/listes', [TrainingListController::class, 'update'])->name('training-lists.update');
     Route::get('seances/videos', [\App\Http\Controllers\Coach\VideoExerciseController::class, 'index'])->name('videos.index');

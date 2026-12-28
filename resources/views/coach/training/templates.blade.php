@@ -6,7 +6,13 @@
 @php use App\Models\TrainingSession as TS; @endphp
 <div class="container-lg">
     <a href="{{ route('coach.training.index') }}" class="btn btn-sm btn-outline-secondary mb-3"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Séances</a>
-    <h1 class="h3 fw-bold mb-1">Modèles de séances</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h3 fw-bold mb-1">Modèles de séances</h1>
+        <div class="d-flex gap-2">
+            <a href="{{ route('coach.transfer.templates', array_filter(['type' => $type])) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-export me-1" aria-hidden="true"></i>Exporter{{ $type ? '' : ' tout' }} (JSON)</a>
+            <a href="{{ route('coach.transfer.index') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-right-left me-1" aria-hidden="true"></i>Exporter / importer</a>
+        </div>
+    </div>
     <p class="text-muted">Programmes réutilisables, sans date ni nageurs. Pour en créer un : ouvrez l'aperçu d'une séance, puis «&nbsp;Enregistrer comme modèle&nbsp;». «&nbsp;Utiliser&nbsp;» ouvre une nouvelle séance pré-remplie, à dater et à attribuer.</p>
 
     <div class="d-flex flex-wrap gap-2 mb-4">
@@ -38,6 +44,7 @@
                                         <button class="btn btn-sm btn-primary">OK</button>
                                     </form>
                                 </details>
+                                <a href="{{ route('coach.transfer.templates', ['modele' => $t->id]) }}" class="btn btn-sm btn-outline-secondary" title="Exporter ce modèle"><i class="fas fa-file-export" aria-hidden="true"></i><span class="visually-hidden">Exporter {{ $t->title }}</span></a>
                                 <form method="POST" action="{{ route('coach.templates.destroy', $t) }}" onsubmit="return confirm('Supprimer ce modèle ?')">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">Supprimer {{ $t->title }}</span></button>

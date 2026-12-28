@@ -62,6 +62,7 @@
             <div class="ms-auto d-flex gap-2">
                 <a href="{{ route('coach.exercises.index') }}" class="btn btn-outline-secondary"><i class="fas fa-book-medical me-1" aria-hidden="true"></i>Exercices</a>
                 <a href="{{ route('coach.training-lists.edit') }}" class="btn btn-outline-secondary"><i class="fas fa-list me-1" aria-hidden="true"></i>Listes</a>
+                <a href="{{ route('coach.transfer.index') }}" class="btn btn-outline-secondary"><i class="fas fa-right-left me-1" aria-hidden="true"></i>Exporter / importer</a>
             </div>
         </div>
     </form>

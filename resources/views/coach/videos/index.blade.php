@@ -12,6 +12,10 @@
             <p class="text-muted mb-0">{{ number_format($total, 0, ',', ' ') }} vidéos, rangées par matériel. Ajoutez une vidéo à vos exercices pour l'utiliser dans les séances : les adhérents ne voient que les vidéos de leurs séances.</p>
         </div>
         <a href="{{ route('coach.videos.index', ['nageurs' => 1]) }}" class="btn btn-sm {{ $f['swim'] ? 'btn-warning' : 'btn-outline-warning' }} text-dark"><i class="fas fa-person-swimming me-1" aria-hidden="true"></i>Spécial nageurs ({{ $swimCount }})</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('coach.transfer.videos', array_filter(['materiel' => $f['folder'], 'nageurs' => $f['swim'] ? 1 : null])) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1" aria-hidden="true"></i>Exporter (CSV)</a>
+            <a href="{{ route('coach.transfer.index') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-right-left me-1" aria-hidden="true"></i>Exporter / importer</a>
+        </div>
     </div>
 
     <form method="GET" class="card border-0 shadow-sm mb-3">
@@ -55,10 +59,12 @@
             <div class="col-sm-6 col-lg-4 col-xxl-3">
                 <article class="card border-0 shadow-sm h-100 vx-card">
                     <a href="{{ route('coach.videos.show', $v) }}" class="vx-media" tabindex="-1" aria-hidden="true">
-                        @if ($v->video_url)
-                            <video data-loop muted loop playsinline preload="none" src="{{ $v->video_url }}" @if ($v->image_url) poster="{{ $v->image_url }}" @endif></video>
+                        @if ($v->playable_url)
+                            <video data-loop muted loop playsinline preload="none" src="{{ $v->playable_url }}" @if ($v->image_url) poster="{{ $v->image_url }}" @endif></video>
                         @elseif ($v->image_url)
                             <img src="{{ $v->image_url }}" alt="" loading="lazy">
+                        @elseif ($v->external_video)
+                            <i class="fas fa-circle-play fa-3x text-secondary" aria-hidden="true"></i>
                         @endif
                     </a>
                     <div class="card-body d-flex flex-column">

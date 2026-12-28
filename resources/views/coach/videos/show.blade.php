@@ -26,8 +26,12 @@
 
         <div class="row g-0 vx-show">
             <div class="{{ $video->image_url ? 'col-md-8' : 'col-12' }} vx-video">
-                @if ($video->video_url)
-                    <video data-loop muted loop playsinline preload="auto" src="{{ $video->video_url }}" aria-label="Vidéo : {{ $video->title }}"></video>
+                @if ($video->playable_url)
+                    <video data-loop muted loop playsinline preload="auto" src="{{ $video->playable_url }}" aria-label="Vidéo : {{ $video->title }}"></video>
+                @elseif ($video->embed_url)
+                    <div class="ratio ratio-16x9 w-100"><iframe src="{{ $video->embed_url }}" title="Vidéo : {{ $video->title }}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+                @elseif ($video->external_video)
+                    <p class="p-5 mb-0"><a href="{{ $video->external_video }}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt me-1" aria-hidden="true"></i>Ouvrir la vidéo (lien externe)</a></p>
                 @else
                     <p class="text-muted p-5 mb-0">Pas de fichier vidéo pour cet exercice.</p>
                 @endif

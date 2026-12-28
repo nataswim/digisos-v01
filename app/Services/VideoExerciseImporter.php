@@ -10,7 +10,8 @@ use Illuminate\Support\Str;
  * Import des fiches vidéo : pour chaque « Nom.txt » d'un sous-dossier de videos-exercices (disque public),
  * lit le titre, les muscles (note sur 5) et les rubriques, les traduit avec le dictionnaire JSON
  * (titres, muscles, rubriques, phrases ; clé = texte anglais exact) et associe « Nom.mp4 » et « Nom.svg ».
- * Relancé, il met à jour sans doublon ; le choix « Spécial nageurs » et l'activation sont conservés.
+ * Relancé, il met à jour sans doublon ; le choix « Spécial nageurs » et l'activation sont conservés,
+ * et les textes d'une vidéo corrigée par import CSV (customized) ne sont plus écrasés.
  */
 class VideoExerciseImporter
 {
@@ -74,7 +75,8 @@ class VideoExerciseImporter
             ];
             $existing = VideoExercise::where('folder', $folder)->where('title_en', $parsed['title'])->first();
             if ($existing) {
-                $existing->update($attrs);
+                // Textes corrigés par un import CSV : on ne met à jour que les fichiers
+                $existing->update($existing->customized ? array_intersect_key($attrs, array_flip(['video_path', 'image_path', 'text_path'])) : $attrs);
                 $this->report['updated']++;
             } else {
                 VideoExercise::create($attrs + ['folder' => $folder, 'title_en' => $parsed['title'], 'slug' => $this->slug($folder, $parsed['title'])]);

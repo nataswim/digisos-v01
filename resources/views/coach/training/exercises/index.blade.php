@@ -12,6 +12,8 @@
         </div>
         <a href="{{ route('coach.exercises.create') }}" class="btn btn-primary"><i class="fas fa-plus me-2" aria-hidden="true"></i>Nouvel exercice</a>
             <a href="{{ route('coach.videos.index') }}" class="btn btn-outline-primary"><i class="fas fa-film me-1" aria-hidden="true"></i>Bibliothèque vidéos</a>
+            <a href="{{ route('coach.transfer.exercises', array_filter(['categorie' => $category, 'niveau' => $level, 'materiel' => $equipment])) }}" class="btn btn-outline-secondary"><i class="fas fa-file-csv me-1" aria-hidden="true"></i>Exporter (CSV)</a>
+            <a href="{{ route('coach.transfer.index') }}" class="btn btn-outline-secondary"><i class="fas fa-right-left me-1" aria-hidden="true"></i>Exporter / importer</a>
     </div>
 
     <form method="GET" class="card border-0 shadow-sm mb-4" role="search">

@@ -10,6 +10,7 @@
         </a>
         <a href="{{ route('coach.training.edit', $session) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit me-1" aria-hidden="true"></i>Modifier</a>
         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1" aria-hidden="true"></i>Imprimer</button>
+        <a href="{{ route('coach.transfer.session', $session) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-export me-1" aria-hidden="true"></i>Exporter</a>
         <details class="tr-tpl">
             <summary class="btn btn-sm btn-outline-secondary"><i class="fas fa-clone me-1" aria-hidden="true"></i>Enregistrer comme modèle</summary>
             <form method="POST" action="{{ route('coach.templates.store', $session) }}" class="d-flex gap-1 mt-1">

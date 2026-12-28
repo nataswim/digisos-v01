@@ -224,6 +224,7 @@ class EspaceMenu
                     ['Bibliothèque vidéos', 'fa-film', 'coach.videos.index', []],
                     ['Modèles de séances', 'fa-clone', 'coach.templates.index', []],
                     ['Ressentis des nageurs', 'fa-face-smile', 'coach.training.feedback', []],
+                    ['Exporter / importer', 'fa-right-left', 'coach.transfer.index', []],
                     ['Émargement', 'fa-clipboard-check', 'coach.presence.index', []],
                     ['Assiduité', 'fa-chart-column', 'coach.assiduity.index', []],
                     ['Suivi des nageurs', 'fa-clipboard-list', 'coach.notes.index', []],
@@ -346,6 +347,7 @@ class EspaceMenu
                     ['Bibliothèque vidéos', 'fa-film', 'coach.videos.index', ['coach.videos.*']],
                     ['Modèles de séances', 'fa-clone', 'coach.templates.index', ['coach.templates.*']],
                     ['Ressentis des nageurs', 'fa-face-smile', 'coach.training.feedback', ['coach.training.feedback']],
+                    ['Exporter / importer', 'fa-right-left', 'coach.transfer.index', ['coach.transfer.*']],
                     ['Listes (nages, matériel…)', 'fa-list', 'coach.training-lists.edit', ['coach.training-lists.*']],
                 ]],
                 ['label' => 'Présences', 'icon' => 'fa-clipboard-check', 'links' => [
