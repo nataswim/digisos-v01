@@ -91,6 +91,9 @@ Route::middleware(['auth', 'verified', 'can:access-coach'])->prefix('coach')->na
         Route::get('{kind}/{token}', 'preview')->whereIn('kind', ['exercices', 'videos', 'seances'])->name('preview');
         Route::post('{kind}/{token}', 'confirm')->whereIn('kind', ['exercices', 'videos', 'seances'])->middleware('throttle:20,1')->name('confirm');
     });
+    Route::get('seances/tableau', [\App\Http\Controllers\Coach\TrainingTableController::class, 'index'])->name('training.table');
+    Route::get('seances/tableau.csv', [\App\Http\Controllers\Coach\TrainingTableController::class, 'csv'])->name('training.table.csv');
+    Route::post('seances/tableau', [\App\Http\Controllers\Coach\TrainingTableController::class, 'bulk'])->middleware('throttle:30,1')->name('training.table.bulk');
     Route::get('seances/listes', [TrainingListController::class, 'edit'])->name('training-lists.edit');
     Route::put('seances/listes', [TrainingListController::class, 'update'])->name('training-lists.update');
     Route::get('seances/videos', [\App\Http\Controllers\Coach\VideoExerciseController::class, 'index'])->name('videos.index');

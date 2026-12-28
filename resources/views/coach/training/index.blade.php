@@ -10,6 +10,11 @@
             <h1 class="h3 fw-bold mb-1">Séances & entraînements</h1>
             <p class="text-muted mb-0">Semaine du {{ $monday->translatedFormat('j F') }} au {{ $monday->copy()->addDays(6)->translatedFormat('j F Y') }}</p>
         </div>
+        <div class="d-flex flex-wrap gap-2">
+        <div class="btn-group" role="group" aria-label="Affichage">
+            <a href="{{ route('coach.training.index') }}" class="btn btn-primary" aria-current="page"><i class="fas fa-calendar-week me-1" aria-hidden="true"></i>Semaine</a>
+            <a href="{{ route('coach.training.table') }}" class="btn btn-outline-primary"><i class="fas fa-table-list me-1" aria-hidden="true"></i>Tableau</a>
+        </div>
         <div class="dropdown">
             <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="fas fa-plus me-2" aria-hidden="true"></i>Nouvelle séance
@@ -21,6 +26,7 @@
                     </a></li>
                 @endforeach
             </ul>
+        </div>
         </div>
     </div>
 

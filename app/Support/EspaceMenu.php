@@ -220,6 +220,7 @@ class EspaceMenu
                 ['label' => 'Espace coachs', 'icon' => 'fa-chalkboard-teacher', 'links' => [
                     ['Tableau de bord coachs', 'fa-chalkboard-teacher', 'coach.dashboard', []],
                     ['Séances', 'fa-dumbbell', 'coach.training.index', []],
+                    ['Séances en tableau', 'fa-table-list', 'coach.training.table', []],
                     ["Bibliothèque d'exercices", 'fa-book-medical', 'coach.exercises.index', []],
                     ['Bibliothèque vidéos', 'fa-film', 'coach.videos.index', []],
                     ['Modèles de séances', 'fa-clone', 'coach.templates.index', []],
@@ -338,6 +339,7 @@ class EspaceMenu
             ['heading' => 'Entraînement', 'items' => [
                 ['label' => 'Séances', 'icon' => 'fa-dumbbell', 'links' => [
                     ['Séances de la semaine', 'fa-calendar-week', 'coach.training.index', ['coach.training.index', 'coach.training.show', 'coach.training.edit']],
+                    ['Séances en tableau', 'fa-table-list', 'coach.training.table', ['coach.training.table']],
                     ['Nouvelle séance natation', 'fa-person-swimming', 'coach.training.create', ['coach.training.create'], ['type' => 'natation']],
                     ['Nouvelle séance PPG', 'fa-dumbbell', 'coach.training.create', ['coach.training.create'], ['type' => 'ppg']],
                     ['Nouvelle séance maison', 'fa-house', 'coach.training.create', ['coach.training.create'], ['type' => 'maison']],

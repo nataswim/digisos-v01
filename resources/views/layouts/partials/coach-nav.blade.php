@@ -4,6 +4,7 @@
         ['label' => 'Tableau de bord', 'icon' => 'fa-home', 'route' => 'coach.dashboard', 'active' => ['coach.dashboard']],
         ['label' => 'Séances', 'icon' => 'fa-dumbbell', 'active' => ['coach.training.*', 'coach.exercises.*', 'coach.training-lists.*', 'coach.templates.*', 'coach.videos.*', 'coach.transfer.*'], 'items' => [
             ['Séances de la semaine', 'fa-calendar-week', 'coach.training.index', 'coach.training.index'],
+            ['Séances en tableau', 'fa-table-list', 'coach.training.table', 'coach.training.table'],
             ['Nouvelle séance natation', 'fa-person-swimming', 'coach.training.create', '-', ['type' => 'natation']],
             ['Nouvelle séance PPG', 'fa-dumbbell', 'coach.training.create', '-', ['type' => 'ppg']],
             ['Nouvelle séance maison', 'fa-house', 'coach.training.create', '-', ['type' => 'maison']],
