@@ -220,7 +220,12 @@ class TrainingSessionTransfer
             case 'nom':
                 return $match['id'];
             case 'video':
-                return VideoExercise::find($match['video'])?->trainingExercise($userId)->id;
+                $exercise = VideoExercise::find($match['video'])?->trainingExercise($userId);
+                if ($exercise?->wasRecentlyCreated) {
+                    $created++;
+                }
+
+                return $exercise?->id;
             case 'creation':
                 $created++;
                 $str = fn ($k, $max) => isset($def[$k]) && $def[$k] !== '' ? mb_substr((string) $def[$k], 0, $max) : null;

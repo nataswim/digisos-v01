@@ -189,7 +189,7 @@ class TrainingTransferTest extends TestCase
         // En brouillon à une date choisie
         $this->post(route('coach.transfer.confirm', ['seances', $token]), ['mode' => 'brouillon'])->assertSessionHasErrors('date');
         $this->post(route('coach.transfer.confirm', ['seances', $token]), ['mode' => 'brouillon', 'date' => '2027-02-01'])
-            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 séance(s) créée(s) en brouillon le 01/02/2027') && str_contains($m, '1 exercice(s) ajouté(s)'));
+            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 séance(s) créée(s) en brouillon le 01/02/2027') && str_contains($m, '2 exercice(s) ajouté(s)'));
         $copy = TrainingSession::where('title', 'Circuit fictif')->where('id', '!=', $s->id)->firstOrFail();
         $this->assertSame(['draft', '2027-02-01', 2, 0], [$copy->status, $copy->session_date->toDateString(), $copy->rounds, $copy->swimmers()->count()]);
         $items = $copy->items();
